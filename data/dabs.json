@@ -2,10 +2,10 @@
   "schema_version": 1,
   "parser": 2,
   "quelle": "https://www.skybriefing.com/o/dabs?today",
-  "abgerufen_utc": "2026-11-29T08:00:51+00:00",
+  "abgerufen_utc": "2026-11-29T12:00:48+00:00",
   "datum": "2026-11-29",
-  "version": 2,
-  "stand_utc": "2026-11-29T07:45:00+00:00",
+  "version": 3,
+  "stand_utc": "2026-11-29T11:45:00+00:00",
   "leer": true,
   "fehler": null,
   "eintraege": []

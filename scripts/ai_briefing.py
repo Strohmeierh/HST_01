@@ -1953,6 +1953,7 @@ def edr_text(edr: dict) -> str:
 # heights and short-term changes (UUP) are not in it. Sector B: activation windows from the public, documented
 # XContest airspace API (no key; based on NOTAM). Both are unofficial extracts: the page says so and links AUP and
 # NOTAM. Not used: sichtflug.app (its terms forbid automated reading without written consent, checked 16.11.).
+# Sector A falls back to XContest when the table has no row for today or cannot be read (see heuberg_block).
 # The model does not get these data; the page shows them as computed here.
 HB_A_URL = "https://www.stetten-akm.de/gemeinde/stetten-und-bundeswehr/aktuelle-schiesswarnungen"
 HB_A_START = "für den Truppenübungsplatz Heuberg</span>"
@@ -1964,9 +1965,12 @@ HB_WOCHENTAGE = ("Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Sam
 HB_XC_API = "https://airspace.xcontest.org/api/v6"
 HB_XC_PAGE = "https://airspace.xcontest.org/"
 HB_XC_NAME = "Airspace - automatic"
-HB_B_PID = "5-EDR132B"
-HB_B_MAX_ALTER = timedelta(hours=48)       # an activation stand up to this old counts as current (see heuberg_b)
-HB_B_MAX_VORAUS = timedelta(minutes=10)    # a stand at most this far in the future still counts (clock skew)
+# sector: persistent id, text its name must contain, name in messages, key in the airspace-id cache («airid» is B,
+# the only key before 30.11.2026, so the cache of older records still counts)
+HB_XC_SEKTOREN = {"a": ("5-EDR132A", "132A", "ED-R 132 A", "airid_a"),
+                  "b": ("5-EDR132B", "132B", "ED-R 132 B", "airid")}
+HB_XC_MAX_ALTER = timedelta(hours=48)      # an activation stand up to this old counts as current (see HeubergXc)
+HB_XC_MAX_VORAUS = timedelta(minutes=10)   # a stand at most this far in the future still counts (clock skew)
 
 
 def _xc_get(session, path: str):
@@ -2025,9 +2029,9 @@ def heuberg_a(session, now: datetime) -> dict:
             "folgetage": [t for t in tage if today.isoformat() < t["datum"] <= (today + timedelta(days=7)).isoformat()]}
 
 
-def heuberg_b(session, now: datetime, sset: datetime, cache) -> dict:
-    """Activation windows of ED-R 132 B from XContest. The airspace id is cached in the record and only looked up
-    again when the airspace file changed (the data file is ~1 MB; XContest asks to be gentle)."""
+def _hb_xc_datei(session, now: datetime):
+    """Entry of the German airspace file in XContest's files list, with its id and activation stand. Raises if
+    its activations are not current."""
     files = _xc_get(session, "files")
     de = [f for f in files if isinstance(f, dict) and f.get("isocode") == "DE" and f.get("name") == HB_XC_NAME] \
         if isinstance(files, list) else []
@@ -2041,26 +2045,18 @@ def heuberg_b(session, now: datetime, sset: datetime, cache) -> dict:
     # «valid» alone is not reliable: on 30.11.2026 it still read 20.–24.11. for Germany, while activation_update was
     # from 29.11. 15:05 UTC and the windows of ED-R 132 B matched a second source. So a recent stand counts as well
     # (user, 30.11.: «Voll vertrauen bei frischem Stand»); a stand in the future beyond clock skew does not.
-    fresh = -HB_B_MAX_VORAUS <= now - upd <= HB_B_MAX_ALTER
+    fresh = -HB_XC_MAX_VORAUS <= now - upd <= HB_XC_MAX_ALTER
     if not fresh and not any(a and b and a <= now <= b for a, b in spans):
         raise ValueError("Aktivierungsdaten von XContest sind abgelaufen")
-    airid = None
-    if isinstance(cache, dict) and cache.get("oaid") == oaid and cache.get("oalast") == f.get("oalast_update"):
-        airid = cache.get("airid")
-    if not isinstance(airid, int) or isinstance(airid, bool):
-        data = _xc_get(session, f"data/{oaid}")
-        hits = [x for x in (data.get("airspaces") or []) if isinstance(x, dict) and x.get("persistentid") == HB_B_PID] \
-            if isinstance(data, dict) else []
-        if len(hits) != 1 or "132B" not in str(hits[0].get("name")):
-            raise ValueError("Format unbekannt: ED-R 132 B nicht eindeutig gefunden")
-        airid = hits[0].get("airid")
-        if not isinstance(airid, int) or isinstance(airid, bool):
-            raise ValueError("Format unbekannt: airid fehlt")
-    acts = _xc_get(session, f"activations/{oaid}")
+    return f, oaid, upd
+
+
+def _hb_xc_fenster(acts, airid: int, name: str, upd: datetime, now: datetime) -> dict:
+    """Record of one sector from XContest's activation list; the page computes the status from fenster_utc."""
     act = acts.get("activations") if isinstance(acts, dict) else None
     # a missing entry means «always active» in XContest's documentation: never read it as «no window»
     if not isinstance(act, dict) or not isinstance(act.get(str(airid)), list):
-        raise ValueError("Format unbekannt: keine Aktivierungsliste für ED-R 132 B")
+        raise ValueError(f"Format unbekannt: keine Aktivierungsliste für {name}")
     windows = []
     for w in act[str(airid)]:
         a, b = (parse_iso(w[0]), parse_iso(w[1])) if isinstance(w, list) and len(w) == 2 else (None, None)
@@ -2086,8 +2082,103 @@ def heuberg_b(session, now: datetime, sset: datetime, cache) -> dict:
             "heute": [span(a, b) for a, b in heute],
             "naechstes": span(*later[0], with_date=True) if later else None,
             # the page computes «aktiv bis/ab» from these with the time of display (user, 16.11.: only the current status)
-            "fenster_utc": [[iso(a), iso(b)] for a, b in windows if b > now][:12],
-            "cache": {"oaid": oaid, "oalast": f.get("oalast_update"), "airid": airid}}
+            "fenster_utc": [[iso(a), iso(b)] for a, b in windows if b > now][:12]}
+
+
+class HeubergXc:
+    """ED-R 132 A and B from XContest in one run: the files list and the activations are fetched at most once, the
+    data file (~1 MB; XContest asks to be gentle) only when an airspace id is not cached, and then both ids are
+    taken from it. A failed shared step fails every sector asked for, without a new request; a sector's own
+    problem (id, activation list, windows) never touches the other sector."""
+
+    def __init__(self, session, now: datetime, cache):
+        self.session, self.now = session, now
+        self.cache_alt = cache if isinstance(cache, dict) else {}
+        self.ids, self.id_fehler, self.schritte = {}, {}, {}
+
+    def _einmal(self, name: str, fn):
+        """Runs a shared step once; its result or its exception counts for both sectors."""
+        if name not in self.schritte:
+            try:
+                self.schritte[name] = (True, fn())
+            except Exception as e:  # noqa: BLE001 - raised below, again for the other sector
+                self.schritte[name] = (False, e)
+        ok, value = self.schritte[name]
+        if not ok:
+            raise value
+        return value
+
+    def _datei(self):
+        f, oaid, upd = _hb_xc_datei(self.session, self.now)
+        c = self.cache_alt
+        if c.get("oaid") == oaid and c.get("oalast") == f.get("oalast_update"):   # file unchanged: ids still valid
+            for teil, (_, _, _, key) in HB_XC_SEKTOREN.items():
+                if isinstance(c.get(key), int) and not isinstance(c.get(key), bool):
+                    self.ids[teil] = c[key]
+        return oaid, upd, f.get("oalast_update")
+
+    def _ids_aus_daten(self, oaid: int):
+        """Both ids from the data file; a sector without a unique entry gets its message instead of an id."""
+        data = _xc_get(self.session, f"data/{oaid}")
+        spaces = (data.get("airspaces") or []) if isinstance(data, dict) else []
+        for teil, (pid, kurz, name, _) in HB_XC_SEKTOREN.items():
+            hits = [x for x in spaces if isinstance(x, dict) and x.get("persistentid") == pid]
+            airid = hits[0].get("airid") if len(hits) == 1 else None
+            self.ids.pop(teil, None)   # the data file outranks the cache
+            if len(hits) != 1 or kurz not in str(hits[0].get("name")):
+                self.id_fehler[teil] = f"Format unbekannt: {name} nicht eindeutig gefunden"
+            elif not isinstance(airid, int) or isinstance(airid, bool):
+                self.id_fehler[teil] = "Format unbekannt: airid fehlt"
+            else:
+                self.ids[teil] = airid
+
+    def sektor(self, teil: str) -> dict:
+        """Record of sector «a» or «b»; raises if XContest has nothing current and readable for it."""
+        oaid, upd, _ = self._einmal("files", self._datei)
+        if teil not in self.ids:
+            self._einmal("data", lambda: self._ids_aus_daten(oaid))
+            if teil not in self.ids:
+                raise ValueError(self.id_fehler.get(teil, "Format unbekannt: airid fehlt"))
+        acts = self._einmal("activations", lambda: _xc_get(self.session, f"activations/{oaid}"))
+        return _hb_xc_fenster(acts, self.ids[teil], HB_XC_SEKTOREN[teil][2], upd, self.now)
+
+    def cache(self):
+        """Airspace ids for the next run («airid» = B as before, «airid_a»); None without the files list or ids."""
+        ok, value = self.schritte.get("files", (False, None))
+        ids = {HB_XC_SEKTOREN[t][3]: self.ids[t] for t in ("b", "a") if t in self.ids}
+        if not ok or not ids:
+            return None
+        oaid, _, oalast = value
+        return {"oaid": oaid, "oalast": oalast, **ids}
+
+
+def heuberg_block(session, now: datetime, prev, attempt, errors: list) -> dict:
+    """ED-R 132 A and B for the record; the page computes the status from it. A comes from the municipality's
+    table, from XContest like B only when the table has no row for today or cannot be read (user, 30.11.: «ED-R
+    132 A für heute keine Meldung» while sichtflug.app showed it active until Friday). A row for today, also «Kein
+    Schiessen», always wins; if XContest fails as well, A stays as the table gave it. attempt() and errors are
+    those of run_briefing: an error of one part never costs the other."""
+    prev = prev if isinstance(prev, dict) else {}
+    prev_b = prev.get("b") if isinstance(prev.get("b"), dict) else {}
+    xc = HeubergXc(session, now, prev_b.get("cache"))
+    hb, label_a = {"abgerufen_utc": iso(now)}, "Heuberg A (Schiesswarnung)"
+    for part, label, fn, args in (("a", label_a, heuberg_a, (session, now)),
+                                  ("b", "Heuberg B (XContest)", xc.sektor, ("b",))):
+        n_err = len(errors)
+        res = attempt(label, fn, *args)
+        hb[part] = res if res is not None else {
+            "ok": False, "quelle": HB_A_URL if part == "a" else HB_XC_PAGE,
+            "fehler": errors[-1] if len(errors) > n_err else "unbekannt"}
+    a = hb["a"]
+    if a.get("ok") is not True or a.get("heute") is None:
+        res = attempt("Heuberg A (XContest)", xc.sektor, "a")
+        if res is not None:   # marked with its reason; the record of the normal case keeps its format
+            hb["a"] = {**res, "rueckfall": True,
+                       "grund": a.get("fehler") if a.get("ok") is not True else f"{label_a}: keine Zeile für heute"}
+    cache = xc.cache()
+    if cache:   # in B's part as before 30.11., also when B itself failed: A keeps its id for the next run
+        hb["b"]["cache"] = cache
+    return hb
 
 
 def safe_text(label: str, fn, *args) -> str:
@@ -2261,18 +2352,9 @@ def run_briefing(client, anthropic, record: dict, now: datetime) -> bool:
                "filter": EDR_FILTER_TEXT, "eintraege_total": None, "treffer": [],
                "fehler": input_errors[-1] if input_errors else "unbekannt"}
     record["edr"] = edr     # same: kept even if the Claude call fails
-    # ED-R 132 Heuberg: computed here, shown by the page; not part of the model's context
-    prev_b = (record.get("heuberg") or {}).get("b") if isinstance(record.get("heuberg"), dict) else None
-    hb = {"abgerufen_utc": iso(now)}
-    for part, label, fn, args in (("a", "Heuberg A (Schiesswarnung)", heuberg_a, (session, now)),
-                                  ("b", "Heuberg B (XContest)", heuberg_b,
-                                   (session, now, sset, prev_b.get("cache") if isinstance(prev_b, dict) else None))):
-        n_err = len(input_errors)
-        res = attempt(label, fn, *args)
-        hb[part] = res if res is not None else {
-            "ok": False, "quelle": HB_A_URL if part == "a" else HB_XC_PAGE,
-            "fehler": input_errors[-1] if len(input_errors) > n_err else "unbekannt"}
-    record["heuberg"] = hb  # kept even if the Claude call fails
+    # ED-R 132 Heuberg: computed here, shown by the page; not part of the model's context. Kept even if the Claude
+    # call fails.
+    record["heuberg"] = heuberg_block(session, now, record.get("heuberg"), attempt, input_errors)
 
     context = "\n\n".join(part for part in [
         f"Zeitpunkt: {local:%d.%m.%Y %H:%M} Lokalzeit (Europe/Berlin). "

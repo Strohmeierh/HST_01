@@ -3,6 +3,7 @@
 // – Kopfknopf «Briefing» (wie LSZK seit 20.11.2026; das Detail-Fenster bleibt «KI-Briefing»)
 // – Seitenwind-Farben des Pistendiagramms in kt (wie LSZK seit 18.11.2026: grün bis 5 kt, gelb bis 10 kt, sonst rot)
 // – DABS-Liste im KI-Briefing: Zeiten mit «LT», beendete Einträge grau mit «· beendet», «(n beendet)», «Keine weiteren …»
+// – ED-R 132 A ersatzweise aus XContest (30.11.2026): Status, Ampel und nächste Aktivierung wie bei B, sonst wie bisher
 // – Einbindung des Rechners (Box nach der Ampel, Skripte ?v=, GoatCounter am Ende, Sichtschutz der Flugzeughalle unverändert)
 // – Flugzeughalle: Alter und Statuspunkt aus data/cam-status.json unter dem Schlüssel «halle», ohne Adresse in der Seite;
 //   Secret HALLE_SRC nur im Statusschritt des Workflows (21.11.2026). Den Statusjob selbst (scripts/update_cam_status.py)
@@ -372,6 +373,79 @@ test('Heuberg: nur aktiv / nicht aktiv, nichts zum Schiessen; Link zu den Schies
   assert.ok(SRC.includes("'Quellen: <a href=\"' + HB_LINKS.a + '\" target=\"_blank\" rel=\"noopener noreferrer\">Schiesswarnungen Heuberg</a> · ' +"));
   assert.ok(SRC.includes("a: 'https://www.stetten-akm.de/gemeinde/stetten-und-bundeswehr/aktuelle-schiesswarnungen',"));
   assert.ok(!SRC.includes('A aus der Schiesswarnung, B aus NOTAM') && !SRC.includes('(kein Schiessen)'));
+});
+
+/* ── 30.11.2026: ED-R 132 A ersatzweise aus XContest, wenn die Gemeinde für heute nichts meldet ── */
+test('Heuberg A aus XContest (fenster_utc): Status, Ampel und nächste Aktivierung wie B zu verschiedenen Uhrzeiten; sonst wie bisher', () => {
+  const HB = new Function(cut('    function escHtml(s) {', '    /* ── KI-Briefing (data/ai_status.json') +
+    cut('    var AI_SEEN_KEY = ', '    function aiSlotHM(d, gen)') +
+    cut('    // ED-R 132 Heuberg (Wunsch 16.11.)', '    function aiLuftraumHtml(d, now)') +
+    '\nreturn { aiHeuberg: aiHeuberg, aiHeubergHtml: aiHeubergHtml, aiHbColor: aiHbColor, AI_LAGE: AI_LAGE, AI_GREY: AI_GREY };')();
+  const RED = HB.AI_LAGE.schlecht.color, YELLOW = HB.AI_LAGE.maessig.color, GREEN = HB.AI_LAGE.gut.color;
+  // A wie vom Job am 30.11. um 14:31 LT erzeugt (XContest: Mo 01:00 bis Fr 01:00 LT, Fr 06:00–18:00 LT, nächste Woche)
+  const aXc = {
+    ok: true, quelle: 'https://airspace.xcontest.org/', stand_utc: '2026-11-29T15:05:08+00:00',
+    heute: ['30.11. 01:00 bis 04.12. 01:00'], naechstes: '04.12. 06:00–18:00',
+    fenster_utc: [['2026-11-30T00:00:00+00:00', '2026-12-04T00:00:00+00:00'], ['2026-12-04T05:00:00+00:00', '2026-12-04T17:00:00+00:00'],
+                  ['2026-12-07T00:00:00+00:00', '2026-12-11T00:00:00+00:00']],
+    rueckfall: true, grund: 'Heuberg A (Schiesswarnung): keine Zeile für heute'
+  };
+  const b = { ok: true, quelle: 'https://airspace.xcontest.org/', fenster_utc: [['2026-11-30T05:45:00+00:00', '2026-11-30T22:30:00+00:00'],
+    ['2026-12-01T05:45:00+00:00', '2026-12-01T23:30:00+00:00']] };
+  const rec = (now, a) => ({ heuberg: { abgerufen_utc: new Date(now.getTime() - 10 * MIN).toISOString(), a: a || aXc, b } });
+  const at = (iso) => new Date(iso);
+  const NEXT_W = 'Mo 07.12. 01:00–Fr 11.12. 01:00';
+  const faelle = [   // Uhrzeit (UTC), erwarteter Status von A, Ampel
+    ['2026-11-30T13:45:00Z', { txt: 'aktiv bis Fr 04.12. 01:00', lvl: 2, next: 'Fr 04.12. 06:00–18:00' }, RED],          // Mo 14:45: jetzt aktiv
+    ['2026-11-29T23:30:00Z', { txt: 'aktiv ab 01:00 (bis Fr 04.12. 01:00)', lvl: 1, next: 'Fr 04.12. 06:00–18:00' }, YELLOW],   // Mo 00:30: vor Beginn
+    ['2026-12-03T22:30:00Z', { txt: 'aktiv bis Fr 04.12. 01:00', lvl: 2, next: 'Fr 04.12. 06:00–18:00' }, RED],          // Do 23:30
+    ['2026-12-04T01:00:00Z', { txt: 'aktiv ab 06:00 (bis 18:00)', lvl: 1, next: NEXT_W }, YELLOW],                       // Fr 02:00: zwischen den Fenstern
+    ['2026-12-04T11:00:00Z', { txt: 'aktiv bis 18:00', lvl: 2, next: NEXT_W }, RED],                                       // Fr 12:00
+    ['2026-12-04T17:30:00Z', { txt: 'nicht aktiv gemeldet', lvl: 0, nichtAktiv: true, next: NEXT_W }, GREEN],              // Fr 18:30: nach Ende
+    ['2026-12-06T23:30:00Z', { txt: 'aktiv ab 01:00 (bis Fr 11.12. 01:00)', lvl: 1, next: '' }, YELLOW],                  // Mo 07.12. 00:30
+    ['2026-12-11T01:00:00Z', { txt: 'nicht aktiv gemeldet', lvl: 0, nichtAktiv: true, next: '' }, GREEN]                   // nach dem letzten Fenster
+  ];
+  for (const [iso, erw, farbe] of faelle) {
+    const now = at(iso), hb = HB.aiHeuberg(rec(now), now);
+    assert.deepEqual(hb.a, erw, iso);
+    assert.equal(hb.aXc, true, iso);
+    assert.equal(HB.aiHbColor(hb.a), farbe, iso);
+    const zusatz = (erw.next ? 'nächste Aktivierung ' + erw.next + ' · ' : '') + 'ersatzweise aus XContest';
+    assert.ok(HB.aiHeubergHtml(rec(now), now).includes('<div class="ai-row"><b>ED-R 132 A</b> ' + erw.txt +
+      ' <span class="ai-muted">· ' + zusatz + '</span></div>'), iso);
+  }
+  // B bleibt, wie es war (Zeile mit nächster Aktivierung, ohne Herkunft)
+  const now = at('2026-11-30T13:45:00Z');
+  assert.ok(HB.aiHeubergHtml(rec(now), now).includes('<div class="ai-row"><b>ED-R 132 B</b> aktiv bis 23:30 ' +
+    '<span class="ai-muted">· nächste Aktivierung Di 01.12. 06:45–Mi 02.12. 00:30</span></div>'));
+  // Gemeinde mit Zeile für heute (ohne fenster_utc): wie bisher, ohne Zusatz
+  const stetten = { ok: true, quelle: 'https://www.stetten-akm.de/x', heute: { datum: '2026-11-30', von: '06:45', bis: '16:15', unsicher: false }, folgetage: [] };
+  let hb = HB.aiHeuberg(rec(now, stetten), now);
+  assert.deepEqual([hb.a, hb.aXc], [{ txt: 'aktiv bis 16:15', lvl: 2 }, false]);
+  assert.ok(HB.aiHeubergHtml(rec(now, stetten), now).includes('<div class="ai-row"><b>ED-R 132 A</b> aktiv bis 16:15</div>'));
+  // Gemeinde ohne Zeile und kein Rückfall (XContest gescheitert): wie bisher «für heute keine Meldung», grau
+  hb = HB.aiHeuberg(rec(now, { ok: true, quelle: 'https://www.stetten-akm.de/x', heute: null, folgetage: [] }), now);
+  assert.deepEqual([hb.a, HB.aiHbColor(hb.a), hb.aXc], [{ txt: 'für heute keine Meldung', lvl: 0 }, HB.AI_GREY, false]);
+  // Rückfall ohne Fenster in der Zukunft: «nicht aktiv gemeldet» (grün) wie B; unlesbare Fenster: «nicht auswertbar» (grau)
+  hb = HB.aiHeuberg(rec(now, Object.assign({}, aXc, { fenster_utc: [] })), now);
+  assert.deepEqual([hb.a, HB.aiHbColor(hb.a)], [{ txt: 'nicht aktiv gemeldet', lvl: 0, nichtAktiv: true, next: '' }, GREEN]);
+  for (const kaputt of [[['kaputt', 'x']], [['2026-12-04T00:00:00Z', '2026-11-30T00:00:00Z']], [null]]) {
+    const r = rec(now, Object.assign({}, aXc, { fenster_utc: kaputt }));
+    hb = HB.aiHeuberg(r, now);
+    assert.deepEqual([hb.a, HB.aiHbColor(hb.a)], [{ txt: 'nicht auswertbar', lvl: 0, next: '' }, HB.AI_GREY], JSON.stringify(kaputt));
+    assert.ok(HB.aiHeubergHtml(r, now).includes('<b>ED-R 132 A</b> nicht auswertbar <span class="ai-muted">· ersatzweise aus XContest</span>'));
+  }
+  hb = HB.aiHeuberg(rec(now, Object.assign({}, aXc, { ok: false })), now);
+  assert.deepEqual([hb.a, HB.aiHbColor(hb.a)], [{ txt: 'nicht auswertbar', lvl: 0, next: '' }, HB.AI_GREY]);
+  // fenster_utc kein Array: kein Rückfall-Pfad
+  assert.equal(HB.aiHeuberg(rec(now, Object.assign({}, aXc, { fenster_utc: 'x' })), now).aXc, false);
+  // Texte aus dem Datensatz maskiert (Altformat von B mit naechstes als Text); keine Farbe aus dem Datensatz
+  const bAlt = { ok: true, heute: [], naechstes: '<img src=x onerror=alert(1)>' };
+  const h = HB.aiHeubergHtml({ heuberg: { abgerufen_utc: '2026-11-30T13:40:00Z', a: aXc, b: bAlt } }, now);
+  assert.ok(!h.includes('<img') && h.includes('nächste Aktivierung &lt;img src=x onerror=alert(1)&gt;'), h);
+  assert.ok(!/style=/.test(h), 'Detailzeilen ohne Farbe');
+  // Quellenzeile: XContest bleibt verlinkt, Stand aus abgerufen_utc
+  assert.ok(h.includes('Inoffiziell, Stand 14:40.') && h.includes('<a href="https://airspace.xcontest.org/" target="_blank" rel="noopener noreferrer">XContest Airspace</a>'), h);
 });
 
 test('«Flugwetter: Nicht fliegbar» statt «schlecht»; Anzeige «in Wolken»; roter Hinweis «ersetzt keine Flugplanung»', () => {

@@ -1978,7 +1978,7 @@
     var AI_DABS_LEER = '<div class="ai-status" style="border-left-color:#10b981"><div class="ai-st-row">' +
       '<span class="brf-dot" style="background:#10b981"></span><span>Keine Einträge im DABS – keine Einschränkung durch das DABS.</span></div></div>';
     // ED-R 132 Heuberg (Wunsch 16.11.): Auszüge vom Programm – A aus der Schiesswarnung der Gemeinde Stetten a. k. M.,
-    // B aus XContest (NOTAM). Nie «frei» oder «inaktiv»; nur von heute.
+    // B aus XContest (NOTAM); A ersatzweise auch aus XContest (seit 30.11., siehe aiHeuberg). Nie «frei» oder «inaktiv»; nur von heute.
     var HB_LINKS = {
       a: 'https://www.stetten-akm.de/gemeinde/stetten-und-bundeswehr/aktuelle-schiesswarnungen',
       xc: 'https://airspace.xcontest.org/',
@@ -2063,16 +2063,24 @@
     function aiHeuberg(d, now) {
       var h = aiObj(d.heuberg), abg = h ? aiDate(h.abgerufen_utc) : null;
       if (!h || !abg || aiDay(abg) !== aiDay(now)) return null;
-      return { a: aiHbA(aiObj(h.a), now), b: aiHbB(aiObj(h.b), now), abg: abg };
+      // A ersatzweise aus XContest (Wunsch 30.11.), wenn die Gemeinde für heute nichts meldet: Fenster wie bei B,
+      // also dieselbe Rechnung, Ampel und nächste Aktivierung wie für B; sonst wie bisher
+      var a = aiObj(h.a), aXc = !!(a && Array.isArray(a.fenster_utc));
+      return { a: aXc ? aiHbB(a, now) : aiHbA(a, now), b: aiHbB(aiObj(h.b), now), abg: abg, aXc: aXc };
+    }
+    function aiHbZusatz(x, xc) {           // gedämpfter Zusatz einer Zeile: nächste Aktivierung, Herkunft von A im Rückfall
+      var p = [];
+      if (x.next) p.push('nächste Aktivierung ' + escHtml(x.next));
+      if (xc) p.push('ersatzweise aus XContest');
+      return p.length ? ' <span class="ai-muted">· ' + p.join(' · ') + '</span>' : '';
     }
     function aiHeubergHtml(d, now) {
       var hb = aiHeuberg(d, now), html = '<div class="ai-sub-head">ED-R 132 Heuberg (A und B) – aktueller Status</div>';
       if (!hb) {
         html += '<div class="ai-row">Kein Auszug von heute – bitte die Quellen unten öffnen.</div>';
       } else {
-        html += '<div class="ai-row"><b>ED-R 132 A</b> ' + escHtml(hb.a.txt) + '</div>' +
-          '<div class="ai-row"><b>ED-R 132 B</b> ' + escHtml(hb.b.txt) +
-          (hb.b.next ? ' <span class="ai-muted">· nächste Aktivierung ' + escHtml(hb.b.next) + '</span>' : '') + '</div>';
+        html += '<div class="ai-row"><b>ED-R 132 A</b> ' + escHtml(hb.a.txt) + aiHbZusatz(hb.a, hb.aXc) + '</div>' +
+          '<div class="ai-row"><b>ED-R 132 B</b> ' + escHtml(hb.b.txt) + aiHbZusatz(hb.b, false) + '</div>';
       }
       return html +
         // Fokus Flugbriefing (Wunsch 21.11.): nichts zum Schiessen, nur der Link zu den Schiesswarnungen bleibt

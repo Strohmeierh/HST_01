@@ -1965,6 +1965,8 @@ HB_XC_API = "https://airspace.xcontest.org/api/v6"
 HB_XC_PAGE = "https://airspace.xcontest.org/"
 HB_XC_NAME = "Airspace - automatic"
 HB_B_PID = "5-EDR132B"
+HB_B_MAX_ALTER = timedelta(hours=48)       # an activation stand up to this old counts as current (see heuberg_b)
+HB_B_MAX_VORAUS = timedelta(minutes=10)    # a stand at most this far in the future still counts (clock skew)
 
 
 def _xc_get(session, path: str):
@@ -2036,7 +2038,11 @@ def heuberg_b(session, now: datetime, sset: datetime, cache) -> dict:
     if not isinstance(oaid, int) or isinstance(oaid, bool) or upd is None:
         raise ValueError("Format unbekannt: Datei-ID oder Aktivierungsstand fehlt")
     spans = [(parse_iso(v[0]), parse_iso(v[1])) for v in (f.get("valid") or []) if isinstance(v, list) and len(v) == 2]
-    if not any(a and b and a <= now <= b for a, b in spans):
+    # «valid» alone is not reliable: on 30.11.2026 it still read 20.–24.11. for Germany, while activation_update was
+    # from 29.11. 15:05 UTC and the windows of ED-R 132 B matched a second source. So a recent stand counts as well
+    # (user, 30.11.: «Voll vertrauen bei frischem Stand»); a stand in the future beyond clock skew does not.
+    fresh = -HB_B_MAX_VORAUS <= now - upd <= HB_B_MAX_ALTER
+    if not fresh and not any(a and b and a <= now <= b for a, b in spans):
         raise ValueError("Aktivierungsdaten von XContest sind abgelaufen")
     airid = None
     if isinstance(cache, dict) and cache.get("oaid") == oaid and cache.get("oalast") == f.get("oalast_update"):

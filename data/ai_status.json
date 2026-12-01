@@ -1,21 +1,21 @@
 {
   "stats": {
     "month": "2026-12",
-    "cost_month_usd": 0.873,
+    "cost_month_usd": 0.7031,
     "attempts_month": 3,
     "date": "2026-12-01",
-    "cost_today_usd": 0.873,
+    "cost_today_usd": 0.7031,
     "attempts_today": 3,
     "budget_month_usd": 60.0,
-    "reserved_usd": 0.4
+    "reserved_usd": 0.0
   },
   "schema_version": 1,
-  "ok": false,
+  "ok": true,
   "attempted_at_utc": "2026-12-01T13:30:50+00:00",
   "slot": "14:30",
   "reserved_run": "46656820257.1",
-  "fail_streak": 1,
-  "error": "Versuch läuft oder wurde abgebrochen (kein Ergebnis gespeichert)",
+  "fail_streak": 0,
+  "error": null,
   "sun": {
     "rise": "07:55",
     "set": "16:39"
@@ -23,12 +23,12 @@
   "dabs": {
     "ok": true,
     "datum": "2026-12-01",
-    "version": 2,
-    "stand_utc": "2026-12-01T07:45:00+00:00",
-    "abgerufen_utc": "2026-12-01T08:00:47+00:00",
+    "version": 3,
+    "stand_utc": "2026-12-01T11:45:00+00:00",
+    "abgerufen_utc": "2026-12-01T12:05:46+00:00",
     "quelle": "https://www.skybriefing.com/o/dabs?today",
     "filter": "Fluggebiet Hochrhein–Schaffhausen–Birrfeld–Jurasüdfuss–La Chaux-de-Fonds–Ajoie–Basel mit 10 km Marge, Untergrenze unter FL150, bis 30 min nach Sonnenuntergang",
-    "eintraege_total": 13,
+    "eintraege_total": 11,
     "leer": false,
     "treffer": [],
     "fehler": null,
@@ -38,7 +38,7 @@
   },
   "edr": {
     "ok": true,
-    "abgerufen_utc": "2026-12-01T10:00:56+00:00",
+    "abgerufen_utc": "2026-12-01T13:30:55+00:00",
     "quelle": "https://www.dipul.de/homepage/de/informationen/geografische-gebiete/wfs-wms/",
     "lizenz": "dipul, CC BY-ND 4.0",
     "filter": "Schwarzwald, Baar und Schwäbische Alb (Lörrach–Offenburg–Pforzheim–Tübingen–Sigmaringen–Waldshut) mit 15 km Marge, nur § 17 LuftVO, Untergrenze unter FL150, bis 30 min nach Sonnenuntergang",
@@ -71,22 +71,24 @@
         "grund": "Bild seit 3 Tagen unverändert (Kamera eingefroren?)"
       }
     ],
-    "fehler": [],
+    "fehler": [
+      "Heuberg A (Schiesswarnung): ValueError: Format unbekannt: 15 von 21 Zeilen lesbar"
+    ],
     "station": "live"
   },
   "usage": {
-    "input_tokens": 33901,
-    "output_tokens": 5465,
+    "input_tokens": 33891,
+    "output_tokens": 4726,
     "cache_creation_input_tokens": 0,
     "cache_read_input_tokens": 0,
     "attempts": 1,
-    "cost_usd": 0.2449
+    "cost_usd": 0.2301
   },
   "served_by": "claude-opus-5-5",
-  "request_id": "req_011Chap5FvxRiLNZtf6MPc3C",
-  "generated_at_utc": "2026-12-01T10:00:56+00:00",
+  "request_id": "req_011Chb673aii7jWeZ5a6nGjQ",
+  "generated_at_utc": "2026-12-01T13:30:55+00:00",
   "model": "claude-opus-5-5",
-  "slot_planned_utc": "2026-12-01T10:00:00+00:00",
+  "slot_planned_utc": "2026-12-01T13:30:00+00:00",
   "effort": "medium",
   "korrekturen": [],
   "thermik": {
@@ -114,8 +116,8 @@
         "ausloesetemp_c": 11.3,
         "cape_max": 0,
         "risiko": "gering",
-        "wind_kt": 7,
-        "wind_dir": 111,
+        "wind_kt": 8,
+        "wind_dir": 117,
         "wind_stark": false
       },
       {
@@ -130,11 +132,11 @@
         "basis_m": null,
         "blau": null,
         "grund": "Auslösetemperatur wird nicht erreicht",
-        "ausloesetemp_c": 11.2,
+        "ausloesetemp_c": 11.1,
         "cape_max": 10,
         "risiko": "gering",
-        "wind_kt": 8,
-        "wind_dir": 101,
+        "wind_kt": 10,
+        "wind_dir": 103,
         "wind_stark": false
       },
       {
@@ -149,11 +151,11 @@
         "basis_m": null,
         "blau": null,
         "grund": "Auslösetemperatur wird nicht erreicht",
-        "ausloesetemp_c": 11.4,
+        "ausloesetemp_c": 11.8,
         "cape_max": 0,
         "risiko": "gering",
-        "wind_kt": 3,
-        "wind_dir": 100,
+        "wind_kt": 6,
+        "wind_dir": 126,
         "wind_stark": false
       },
       {
@@ -168,11 +170,11 @@
         "basis_m": null,
         "blau": null,
         "grund": "Auslösetemperatur wird nicht erreicht",
-        "ausloesetemp_c": 11.7,
+        "ausloesetemp_c": 11.9,
         "cape_max": 0,
         "risiko": "gering",
-        "wind_kt": 3,
-        "wind_dir": 70,
+        "wind_kt": 4,
+        "wind_dir": 93,
         "wind_stark": false
       },
       {
@@ -187,11 +189,11 @@
         "basis_m": null,
         "blau": null,
         "grund": "Auslösetemperatur wird nicht erreicht",
-        "ausloesetemp_c": 10.7,
+        "ausloesetemp_c": 10.6,
         "cape_max": 0,
         "risiko": "gering",
-        "wind_kt": 3,
-        "wind_dir": 138,
+        "wind_kt": 7,
+        "wind_dir": 122,
         "wind_stark": false
       },
       {
@@ -206,11 +208,11 @@
         "basis_m": null,
         "blau": null,
         "grund": "Auslösetemperatur wird nicht erreicht",
-        "ausloesetemp_c": 12.2,
+        "ausloesetemp_c": 12.1,
         "cape_max": 0,
         "risiko": "gering",
-        "wind_kt": 4,
-        "wind_dir": 137,
+        "wind_kt": 7,
+        "wind_dir": 122,
         "wind_stark": false
       },
       {
@@ -225,11 +227,11 @@
         "basis_m": null,
         "blau": null,
         "grund": "Auslösetemperatur wird nicht erreicht",
-        "ausloesetemp_c": 12.1,
+        "ausloesetemp_c": 12.0,
         "cape_max": 0,
         "risiko": "gering",
-        "wind_kt": 4,
-        "wind_dir": 140,
+        "wind_kt": 7,
+        "wind_dir": 124,
         "wind_stark": false
       },
       {
@@ -244,11 +246,11 @@
         "basis_m": null,
         "blau": null,
         "grund": "Auslösetemperatur wird nicht erreicht",
-        "ausloesetemp_c": 11.4,
+        "ausloesetemp_c": 11.3,
         "cape_max": 0,
         "risiko": "gering",
-        "wind_kt": 6,
-        "wind_dir": 146,
+        "wind_kt": 7,
+        "wind_dir": 121,
         "wind_stark": false
       },
       {
@@ -263,50 +265,50 @@
         "basis_m": null,
         "blau": null,
         "grund": "Auslösetemperatur wird nicht erreicht",
-        "ausloesetemp_c": 11.0,
+        "ausloesetemp_c": 10.6,
         "cape_max": 0,
         "risiko": "gering",
-        "wind_kt": 3,
-        "wind_dir": 253,
+        "wind_kt": 4,
+        "wind_dir": 219,
         "wind_stark": false
       }
     ]
   },
   "briefing": {
-    "headline": "Platz im Hochnebel, Obergrenze um 1.150 m MSL",
-    "text": "Platz in Wolken, Sicht unter 200 m, Wind 088°/10 kt, Böen 11 kt, 0,8 °C, Spreizung 0,6 K. Hochnebel von rund 800 m MSL bis etwa 1.150 m MSL über Hotzenwald, Hochrhein und Rheinebene; Feldberg, Belchen und Schauinsland darüber sonnig, Sicht 14 km (Feldberg). Schwäbische Alb und Kettenjura bis über 1.280 m MSL in Wolken. Prognose: Hochnebel bis 15 Uhr geschlossen, um 17 Uhr kurz aufgelockert, ab 18 Uhr wieder stark bewölkt; Regenwahrscheinlichkeit 0 %.",
+    "headline": "Platz im Hochnebel, Obergrenze um 1.200 m MSL",
+    "text": "Platz in Wolken, Wind 088°/6 kt, Böen 10 kt, 1,0 °C, Spreizung 0,6 K. Hochnebel mit Basis um 850 m MSL (rund 30 m unter Platz), Obergrenze im Südschwarzwald um 1.200 m MSL. Belchen, Feldberg und Schauinsland darüber sonnig, Sicht 60 km (Vogesen). Schwäbische Alb und Kettenjura bis über 1.280 m MSL in Wolken. Prognose: Hochnebel bis gegen 17 Uhr, ab 18 Uhr Auflockerung, Auflösung erst gegen Mitternacht; Regenwahrscheinlichkeit 0 %.",
     "lage": "schlecht"
   },
   "himmel": {
     "bedeckung_achtel": 8,
-    "wolkenbasis_m": 800,
+    "wolkenbasis_m": 850,
     "basis_quelle": "kombiniert",
     "sicht": "schlecht",
-    "sicht_km": 14,
+    "sicht_km": 60,
     "nebel": "hochnebel",
-    "nebel_obergrenze_m": 1150,
+    "nebel_obergrenze_m": 1200,
     "schneegrenze_m": null,
     "niederschlag": "kein",
     "regionen": [
       {
         "region": "platz",
-        "zustand": "Hornberg (3 km) und Baumgruppe am Platzrand (200 m) nicht erkennbar, Gras feucht."
+        "zustand": "Sicht am Platz nur 100 bis 200 m, Hornberg verdeckt, Gras nass."
       },
       {
         "region": "hotzenwald",
-        "zustand": "Rickenbach im Nebel, Sicht rund 100 m, Jura nicht erkennbar."
+        "zustand": "Unter der Decke dunstig, Sicht etwa 2 km, Jura verdeckt."
       },
       {
         "region": "suedschwarzwald",
-        "zustand": "Kämme über rund 1.250 m MSL frei und schneebedeckt, Wiesental und Rheinebene unter geschlossenem Nebelmeer."
+        "zustand": "Nebelmeer über Rheinebene und Wiesental, Zeller Blauen und Hohe Möhr eingehüllt, Kämme ab 1.250 m MSL frei und verschneit."
       },
       {
         "region": "baar_alb",
-        "zustand": "Klippeneck (980 m MSL) und Raichberg (960 m MSL) in Wolken, Albtrauf verhüllt."
+        "zustand": "Klippeneck und Raichberg in Wolken, Albtrauf verhüllt, Sicht unter 100 m."
       },
       {
         "region": "hochrhein_jura",
-        "zustand": "Schupfart unter tiefer, geschlossener Wolkendecke; Passwang (1.190 m MSL) und Weissenstein (1.284 m MSL) in Wolken."
+        "zustand": "Hochrhein unter geschlossener Decke, Hotzenwald-Südrand bis zur Hochfläche sichtbar; Passwang und Weissenstein in Wolken."
       }
     ]
   },
@@ -314,11 +316,12 @@
     {
       "titel": "EDSF – Start Piste 11",
       "key": "https://wsrv.nl/?url=www.lgh-platz.de/cam/cam61.jpg",
-      "bildalter_min": 10,
-      "satz": "Platz im Nebel, Sicht unter 200 m, Baumgruppe am Platzrand nicht erkennbar, Gras feucht.",
+      "bildalter_min": 140,
+      "satz": "Platz im Nebel, Sicht wenige hundert Meter, Gras nass.",
       "tags": [
+        "hochnebel",
         "nebel",
-        "in_wolke"
+        "nasse_piste"
       ],
       "problem": "keins"
     },
@@ -326,10 +329,10 @@
       "titel": "EDSF – Flugfeld 3",
       "key": "https://wsrv.nl/?url=www.lgh-platz.de/cam/cam51.jpg",
       "bildalter_min": 1,
-      "satz": "Nebel, Hang und Kettenjura nicht erkennbar, Sicht unter 100 m.",
+      "satz": "Platz im Nebel, Sicht etwa 100 bis 200 m, Kettenjura verdeckt.",
       "tags": [
-        "nebel",
-        "in_wolke"
+        "hochnebel",
+        "nebel"
       ],
       "problem": "keins"
     },
@@ -337,21 +340,22 @@
       "titel": "EDSF – Blick nach Norden",
       "key": "https://wsrv.nl/?url=www.lgh-platz.de/cam/cam91.jpg",
       "bildalter_min": 1,
-      "satz": "Nebel, Hornberg und Häuser von Rüttehof (0,5 km) nicht erkennbar, Zufahrt feucht.",
+      "satz": "Hornberg-Rücken verdeckt, Sicht unter 300 m, Zufahrt feucht.",
       "tags": [
-        "nebel",
-        "in_wolke"
+        "hochnebel",
+        "nebel"
       ],
       "problem": "keins"
     },
     {
       "titel": "Rickenbach Altenschwand 2",
       "key": "https://wsrv.nl/?url=www.ziis.de/cam/mega.jpg",
-      "bildalter_min": 2,
-      "satz": "Nebel, Sicht rund 100 m, Dorf und Jura nicht erkennbar.",
+      "bildalter_min": 12,
+      "satz": "Unter geschlossener Hochnebeldecke, Rickenbach erkennbar, Jura verdeckt, dunstig.",
       "tags": [
-        "nebel",
-        "in_wolke"
+        "hochnebel",
+        "bedeckt",
+        "dunst"
       ],
       "problem": "keins"
     },
@@ -359,7 +363,7 @@
       "titel": "Feldberg Seebuck",
       "key": "https://wsrv.nl/?url=www.feldberger-hof.de/static/webcam/fh-webcam.jpg",
       "bildalter_min": 1,
-      "satz": "Wolkenlos, Seebuck mit Turm frei, Hang geschlossen schneebedeckt.",
+      "satz": "Seebuck frei und sonnig, Hang geschlossen schneebedeckt.",
       "tags": [
         "sonnig",
         "schnee"
@@ -369,8 +373,8 @@
     {
       "titel": "Belchen",
       "key": "https://wsrv.nl/?url=belchen.it-wms.com/panorama1_raw.jpg",
-      "bildalter_min": 29,
-      "satz": "Sonnig über dem Nebelmeer, Feldberg und Herzogenhorn frei, Hotzenwald und Rheinebene unter Hochnebel.",
+      "bildalter_min": 28,
+      "satz": "Über Nebelmeer, Obergrenze um 1.100 bis 1.200 m MSL; Feldberg und Herzogenhorn frei, dünne Cirren.",
       "tags": [
         "sonnig",
         "hochnebel",
@@ -381,8 +385,8 @@
     {
       "titel": "Schauinsland (Bergstation)",
       "key": "wtvpict.feratel.com/picture/35/3212.jpeg",
-      "bildalter_min": 6,
-      "satz": "Sonnig über geschlossenem Nebelmeer in der Rheinebene, Schönberg und Kaiserstuhl verdeckt.",
+      "bildalter_min": 8,
+      "satz": "Über Nebelmeer in der Rheinebene, Vogesen über der Obergrenze erkennbar.",
       "tags": [
         "sonnig",
         "hochnebel"
@@ -392,20 +396,22 @@
     {
       "titel": "Klippeneck – Panorama",
       "key": "https://wsrv.nl/?url=cam.afu-server.de/Klippeneck-CAM1.jpg",
-      "bildalter_min": 82,
-      "satz": "In Wolken, Denkingen und Albvorland nicht erkennbar.",
+      "bildalter_min": 37,
+      "satz": "In Wolken, Basis unter 980 m MSL, Sicht unter 100 m.",
       "tags": [
-        "in_wolke"
+        "in_wolke",
+        "hochnebel"
       ],
       "problem": "keins"
     },
     {
       "titel": "Raichberg",
       "key": "https://wsrv.nl/?url=images-webcams.windy.com/38/1406140938/current/original/1406140938.jpg",
-      "bildalter_min": 9,
-      "satz": "In Wolken, nahe Bäume nur schemenhaft, Albtrauf verhüllt.",
+      "bildalter_min": 6,
+      "satz": "In Wolken, Basis unter 960 m MSL, Albtrauf verhüllt.",
       "tags": [
-        "in_wolke"
+        "in_wolke",
+        "hochnebel"
       ],
       "problem": "keins"
     },
@@ -413,9 +419,10 @@
       "titel": "Flugplatz Schupfart",
       "key": "https://wsrv.nl/?url=flugplatzschupfart.roundshot.com/cams/632/medium",
       "bildalter_min": 2,
-      "satz": "Bedeckt mit tiefer Basis, Hotzenwald-Südrand bis an die Wolken erkennbar, Hochblauen verdeckt.",
+      "satz": "Geschlossene Hochnebeldecke, Hotzenwald-Südabfall sichtbar, Hochfläche angeschnitten.",
       "tags": [
         "bedeckt",
+        "hochnebel",
         "tiefe_wolken"
       ],
       "problem": "keins"
@@ -424,25 +431,27 @@
       "titel": "Passwang",
       "key": "https://wsrv.nl/?url=passwang.roundshot.com/cams/1961/medium",
       "bildalter_min": 7,
-      "satz": "In Wolken, keine Landmarke erkennbar.",
+      "satz": "In Wolken, Basis unter 1.190 m MSL.",
       "tags": [
-        "in_wolke"
+        "in_wolke",
+        "hochnebel"
       ],
       "problem": "keins"
     },
     {
       "titel": "Weissenstein",
       "key": "https://wsrv.nl/?url=hotelweissenstein.roundshot.com/cams/726/medium",
-      "bildalter_min": 8,
-      "satz": "In Wolken, Hotel und Fahne nur schemenhaft, Mittelland und Alpen verdeckt.",
+      "bildalter_min": 7,
+      "satz": "In Wolken, Obergrenze über 1.280 m MSL, Alpen verdeckt.",
       "tags": [
-        "in_wolke"
+        "in_wolke",
+        "hochnebel"
       ],
       "problem": "keins"
     }
   ],
   "heuberg": {
-    "abgerufen_utc": "2026-12-01T10:00:56+00:00",
+    "abgerufen_utc": "2026-12-01T13:30:55+00:00",
     "a": {
       "ok": true,
       "quelle": "https://airspace.xcontest.org/",
@@ -470,7 +479,7 @@
         ]
       ],
       "rueckfall": true,
-      "grund": "Heuberg A (Schiesswarnung): keine Zeile für heute"
+      "grund": "Heuberg A (Schiesswarnung): ValueError: Format unbekannt: 15 von 21 Zeilen lesbar"
     },
     "b": {
       "ok": true,
@@ -509,15 +518,15 @@
   "open_meteo": {
     "prognose": {
       "ok": true,
-      "abgerufen_utc": "2026-12-01T09:55:52+00:00",
+      "abgerufen_utc": "2026-12-01T13:26:00+00:00",
       "alter_min": 5,
       "zwischenspeicher": true,
       "abruf_fehler": null
     },
     "thermik": {
       "ok": true,
-      "abgerufen_utc": "2026-12-01T09:40:40+00:00",
-      "alter_min": 20,
+      "abgerufen_utc": "2026-12-01T13:26:00+00:00",
+      "alter_min": 5,
       "zwischenspeicher": true,
       "abruf_fehler": null
     }

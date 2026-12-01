@@ -1,12 +1,12 @@
 {
   "halle": {
-    "hash": "53f49a11d15c3efda66d27d8ad8077bd61e34d9c",
-    "lastChange": 1796102527000,
+    "hash": "e880a2c77d7ffada1ff27f6b966386ad617095af",
+    "lastChange": 1796103130000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=belchen.it-wms.com/panorama1_raw.jpg": {
-    "hash": "d8d3b87e9024c09067101a7538c2f5c6a4774524",
-    "lastChange": 1796101360000,
+    "hash": "b7ecba74cf38829b1571ce682d764bf8850cf604",
+    "lastChange": 1796103137000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=cam.afu-server.de/Klippeneck-CAM1.jpg": {
@@ -50,9 +50,9 @@
     "source": "origin"
   },
   "https://wsrv.nl/?url=roussis.ch/webcam/snapshot2.jpg": {
-    "hash": "76e0369ff24c0fec60947ead1c48f8a8d28a6171",
-    "lastChange": 1796103006000,
-    "source": "origin"
+    "hash": "ad0f0cec6f3f77d81882f6bd0919b8b253eb515f",
+    "lastChange": 1796103265261,
+    "source": "bot"
   },
   "https://wsrv.nl/?url=webcam-gewerbepark.ftp-land-in-sicht.de/snap_c1.jpg": {
     "hash": "180bf0d0237edc541ada46b87506d293f9ceda53",
@@ -70,8 +70,8 @@
     "source": "origin"
   },
   "https://wsrv.nl/?url=www.lgh-platz.de/cam/cam21.jpg": {
-    "hash": "d8909691e7961be3ae8acc2a6913ab5a780001d0",
-    "lastChange": 1796102612000,
+    "hash": "667ca917bf69680cddb0d67612bf782aa7c79cd0",
+    "lastChange": 1796103206000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=www.lgh-platz.de/cam/cam31.jpg": {
@@ -90,8 +90,8 @@
     "source": "origin"
   },
   "https://wsrv.nl/?url=www.lgh-platz.de/cam/cam61.jpg": {
-    "hash": "db1061a709984269bc707beee84e5d6c5c435357",
-    "lastChange": 1796102604000,
+    "hash": "abdf3cab9cfdaf3cb9a81b98b3f8184114765b4b",
+    "lastChange": 1796103199000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=www.lgh-platz.de/cam/cam91.jpg": {

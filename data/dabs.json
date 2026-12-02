@@ -2,10 +2,10 @@
   "schema_version": 1,
   "parser": 2,
   "quelle": "https://www.skybriefing.com/o/dabs?today",
-  "abgerufen_utc": "2026-12-02T12:00:40+00:00",
+  "abgerufen_utc": "2026-12-02T15:00:54+00:00",
   "datum": "2026-12-02",
-  "version": 3,
-  "stand_utc": "2026-12-02T11:45:00+00:00",
+  "version": 4,
+  "stand_utc": "2026-12-02T14:45:00+00:00",
   "leer": false,
   "fehler": null,
   "eintraege": [
@@ -73,28 +73,6 @@
       ],
       "radius_km": 6.5,
       "text": "R-AREA LSR7 HONGRIN ACT DUE TO FRNG.",
-      "unsicher": false
-    },
-    {
-      "sec": 1,
-      "notam": "W3240/26",
-      "gebiet": "LSR9",
-      "fenster": [
-        [
-          "2026-12-02T07:00:00+00:00",
-          "2026-12-02T12:00:00+00:00"
-        ]
-      ],
-      "zeit_roh": "0700 - 1200",
-      "unten": "GND",
-      "oben": "4700m / 15500ft",
-      "unten_ft": 0,
-      "mitte": [
-        46.49527777777778,
-        9.12861111111111
-      ],
-      "radius_km": 4.8,
-      "text": "R-AREA LSR9 HINTERRHEIN ACT DUE TO FRNG.",
       "unsicher": false
     },
     {
@@ -315,6 +293,28 @@
       ],
       "radius_km": 181.5,
       "text": "MIL ON: UPPER LIMIT AIRSPACE ECHO OVER ALPS FL130. REF VFR MANUAL GEN 1-0-5 PARAGRAPH 6.",
+      "unsicher": false
+    },
+    {
+      "sec": 2,
+      "notam": "W3251/26",
+      "gebiet": "",
+      "fenster": [
+        [
+          "2026-12-02T16:21:00+00:00",
+          "2026-12-02T22:00:00+00:00"
+        ]
+      ],
+      "zeit_roh": "1621 - 2200",
+      "unten": "GND",
+      "oben": "FL130",
+      "unten_ft": 0,
+      "mitte": [
+        46.75,
+        8.133333333333333
+      ],
+      "radius_km": 181.5,
+      "text": "MIL NGT FLT WITH HEL AND PROPELLER ACFT WILL TAKE PLACE WI FLW TRG AREAS: OLTEN ZUGERSEE DIABLERETS TRIENGEN SUSTEN JUNGFRAU BURGDORF MOUDON SCHANGNAU TICINO. REF VFR MANUAL RAC 3-2-3 (MIL NGT FLT CHART). UPPER LIMIT: AIRSPACE CLASS E OR MAX ACCORDING TO ITEM G.",
       "unsicher": false
     }
   ]

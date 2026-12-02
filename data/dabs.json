@@ -2,10 +2,10 @@
   "schema_version": 1,
   "parser": 2,
   "quelle": "https://www.skybriefing.com/o/dabs?today",
-  "abgerufen_utc": "2026-12-01T15:00:57+00:00",
-  "datum": "2026-12-01",
-  "version": 4,
-  "stand_utc": "2026-12-01T14:45:00+00:00",
+  "abgerufen_utc": "2026-12-02T04:05:54+00:00",
+  "datum": "2026-12-02",
+  "version": 1,
+  "stand_utc": "2026-12-01T14:38:00+00:00",
   "leer": false,
   "fehler": null,
   "eintraege": [
@@ -15,11 +15,15 @@
       "gebiet": "LSD12",
       "fenster": [
         [
-          "2026-12-01T12:00:00+00:00",
-          "2026-12-01T21:00:00+00:00"
+          "2026-12-02T07:00:00+00:00",
+          "2026-12-02T11:00:00+00:00"
+        ],
+        [
+          "2026-12-02T12:00:00+00:00",
+          "2026-12-02T21:00:00+00:00"
         ]
       ],
-      "zeit_roh": "1200 - 2100",
+      "zeit_roh": "0700 - 1100, 1200 - 2100",
       "unten": "GND",
       "oben": "3000m / 9850ft",
       "unten_ft": 0,
@@ -33,12 +37,34 @@
     },
     {
       "sec": 1,
+      "notam": "W2950/26",
+      "gebiet": "LSR5",
+      "fenster": [
+        [
+          "2026-12-02T07:30:00+00:00",
+          "2026-12-02T16:30:00+00:00"
+        ]
+      ],
+      "zeit_roh": "0730 - 1630",
+      "unten": "GND",
+      "oben": "1700m / 5500ft",
+      "unten_ft": 0,
+      "mitte": [
+        46.54083333333333,
+        6.337777777777777
+      ],
+      "radius_km": 4.6,
+      "text": "R-AREA LSR5 BIERE ACT DUE TO MIL UAV.",
+      "unsicher": false
+    },
+    {
+      "sec": 1,
       "notam": "W3164/26",
       "gebiet": "LSR7",
       "fenster": [
         [
-          "2026-12-01T06:30:00+00:00",
-          "2026-12-01T21:00:00+00:00"
+          "2026-12-02T06:30:00+00:00",
+          "2026-12-02T21:00:00+00:00"
         ]
       ],
       "zeit_roh": "0630 - 2100",
@@ -59,11 +85,11 @@
       "gebiet": "LSR9",
       "fenster": [
         [
-          "2026-12-01T08:00:00+00:00",
-          "2026-12-01T17:00:00+00:00"
+          "2026-12-02T07:00:00+00:00",
+          "2026-12-02T17:00:00+00:00"
         ]
       ],
-      "zeit_roh": "0800 - 1700",
+      "zeit_roh": "0700 - 1700",
       "unten": "GND",
       "oben": "4700m / 15500ft",
       "unten_ft": 0,
@@ -81,11 +107,11 @@
       "gebiet": "LSR12",
       "fenster": [
         [
-          "2026-12-01T08:00:00+00:00",
-          "2026-12-01T21:00:00+00:00"
+          "2026-12-02T08:00:00+00:00",
+          "2026-12-02T11:00:00+00:00"
         ]
       ],
-      "zeit_roh": "0800 - 2100",
+      "zeit_roh": "0800 - 1100",
       "unten": "GND",
       "oben": "6850m / 22500ft",
       "unten_ft": 0,
@@ -99,15 +125,19 @@
     },
     {
       "sec": 1,
-      "notam": "W3224/26",
+      "notam": "W3232/26",
       "gebiet": "LSR39B",
       "fenster": [
         [
-          "2026-12-01T13:00:00+00:00",
-          "2026-12-01T15:00:00+00:00"
+          "2026-12-02T08:00:00+00:00",
+          "2026-12-02T10:00:00+00:00"
+        ],
+        [
+          "2026-12-02T13:00:00+00:00",
+          "2026-12-02T15:00:00+00:00"
         ]
       ],
-      "zeit_roh": "1300 - 1500",
+      "zeit_roh": "0800 - 1000, 1300 - 1500",
       "unten": "2750m / 9000ft",
       "oben": "FL130",
       "unten_ft": 9000,
@@ -121,15 +151,19 @@
     },
     {
       "sec": 1,
-      "notam": "W3225/26",
+      "notam": "W3233/26",
       "gebiet": "LSR39C",
       "fenster": [
         [
-          "2026-12-01T13:00:00+00:00",
-          "2026-12-01T15:00:00+00:00"
+          "2026-12-02T08:00:00+00:00",
+          "2026-12-02T10:00:00+00:00"
+        ],
+        [
+          "2026-12-02T13:00:00+00:00",
+          "2026-12-02T15:00:00+00:00"
         ]
       ],
-      "zeit_roh": "1300 - 1500",
+      "zeit_roh": "0800 - 1000, 1300 - 1500",
       "unten": "2750m / 9000ft",
       "oben": "FL130",
       "unten_ft": 9000,
@@ -143,15 +177,15 @@
     },
     {
       "sec": 1,
-      "notam": "B2057/26",
+      "notam": "B2042/26",
       "gebiet": "",
       "fenster": [
         [
-          "2026-12-01T12:30:00+00:00",
-          "2026-12-01T16:00:00+00:00"
+          "2026-12-02T06:30:00+00:00",
+          "2026-12-02T23:59:00+00:00"
         ]
       ],
-      "zeit_roh": "1230 - 1600",
+      "zeit_roh": "0630 - 2359",
       "unten": "900m / 3000ft",
       "oben": "FL130",
       "unten_ft": 3000,
@@ -165,37 +199,15 @@
     },
     {
       "sec": 1,
-      "notam": "B2058/26",
+      "notam": "B2043/26",
       "gebiet": "",
       "fenster": [
         [
-          "2026-12-01T12:30:00+00:00",
-          "2026-12-01T16:00:00+00:00"
+          "2026-12-02T06:30:00+00:00",
+          "2026-12-02T23:59:00+00:00"
         ]
       ],
-      "zeit_roh": "1230 - 1600",
-      "unten": "3050m / 10000ft",
-      "oben": "FL130",
-      "unten_ft": 10000,
-      "mitte": [
-        46.341944444444444,
-        7.743611111111111
-      ],
-      "radius_km": 6.4,
-      "text": "SION TEMPO MIL TMA SECT 3 ACT.",
-      "unsicher": false
-    },
-    {
-      "sec": 1,
-      "notam": "B2059/26",
-      "gebiet": "",
-      "fenster": [
-        [
-          "2026-12-01T12:30:00+00:00",
-          "2026-12-01T16:00:00+00:00"
-        ]
-      ],
-      "zeit_roh": "1230 - 1600",
+      "zeit_roh": "0630 - 2359",
       "unten": "1850m / 6000ft",
       "oben": "FL130",
       "unten_ft": 6000,
@@ -209,12 +221,78 @@
     },
     {
       "sec": 1,
+      "notam": "B2045/26",
+      "gebiet": "",
+      "fenster": [
+        [
+          "2026-12-02T06:30:00+00:00",
+          "2026-12-02T23:59:00+00:00"
+        ]
+      ],
+      "zeit_roh": "0630 - 2359",
+      "unten": "3050m / 10000ft",
+      "oben": "FL130",
+      "unten_ft": 10000,
+      "mitte": [
+        46.341944444444444,
+        7.743611111111111
+      ],
+      "radius_km": 6.4,
+      "text": "SION TEMPO MIL TMA SECT 3 ACT.",
+      "unsicher": false
+    },
+    {
+      "sec": 1,
+      "notam": "W3122/26",
+      "gebiet": "",
+      "fenster": [
+        [
+          "2026-12-02T11:00:00+00:00",
+          "2026-12-02T23:59:00+00:00"
+        ]
+      ],
+      "zeit_roh": "1100 - 2359",
+      "unten": "GND",
+      "oben": "FL195",
+      "unten_ft": 0,
+      "mitte": [
+        46.00055555555556,
+        8.955555555555556
+      ],
+      "radius_km": 19.2,
+      "text": "TEMPO R-AREA LSR92A ESTABLISHED RADIUS 18.7KM (460018N0085723E RADIUS 10.1NM) WI SWISS TERRITORY ONLY DUE TO OSCE MINISTERIAL COUNCIL IN LUGANO. FOR COMPLETE RESTRICTIONS CONSULT NOTAM FOR SWISS AD WI R-AREA AND ITALIAN PUBLICATIONS. WI R-AREA LSR92A FLW RULES APPLY: - CIV VFR TFC PROHIBITED EXC HEL EMERG MEDICAL SER (HEMS) FLT ACCORDING AIP ENR 5.1 PARAGRAPH 1.1, FLT FIGHTING FOREST FIRES, CANTONAL POLICE, STATE AND MIL FLT. HEMS AND FLT FIGHTING FOREST FIRES MUST CTC 134.280. - HANGGLIDER AND PARAGLIDER PROHIBITED. - MODEL ACFT AND DRONES PROHIBITED WI 15KM FROM LUGANO CITY AND THE AREAS OF LOCARNO AD AND MONTE CENERI (SEE WWW.MAP.GEO.ADMIN.CH). - IFR JOINING AND LEAVING FLT PROHIBITED. - TRANSPONDER ON MANDATORY FOR ALL FLT. ANY UNAUTHORIZED AIRCRAFT PENETRATING THE AREA WILL BE SUBJECT TO AIR DEFENCE ACTION.",
+      "unsicher": false
+    },
+    {
+      "sec": 1,
+      "notam": "W3123/26",
+      "gebiet": "",
+      "fenster": [
+        [
+          "2026-12-02T11:00:00+00:00",
+          "2026-12-02T23:59:00+00:00"
+        ]
+      ],
+      "zeit_roh": "1100 - 2359",
+      "unten": "GND",
+      "oben": "FL195",
+      "unten_ft": 0,
+      "mitte": [
+        46.005,
+        8.956388888888888
+      ],
+      "radius_km": 46.3,
+      "text": "TEMPO R-AREA LSR92B ESTABLISHED RADIUS 46.3KM (460018N0085723E RADIUS 25NM) WI SWISS TERRITORY ONLY DUE TO OSCE MINISTERIAL COUNCIL IN LUGANO. FOR COMPLETE RESTRICTIONS CONSULT NOTAM FOR SWISS AD WI R-AREA AND ITALIAN PUBLICATIONS. WI R-AREA LSR92B FLW RULES APPLY: - CIV VFR TFC SUBJ TO PPR EXC HEL EMERG MEDICAL SER (HEMS) FLT ACCORDING AIP ENR 5.1 PARAGRAPH 1.1, FLT FIGHTING FOREST FIRES, CANTONAL POLICE, STATE AND MIL FLT. PPR GRANTED ONLY FOR WORK FLT WITH HEL AND FOR AIRCRAFT HOME-BASED AT LSZA, LSZL, LSPR AND LSXV. FOR PPR CTC AD AUTHORITY. FOR APPROVED FLT MONITORING OF 134.280 IS MANDATORY. - NVFR PROHIBITED EXC HEMS FLT ACCORDING AIP ENR 5.1 PARAGRAPH 1.1, FLT FIGHTING FOREST FIRES, CANTONAL POLICE, STATE, MIL AND WORK FLT WITH HEL. - HANGGLIDER AND PARAGLIDER PROHIBITED. - MODEL ACFT AND DRONES PROHIBITED IN THE AREAS OF LSZL, LSPR, MONTE CENERI AND BELLINZONA (SEE WWW.MAP.GEO.ADMIN.CH). - IFR JOINING AND LEAVING FLT PROHIBITED. - TRANSPONDER ON MANDATORY FOR ALL FLT. ANY UNAUTHORIZED AIRCRAFT PENETRATING THE AREA WILL BE SUBJECT TO AIR DEFENCE ACTION.",
+      "unsicher": false
+    },
+    {
+      "sec": 1,
       "notam": "W3215/26",
       "gebiet": "",
       "fenster": [
         [
-          "2026-12-01T08:00:00+00:00",
-          "2026-12-01T18:00:00+00:00"
+          "2026-12-02T08:00:00+00:00",
+          "2026-12-02T18:00:00+00:00"
         ]
       ],
       "zeit_roh": "0800 - 1800",
@@ -235,11 +313,15 @@
       "gebiet": "",
       "fenster": [
         [
-          "2026-12-01T22:30:00+00:00",
-          "2026-12-01T23:59:00+00:00"
+          "2026-12-02T00:00:00+00:00",
+          "2026-12-02T04:00:00+00:00"
+        ],
+        [
+          "2026-12-02T22:30:00+00:00",
+          "2026-12-02T23:59:00+00:00"
         ]
       ],
-      "zeit_roh": "2230 - 2359",
+      "zeit_roh": "0000 - 0400, 2230 - 2359",
       "unten": "GND",
       "oben": "FL195",
       "unten_ft": 0,
@@ -253,24 +335,24 @@
     },
     {
       "sec": 2,
-      "notam": "W3234/26",
+      "notam": "W3171/26",
       "gebiet": "",
       "fenster": [
         [
-          "2026-12-01T16:18:00+00:00",
-          "2026-12-01T20:30:00+00:00"
+          "2026-12-02T06:30:00+00:00",
+          "2026-12-02T23:59:00+00:00"
         ]
       ],
-      "zeit_roh": "1618 - 2030",
-      "unten": "GND",
-      "oben": "FL130",
-      "unten_ft": 0,
+      "zeit_roh": "0630 - 2359",
+      "unten": "FL130",
+      "oben": "FL150",
+      "unten_ft": 13000,
       "mitte": [
         46.75,
         8.133333333333333
       ],
       "radius_km": 181.5,
-      "text": "MIL NGT FLT WITH HEL WILL TAKE PLACE WI FLW TRG AREAS: CHAUX-DE-FONDS UZWIL ZUGERSEE ALPSTEIN DIABLERETS SUSTEN BURGDORF KLAUSEN MOUDON SARGANS REF VFR MANUAL RAC 3-2-3 (MIL NGT FLT CHART). UPPER LIMIT: AIRSPACE CLASS E OR MAX ACCORDING TO ITEM G.",
+      "text": "MIL ON: UPPER LIMIT AIRSPACE ECHO OVER ALPS FL130. REF VFR MANUAL GEN 1-0-5 PARAGRAPH 6.",
       "unsicher": false
     }
   ]

@@ -2,10 +2,10 @@
   "schema_version": 1,
   "parser": 2,
   "quelle": "https://www.skybriefing.com/o/dabs?today",
-  "abgerufen_utc": "2026-12-03T04:05:49+00:00",
+  "abgerufen_utc": "2026-12-03T08:06:05+00:00",
   "datum": "2026-12-03",
-  "version": 1,
-  "stand_utc": "2026-12-02T14:36:00+00:00",
+  "version": 2,
+  "stand_utc": "2026-12-03T07:45:00+00:00",
   "leer": false,
   "fehler": null,
   "eintraege": [
@@ -37,15 +37,15 @@
     },
     {
       "sec": 1,
-      "notam": "W2950/26",
+      "notam": "W3255/26",
       "gebiet": "LSR5",
       "fenster": [
         [
-          "2026-12-03T07:30:00+00:00",
+          "2026-12-03T08:30:00+00:00",
           "2026-12-03T16:30:00+00:00"
         ]
       ],
-      "zeit_roh": "0730 - 1630",
+      "zeit_roh": "0830 - 1630",
       "unten": "GND",
       "oben": "1700m / 5500ft",
       "unten_ft": 0,
@@ -269,15 +269,11 @@
       "gebiet": "",
       "fenster": [
         [
-          "2026-12-03T00:00:00+00:00",
-          "2026-12-03T04:00:00+00:00"
-        ],
-        [
           "2026-12-03T22:30:00+00:00",
           "2026-12-03T23:59:00+00:00"
         ]
       ],
-      "zeit_roh": "0000 - 0400, 2230 - 2359",
+      "zeit_roh": "2230 - 2359",
       "unten": "GND",
       "oben": "FL195",
       "unten_ft": 0,

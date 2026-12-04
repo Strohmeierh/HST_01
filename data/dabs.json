@@ -2,10 +2,10 @@
   "schema_version": 1,
   "parser": 2,
   "quelle": "https://www.skybriefing.com/o/dabs?today",
-  "abgerufen_utc": "2026-12-04T12:00:50+00:00",
+  "abgerufen_utc": "2026-12-04T15:00:51+00:00",
   "datum": "2026-12-04",
-  "version": 3,
-  "stand_utc": "2026-12-04T11:45:00+00:00",
+  "version": 5,
+  "stand_utc": "2026-12-04T14:45:00+00:00",
   "leer": false,
   "fehler": null,
   "eintraege": [
@@ -55,37 +55,15 @@
     },
     {
       "sec": 1,
-      "notam": "B2042/26",
+      "notam": "B2093/26",
       "gebiet": "",
       "fenster": [
         [
           "2026-12-04T00:00:00+00:00",
-          "2026-12-04T16:15:00+00:00"
+          "2026-12-04T16:05:00+00:00"
         ]
       ],
-      "zeit_roh": "0000 - 1615",
-      "unten": "900m / 3000ft",
-      "oben": "FL130",
-      "unten_ft": 3000,
-      "mitte": [
-        46.269444444444446,
-        7.4944444444444445
-      ],
-      "radius_km": 4.7,
-      "text": "SION TEMPO MIL TMA SECT 1 ACT.",
-      "unsicher": false
-    },
-    {
-      "sec": 1,
-      "notam": "B2043/26",
-      "gebiet": "",
-      "fenster": [
-        [
-          "2026-12-04T00:00:00+00:00",
-          "2026-12-04T16:15:00+00:00"
-        ]
-      ],
-      "zeit_roh": "0000 - 1615",
+      "zeit_roh": "0000 - 1605",
       "unten": "1850m / 6000ft",
       "oben": "FL130",
       "unten_ft": 6000,
@@ -99,15 +77,37 @@
     },
     {
       "sec": 1,
-      "notam": "B2045/26",
+      "notam": "B2094/26",
       "gebiet": "",
       "fenster": [
         [
           "2026-12-04T00:00:00+00:00",
-          "2026-12-04T16:15:00+00:00"
+          "2026-12-04T16:05:00+00:00"
         ]
       ],
-      "zeit_roh": "0000 - 1615",
+      "zeit_roh": "0000 - 1605",
+      "unten": "900m / 3000ft",
+      "oben": "FL130",
+      "unten_ft": 3000,
+      "mitte": [
+        46.269444444444446,
+        7.4944444444444445
+      ],
+      "radius_km": 4.7,
+      "text": "SION TEMPO MIL TMA SECT 1 ACT.",
+      "unsicher": false
+    },
+    {
+      "sec": 1,
+      "notam": "B2095/26",
+      "gebiet": "",
+      "fenster": [
+        [
+          "2026-12-04T00:00:00+00:00",
+          "2026-12-04T16:05:00+00:00"
+        ]
+      ],
+      "zeit_roh": "0000 - 1605",
       "unten": "3050m / 10000ft",
       "oben": "FL130",
       "unten_ft": 10000,
@@ -120,60 +120,16 @@
       "unsicher": false
     },
     {
-      "sec": 1,
-      "notam": "W3122/26",
-      "gebiet": "",
-      "fenster": [
-        [
-          "2026-12-04T00:00:00+00:00",
-          "2026-12-04T22:59:00+00:00"
-        ]
-      ],
-      "zeit_roh": "0000 - 2259",
-      "unten": "GND",
-      "oben": "FL195",
-      "unten_ft": 0,
-      "mitte": [
-        46.00055555555556,
-        8.955555555555556
-      ],
-      "radius_km": 19.2,
-      "text": "TEMPO R-AREA LSR92A ESTABLISHED RADIUS 18.7KM (460018N0085723E RADIUS 10.1NM) WI SWISS TERRITORY ONLY DUE TO OSCE MINISTERIAL COUNCIL IN LUGANO. FOR COMPLETE RESTRICTIONS CONSULT NOTAM FOR SWISS AD WI R-AREA AND ITALIAN PUBLICATIONS. WI R-AREA LSR92A FLW RULES APPLY: - CIV VFR TFC PROHIBITED EXC HEL EMERG MEDICAL SER (HEMS) FLT ACCORDING AIP ENR 5.1 PARAGRAPH 1.1, FLT FIGHTING FOREST FIRES, CANTONAL POLICE, STATE AND MIL FLT. HEMS AND FLT FIGHTING FOREST FIRES MUST CTC 134.280. - HANGGLIDER AND PARAGLIDER PROHIBITED. - MODEL ACFT AND DRONES PROHIBITED WI 15KM FROM LUGANO CITY AND THE AREAS OF LOCARNO AD AND MONTE CENERI (SEE WWW.MAP.GEO.ADMIN.CH). - IFR JOINING AND LEAVING FLT PROHIBITED. - TRANSPONDER ON MANDATORY FOR ALL FLT. ANY UNAUTHORIZED AIRCRAFT PENETRATING THE AREA WILL BE SUBJECT TO AIR DEFENCE ACTION.",
-      "unsicher": false
-    },
-    {
-      "sec": 1,
-      "notam": "W3123/26",
-      "gebiet": "",
-      "fenster": [
-        [
-          "2026-12-04T00:00:00+00:00",
-          "2026-12-04T22:59:00+00:00"
-        ]
-      ],
-      "zeit_roh": "0000 - 2259",
-      "unten": "GND",
-      "oben": "FL195",
-      "unten_ft": 0,
-      "mitte": [
-        46.005,
-        8.956388888888888
-      ],
-      "radius_km": 46.3,
-      "text": "TEMPO R-AREA LSR92B ESTABLISHED RADIUS 46.3KM (460018N0085723E RADIUS 25NM) WI SWISS TERRITORY ONLY DUE TO OSCE MINISTERIAL COUNCIL IN LUGANO. FOR COMPLETE RESTRICTIONS CONSULT NOTAM FOR SWISS AD WI R-AREA AND ITALIAN PUBLICATIONS. WI R-AREA LSR92B FLW RULES APPLY: - CIV VFR TFC SUBJ TO PPR EXC HEL EMERG MEDICAL SER (HEMS) FLT ACCORDING AIP ENR 5.1 PARAGRAPH 1.1, FLT FIGHTING FOREST FIRES, CANTONAL POLICE, STATE AND MIL FLT. PPR GRANTED ONLY FOR WORK FLT WITH HEL AND FOR AIRCRAFT HOME-BASED AT LSZA, LSZL, LSPR AND LSXV. FOR PPR CTC AD AUTHORITY. FOR APPROVED FLT MONITORING OF 134.280 IS MANDATORY. - NVFR PROHIBITED EXC HEMS FLT ACCORDING AIP ENR 5.1 PARAGRAPH 1.1, FLT FIGHTING FOREST FIRES, CANTONAL POLICE, STATE, MIL AND WORK FLT WITH HEL. - HANGGLIDER AND PARAGLIDER PROHIBITED. - MODEL ACFT AND DRONES PROHIBITED IN THE AREAS OF LSZL, LSPR, MONTE CENERI AND BELLINZONA (SEE WWW.MAP.GEO.ADMIN.CH). - IFR JOINING AND LEAVING FLT PROHIBITED. - TRANSPONDER ON MANDATORY FOR ALL FLT. ANY UNAUTHORIZED AIRCRAFT PENETRATING THE AREA WILL BE SUBJECT TO AIR DEFENCE ACTION.",
-      "unsicher": false
-    },
-    {
       "sec": 2,
-      "notam": "W3171/26",
+      "notam": "W3273/26",
       "gebiet": "",
       "fenster": [
         [
           "2026-12-04T00:00:00+00:00",
-          "2026-12-04T16:15:00+00:00"
+          "2026-12-04T16:05:00+00:00"
         ]
       ],
-      "zeit_roh": "0000 - 1615",
+      "zeit_roh": "0000 - 1605",
       "unten": "FL130",
       "oben": "FL150",
       "unten_ft": 13000,

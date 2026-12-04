@@ -2,10 +2,10 @@
   "schema_version": 1,
   "parser": 2,
   "quelle": "https://www.skybriefing.com/o/dabs?today",
-  "abgerufen_utc": "2026-12-04T08:05:59+00:00",
+  "abgerufen_utc": "2026-12-04T12:00:50+00:00",
   "datum": "2026-12-04",
-  "version": 2,
-  "stand_utc": "2026-12-04T07:45:00+00:00",
+  "version": 3,
+  "stand_utc": "2026-12-04T11:45:00+00:00",
   "leer": false,
   "fehler": null,
   "eintraege": [
@@ -15,15 +15,11 @@
       "gebiet": "LSD12",
       "fenster": [
         [
-          "2026-12-04T07:00:00+00:00",
-          "2026-12-04T11:00:00+00:00"
-        ],
-        [
           "2026-12-04T12:00:00+00:00",
           "2026-12-04T17:00:00+00:00"
         ]
       ],
-      "zeit_roh": "0700 - 1100, 1200 - 1700",
+      "zeit_roh": "1200 - 1700",
       "unten": "GND",
       "oben": "3000m / 9850ft",
       "unten_ft": 0,

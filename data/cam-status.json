@@ -1,7 +1,7 @@
 {
   "halle": {
-    "hash": "54b16f9c83c5ad47b6df870e44e06c1baff2522d",
-    "lastChange": 1796404328000,
+    "hash": "442c1e618de53571441df2fed8ad1b8e287ddb1b",
+    "lastChange": 1796404926000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=belchen.it-wms.com/panorama1_raw.jpg": {
@@ -10,18 +10,18 @@
     "source": "origin"
   },
   "https://wsrv.nl/?url=cam.afu-server.de/Klippeneck-CAM1.jpg": {
-    "hash": "f2e25100f4fb024ffd99a4c77c1534d316e2e123",
-    "lastChange": 1796404758000,
+    "hash": "87606f2254742f5c74ebad685b179e116d83ae10",
+    "lastChange": 1796405058000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=cam.afu-server.de/Klippeneck-CAM3.jpg": {
-    "hash": "23c3b1a77bda769efdd953452c92dc15f8b60805",
-    "lastChange": 1796404758000,
+    "hash": "637a649fee0f5813feb3cf87ea5400e6a25ae147",
+    "lastChange": 1796405058000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=cam.afu-server.de/Klippeneck-CAM4.jpg": {
-    "hash": "97a48f2136175cf5260c618b8a2cbed6ec5beb33",
-    "lastChange": 1796404762000,
+    "hash": "a205298a43933d2c31edb4afea0eb25db7bbc35d",
+    "lastChange": 1796405062000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=flugplatzschupfart.roundshot.com/cams/632/medium": {
@@ -45,33 +45,33 @@
     "source": "origin"
   },
   "https://wsrv.nl/?url=passwang.roundshot.com/cams/1961/medium": {
-    "hash": "bb30187a8b2f1d31a9460779dff43355f5e35721",
-    "lastChange": 1796403755000,
+    "hash": "39210ad09156e89126a30ed093d79ef165e54341",
+    "lastChange": 1796404883000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=roussis.ch/webcam/snapshot2.jpg": {
-    "hash": "0fce3fc6f29461838f4aad45b3a7acc020021024",
-    "lastChange": 1796404778000,
+    "hash": "2b2babb5a63fe3b4ff4144a55d246176839d5859",
+    "lastChange": 1796405078000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=webcam-gewerbepark.ftp-land-in-sicht.de/snap_c1.jpg": {
-    "hash": "3fa1c1a4f454dda0bef7a10bfe3284e2bf88b1f8",
-    "lastChange": 1796404792000,
+    "hash": "92f59eb073b0809e9554d416b2fda665507ff655",
+    "lastChange": 1796405092000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=webcam.datacreate.de/feldbergblick/webcam-feldbergblick.jpg": {
-    "hash": "839d47006e0ca27c1334c01d3ec8a1df3864f10c",
-    "lastChange": 1796404683000,
+    "hash": "108caf78343da0ba6e36daf88631dd745bc1f087",
+    "lastChange": 1796405042000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=www.feldberger-hof.de/static/webcam/fh-webcam.jpg": {
-    "hash": "ae37a9c36fa0ac60d58c51b1eeb3b579eab9a841",
-    "lastChange": 1796404209000,
+    "hash": "80cae8c88eaf764697fb23662c907dc62ed93aa0",
+    "lastChange": 1796404809000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=www.lgh-platz.de/cam/cam21.jpg": {
-    "hash": "2621fd2acc817d3e551b2b9c1f1e31c241190939",
-    "lastChange": 1796404411000,
+    "hash": "d463066fe59967c8873650dae8d88573fa2ca9ca",
+    "lastChange": 1796405005000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=www.lgh-platz.de/cam/cam31.jpg": {
@@ -85,18 +85,18 @@
     "source": "origin"
   },
   "https://wsrv.nl/?url=www.lgh-platz.de/cam/cam51.jpg": {
-    "hash": "b8e71c8ce6b32e6afbd22edd2a64189e5f35bb2b",
-    "lastChange": 1796404216000,
+    "hash": "62cb40037fd2901b8b199c7eef151dd3f2aa169c",
+    "lastChange": 1796404817000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=www.lgh-platz.de/cam/cam61.jpg": {
-    "hash": "83a2a20ccff2a22d5aa2c662c099a54b2b0a2414",
-    "lastChange": 1796404404000,
+    "hash": "4f05a8a9f733e966077f6722587381234ada94b8",
+    "lastChange": 1796404993000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=www.lgh-platz.de/cam/cam91.jpg": {
-    "hash": "79054f693d0f2f6bcb9e330d6983327f0201104b",
-    "lastChange": 1796404233000,
+    "hash": "0ef02d1113fbf9ed150601864bcc490666077fc3",
+    "lastChange": 1796404833000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=www.notschrei-loipe.de/notschrei-loipe.jpg": {
@@ -105,8 +105,8 @@
     "source": "origin"
   },
   "https://wsrv.nl/?url=www.schopfheim.de/webcam/gersbach/video.jpg": {
-    "hash": "9e7f39b14c102f95b048b9f25bac7df57bcecb00",
-    "lastChange": 1796404761000,
+    "hash": "6e38cf589d3d04a03e870849a00f6f4f0f474f8f",
+    "lastChange": 1796405061000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=www.ziis.de/cam/current_WE.jpg": {

@@ -735,3 +735,119 @@ test('Flugzeughalle im Ablauf: gesperrt erste Runde und Takt; Entsperren, Bildwe
   clock.now += 1 * MIN; y.tick(); await y.flush();
   assert.deepEqual([y.created.length, y.hall.img.dataset.loadedChange], [1, String(clock.now - 4 * MIN)], 'gemerkter Schlüssel');
 });
+
+// Fenster «Ampel erklärt» und «KI-Briefing» (05.12.2026): Die Karte ist eine Flex-Spalte, die Titelzeile mit dem × bleibt
+// stehen, nur .brf-modal-body scrollt; am Ende des Inhalts steht zusätzlich ein Knopf «Schliessen». Die Knöpfe liegen
+// ausserhalb von #brf-modal-content und #ai-modal-content, weil openBrfModal und renderAiModal deren innerHTML neu setzen.
+test('Detail-Fenster: Titelzeile fest, eigener Scrollbereich, Knopf «Schliessen» ausserhalb des neu gesetzten Inhalts', () => {
+  const H = SRC.replace(/\r\n/g, '\n');
+  const rule = (sel) => {
+    const parts = H.split('\n    ' + sel + ' {');
+    assert.equal(parts.length, 2, 'CSS-Regel fehlt oder ist doppelt: ' + sel);
+    return parts[1].slice(0, parts[1].indexOf('}'));
+  };
+  const cardCss = rule('.brf-modal-card');
+  assert.ok(!/overflow-y/.test(cardCss) && !/padding/.test(cardCss), cardCss);
+  assert.ok(cardCss.includes('max-height: 86vh;') && cardCss.includes('display: flex; flex-direction: column; overflow: hidden;'), cardCss);
+  const h3Css = rule('.brf-modal-card h3');
+  assert.ok(h3Css.includes('flex: none;') && h3Css.includes('padding: 12px 20px 10px;') && !/sticky/.test(h3Css), h3Css);
+  assert.ok(h3Css.includes('border-bottom: 1px solid var(--card-border);'), h3Css);
+  const bodyCss = rule('.brf-modal-body');
+  assert.ok(bodyCss.includes('flex: 1 1 auto; min-height: 0; overflow-y: auto;'), bodyCss);
+  assert.ok(bodyCss.includes('overscroll-behavior: contain;') && bodyCss.includes('padding: 6px 20px 18px;'), bodyCss);
+  assert.ok(H.includes('\n    .brf-modal-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }\n'));
+  assert.ok(H.includes('\n    #ai-modal .brf-modal-card { max-width: 640px; }\n'));
+
+  [['brf-modal', 'closeBrfModal'], ['ai-modal', 'closeAiModal']].forEach(([id, fn]) => {
+    const a = H.indexOf('<div class="brf-modal" id="' + id + '"');
+    assert.ok(a >= 0 && H.indexOf('<div class="brf-modal" id="' + id + '"', a + 1) < 0, id);
+    const blk = H.slice(a, H.indexOf('\n  </div>\n', a));
+    const pos = (s) => {
+      const i = blk.indexOf(s);
+      assert.ok(i >= 0 && blk.indexOf(s, i + 1) < 0, id + ': fehlt oder doppelt: ' + s);
+      return i;
+    };
+    const order = [
+      '<button class="lightbox-close" id="' + id + '-close" type="button" aria-label="Schliessen">×</button>',
+      '</h3>\n      <div class="brf-modal-body">\n',
+      // leer und sofort geschlossen: der Knopf «Schliessen» kann nicht darin liegen
+      '        <div id="' + id + '-content"></div>\n',
+      '        <div class="brf-note">',
+      '        <div class="brf-modal-actions">\n',
+      '          <button class="top-btn" id="' + id + '-close2" type="button">Schliessen</button>\n        </div>\n      </div>\n    </div>'
+    ].map(pos);
+    assert.deepEqual(order.slice().sort((x, y) => x - y), order, id + ': Reihenfolge');
+    assert.ok(blk.endsWith('</button>\n        </div>\n      </div>\n    </div>'), id + ': nach der Knopfzeile nichts mehr');
+    assert.ok(!/style="text-align:center/.test(blk), id);
+    // verdrahtet: × und «Schliessen» rufen dieselbe Funktion
+    [id + '-close', id + '-close2'].forEach((b) => {
+      assert.equal(H.split("      document.getElementById('" + b + "').addEventListener('click', " + fn + ');\n').length, 2, b);
+    });
+  });
+  const brfBlk = H.slice(H.indexOf('<div class="brf-modal" id="brf-modal"'), H.indexOf('<div class="brf-modal" id="ai-modal"'));
+  assert.ok(brfBlk.includes('        <div class="brf-modal-actions">\n          <button class="top-btn" id="brf-modal-wx" type="button">Alle Wetterdetails öffnen</button>\n' +
+    '          <button class="top-btn" id="brf-modal-close2" type="button">Schliessen</button>\n'));
+
+  // beim Öffnen oben beginnen; beim Nachladen (renderAiModal) nicht springen
+  const fnSrc = (from, to) => { const i = H.indexOf(from); assert.ok(i >= 0, from); const j = H.indexOf(to, i); assert.ok(j > i, to); return H.slice(i, j); };
+  const top = "      m.classList.add('open');\n      var sb = m.querySelector('.brf-modal-body'); if (sb) sb.scrollTop = 0;\n      document.body.style.overflow = 'hidden';\n";
+  assert.equal(fnSrc('    function openBrfModal() {', '    function closeBrfModal() {').split(top).length, 2, 'openBrfModal');
+  assert.equal(fnSrc('    function openAiModal() {', '    function closeAiModal() {').split(top).length, 2, 'openAiModal');
+  assert.ok(!/scrollTop/.test(fnSrc('    function renderAiModal() {', '    function aiModalOpen() {')), 'renderAiModal');
+  assert.equal(H.split('scrollTop = 0').length, 3, 'scrollTop nur in den beiden Öffnen-Funktionen');
+});
+
+// Vier Kameras aus der EDTR-Seite übernommen (05.12.2026): Wehr, Endenburg und Badenweiler unter «Umgebung», Freiburg unter
+// «Weitere Flugplätze». Eine zweite Liste gibt es nicht: scripts/update_cam_status.py liest die data-src aus dieser Datei.
+test('Kameras: Wehr, Endenburg, Badenweiler und Freiburg an ihrer Stelle; Titel und data-src eindeutig', () => {
+  const sec = [...SRC.matchAll(/<h2 class="section-title">([^<]*)<\/h2>/g)];
+  const cams = [];
+  sec.forEach((s, i) => {
+    const part = SRC.slice(s.index, i + 1 < sec.length ? sec[i + 1].index : SRC.indexOf('  </main>'));
+    part.split(/<div class="cam-card"[^>]*>/).slice(1).forEach((c) => {
+      const a = /<a href="([^"]*)" target="_blank" rel="noopener">([^<]*)<\/a>/.exec(c);
+      const img = /<img class="live-cam" ([^>]*)>/.exec(c);
+      const attr = (n) => { const m = img && new RegExp('\\b' + n + '="([^"]*)"').exec(img[1]); return m ? m[1] : null; };
+      cams.push({ sec: s[1], href: a && a[1], title: a && a[2], src: attr('data-src'), crop: attr('data-crop'), alt: attr('alt'), html: c });
+    });
+  });
+  const titles = cams.map((c) => c.title).filter(Boolean);
+  assert.equal(new Set(titles).size, titles.length, 'Titel doppelt: ' + titles.join(', '));
+  const srcs = cams.map((c) => c.src).filter(Boolean);
+  assert.equal(new Set(srcs).size, srcs.length, 'data-src doppelt');
+  const all = [...SRC.matchAll(/<img class="live-cam" data-src="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(new Set(all).size, all.length, 'data-src doppelt (ganze Seite)');
+  assert.deepEqual(all, srcs, 'jede Kamera mit data-src steckt in einer Karte');
+
+  const neu = [
+    ['Umgebung', 'Wehr – Blick zum Hotzenwald', 'https://www.officekomplett.com/webcam-wehr/',
+      'https://wsrv.nl/?url=www.officekomplett.com/wp-content/webcam/haus.jpg', 'Wehr, Blick vom Firmendach Richtung Hotzenwald (etwa Ost bis Südost)'],
+    ['Umgebung', 'Endenburg – Wiesental/Dinkelberg', 'http://webcam.endenburg.info/',
+      'https://wsrv.nl/?url=webcam.endenburg.info/aktuell_image.php', 'Endenburg, Blick nach Süden über Wiesental und Dinkelberg zum Jura'],
+    ['Umgebung', 'Badenweiler – Schwarzwald-Westrand', 'https://www.wetterstation-badenweiler.de/wetter/webcam.html',
+      'https://wsrv.nl/?url=www.wetterstation-badenweiler.de/cam.jpg', 'Badenweiler, Blick nach Norden auf den Steinberg am Schwarzwald-Westrand'],
+    ['Weitere Flugplätze', 'Freiburg – beim Flugplatz EDTF', 'https://www.stellplatz-freiburg.de/#webcam',
+      'https://wsrv.nl/?url=stellplatz-freiburg.de/images/webcam.jpg', 'Freiburg, Stellplatz beim Flugplatz, Blick nach Nordwesten']
+  ];
+  neu.forEach(([s, title, href, src, alt]) => {
+    const c = cams.find((x) => x.title === title);
+    assert.ok(c, title);
+    assert.deepEqual([c.sec, c.href, c.src, c.crop, c.alt], [s, href, src, null, alt], title);
+    assert.ok(/^https:\/\/wsrv\.nl\/\?url=[^&\s"<>]+$/.test(c.src), title);
+    assert.ok(c.html.includes('<span class="status-dot"></span>'), title);
+    assert.ok(c.html.includes('src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="640" height="360"'), title);
+  });
+  const of = (s) => cams.filter((c) => c.sec === s).map((c) => c.title);
+  assert.deepEqual(of('Umgebung'), ['Rickenbach Altenschwand 1', 'Rickenbach Altenschwand 2', 'Wehr – Blick zum Hotzenwald', 'Gersbach',
+    'Endenburg – Wiesental/Dinkelberg', 'Notschrei – Loipenzentrum', 'Todtnau – Feldbergblick', 'Feldberg Seebuck', 'Belchen',
+    'Badenweiler – Schwarzwald-Westrand', 'Schauinsland (Bergstation)']);
+  assert.deepEqual(of('Weitere Flugplätze'), ['Flugplatz Schupfart', 'Flugplatz Herten', 'Flugplatz Bremgarten', 'Freiburg – beim Flugplatz EDTF',
+    'Flugplatz Donaueschingen EDTD', 'Klippeneck Start Piste 05', 'Klippeneck Start Piste 23', 'Klippeneck – Panorama']);
+  // so liest der Statusjob die Adressen: das Muster wird aus dem Skript gelesen, nicht nachgebaut
+  const pySrc = fs.readFileSync(path.join(ROOT, 'scripts', 'update_cam_status.py'), 'utf8');
+  const pm = /^SRC_PATTERN = re\.compile\(r'([^'\n]+)'\)$/m.exec(pySrc);
+  assert.ok(pm, 'SRC_PATTERN in scripts/update_cam_status.py nicht gefunden');
+  assert.ok(!/\(\?P<|\(\?[aiLmsux]|\\[AZ]/.test(pm[1]), 'Muster mit Python-eigener Syntax: ' + pm[1]);
+  const py = [...SRC.matchAll(new RegExp(pm[1], 'g'))].map((m) => m[1]);
+  neu.forEach((n) => assert.ok(py.includes(n[3]), 'Statusjob findet ' + n[1]));
+});

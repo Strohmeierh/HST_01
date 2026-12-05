@@ -145,13 +145,20 @@
     .brf-modal-card {
       position: relative; z-index: 1; background: var(--card-bg);
       border: 1px solid var(--card-border); border-radius: var(--radius);
-      max-width: 520px; width: 100%; max-height: 86vh; overflow-y: auto;
-      padding: 16px 20px 18px;
+      max-width: 520px; width: 100%; max-height: 86vh;
+      display: flex; flex-direction: column; overflow: hidden;
     }
     .brf-modal-card h3 {
-      margin: 0 0 6px; font-size: 0.95rem; color: var(--accent);
+      flex: none; margin: 0; padding: 12px 20px 10px; font-size: 0.95rem; color: var(--accent);
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      border-bottom: 1px solid var(--card-border);
     }
+    .brf-modal-body {
+      flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain; padding: 6px 20px 18px;
+    }
+    .brf-modal-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
+    .brf-modal-actions .top-btn { padding: 10px 18px; }
     .brf-item { padding: 10px 0; border-bottom: 1px solid var(--card-border); }
     .brf-item:last-of-type { border-bottom: none; }
     .brf-item-head { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 0.88rem; }
@@ -1126,11 +1133,31 @@
 
       <div class="cam-card">
         <div class="cam-header">
+          <a href="https://www.officekomplett.com/webcam-wehr/" target="_blank" rel="noopener">Wehr – Blick zum Hotzenwald</a>
+          <span class="status-dot"></span>
+        </div>
+        <div class="media-container">
+          <img class="live-cam" data-src="https://wsrv.nl/?url=www.officekomplett.com/wp-content/webcam/haus.jpg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="640" height="360" alt="Wehr, Blick vom Firmendach Richtung Hotzenwald (etwa Ost bis Südost)">
+        </div>
+      </div>
+
+      <div class="cam-card">
+        <div class="cam-header">
           <a href="https://www.schopfheim.de/webcam/gersbach/video.jpg" target="_blank" rel="noopener">Gersbach</a>
           <span class="status-dot"></span>
         </div>
         <div class="media-container">
           <img class="live-cam" data-src="https://wsrv.nl/?url=www.schopfheim.de/webcam/gersbach/video.jpg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="640" height="360" alt="Gersbach">
+        </div>
+      </div>
+
+      <div class="cam-card">
+        <div class="cam-header">
+          <a href="http://webcam.endenburg.info/" target="_blank" rel="noopener">Endenburg – Wiesental/Dinkelberg</a>
+          <span class="status-dot"></span>
+        </div>
+        <div class="media-container">
+          <img class="live-cam" data-src="https://wsrv.nl/?url=webcam.endenburg.info/aktuell_image.php" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="640" height="360" alt="Endenburg, Blick nach Süden über Wiesental und Dinkelberg zum Jura">
         </div>
       </div>
 
@@ -1176,6 +1203,16 @@
 
       <div class="cam-card">
         <div class="cam-header">
+          <a href="https://www.wetterstation-badenweiler.de/wetter/webcam.html" target="_blank" rel="noopener">Badenweiler – Schwarzwald-Westrand</a>
+          <span class="status-dot"></span>
+        </div>
+        <div class="media-container">
+          <img class="live-cam" data-src="https://wsrv.nl/?url=www.wetterstation-badenweiler.de/cam.jpg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="640" height="360" alt="Badenweiler, Blick nach Norden auf den Steinberg am Schwarzwald-Westrand">
+        </div>
+      </div>
+
+      <div class="cam-card">
+        <div class="cam-header">
           <a href="https://www.schauinslandbahn.de/de/service/webcam" target="_blank" rel="noopener">Schauinsland (Bergstation)</a>
           <span class="status-dot age-unknown" title="Live-Frame – keine Altersprüfung"></span>
         </div>
@@ -1216,6 +1253,16 @@
         </div>
         <div class="media-container">
           <img class="live-cam" data-src="https://wsrv.nl/?url=webcam-gewerbepark.ftp-land-in-sicht.de/snap_c1.jpg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="640" height="360" alt="Flugplatz Bremgarten">
+        </div>
+      </div>
+
+      <div class="cam-card">
+        <div class="cam-header">
+          <a href="https://www.stellplatz-freiburg.de/#webcam" target="_blank" rel="noopener">Freiburg – beim Flugplatz EDTF</a>
+          <span class="status-dot"></span>
+        </div>
+        <div class="media-container">
+          <img class="live-cam" data-src="https://wsrv.nl/?url=stellplatz-freiburg.de/images/webcam.jpg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="640" height="360" alt="Freiburg, Stellplatz beim Flugplatz, Blick nach Nordwesten">
         </div>
       </div>
 
@@ -1318,12 +1365,15 @@
       <h3>Ampel erklärt
         <button class="lightbox-close" id="brf-modal-close" type="button" aria-label="Schliessen">×</button>
       </h3>
-      <div id="brf-modal-content"></div>
-      <div class="brf-note">
-        <strong>Quellen &amp; Genauigkeit:</strong> Böen und Niederschlag sind aktuelle Messwerte der Wetterstation am Platz. Thermikfenster, Arbeitshöhe, Charakter, Auslösetemperatur, CAPE und Regenwahrscheinlichkeit sind Modellvorhersagen (Open-Meteo, nächste 12&nbsp;h) bzw. eine vereinfachte Abschätzung aus wenigen Höhenstufen. Das sind grobe Richtwerte zur ersten Orientierung – <strong>kein Ersatz</strong> für ein Emagramm und die offizielle Flugwetterberatung.
-      </div>
-      <div style="text-align:center;margin-top:14px;">
-        <button class="top-btn" id="brf-modal-wx" type="button">Alle Wetterdetails öffnen</button>
+      <div class="brf-modal-body">
+        <div id="brf-modal-content"></div>
+        <div class="brf-note">
+          <strong>Quellen &amp; Genauigkeit:</strong> Böen und Niederschlag sind aktuelle Messwerte der Wetterstation am Platz. Thermikfenster, Arbeitshöhe, Charakter, Auslösetemperatur, CAPE und Regenwahrscheinlichkeit sind Modellvorhersagen (Open-Meteo, nächste 12&nbsp;h) bzw. eine vereinfachte Abschätzung aus wenigen Höhenstufen. Das sind grobe Richtwerte zur ersten Orientierung – <strong>kein Ersatz</strong> für ein Emagramm und die offizielle Flugwetterberatung.
+        </div>
+        <div class="brf-modal-actions">
+          <button class="top-btn" id="brf-modal-wx" type="button">Alle Wetterdetails öffnen</button>
+          <button class="top-btn" id="brf-modal-close2" type="button">Schliessen</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1335,10 +1385,15 @@
       <h3><span class="ai-title-wrap"><span id="ai-modal-title">KI-Briefing</span><span class="ai-meta" id="ai-modal-meta"></span></span>
         <button class="lightbox-close" id="ai-modal-close" type="button" aria-label="Schliessen">×</button>
       </h3>
-      <div id="ai-modal-content"></div>
-      <div class="brf-note">
-        <strong>KI-generiert, ohne Gewähr.</strong> Automatische Einschätzung aus Webcam-Bildern, Messwerten und Modellprognose (Claude von Anthropic); sie kann falsch oder überholt sein. Massgebend sind die offizielle Flugwetterberatung (DWD, MeteoSchweiz), AIP, NOTAM und DABS, die Flugleitung am Platz und die eigene Beobachtung.
-        <span class="ai-pflicht">Diese Information ersetzt keine Flugplanung.</span>
+      <div class="brf-modal-body">
+        <div id="ai-modal-content"></div>
+        <div class="brf-note">
+          <strong>KI-generiert, ohne Gewähr.</strong> Automatische Einschätzung aus Webcam-Bildern, Messwerten und Modellprognose (Claude von Anthropic); sie kann falsch oder überholt sein. Massgebend sind die offizielle Flugwetterberatung (DWD, MeteoSchweiz), AIP, NOTAM und DABS, die Flugleitung am Platz und die eigene Beobachtung.
+          <span class="ai-pflicht">Diese Information ersetzt keine Flugplanung.</span>
+        </div>
+        <div class="brf-modal-actions">
+          <button class="top-btn" id="ai-modal-close2" type="button">Schliessen</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1700,6 +1755,7 @@
       c.innerHTML = html ||
         '<div class="brf-item-text" style="padding:10px 0;">Noch keine Daten geladen – einen Moment…</div>';
       m.classList.add('open');
+      var sb = m.querySelector('.brf-modal-body'); if (sb) sb.scrollTop = 0;
       document.body.style.overflow = 'hidden';
     }
     function closeBrfModal() {
@@ -2221,6 +2277,7 @@
       if (!m) return;
       renderAiModal();
       m.classList.add('open');
+      var sb = m.querySelector('.brf-modal-body'); if (sb) sb.scrollTop = 0;
       document.body.style.overflow = 'hidden';
       var st = aiState();
       if (st.isNew) { storeSet(AI_SEEN_KEY, String(st.data.generated_at_utc)); renderAiButton(); }
@@ -3510,6 +3567,7 @@
       if (!m) return;
       m.querySelector('.brf-modal-backdrop').addEventListener('click', closeBrfModal);
       document.getElementById('brf-modal-close').addEventListener('click', closeBrfModal);
+      document.getElementById('brf-modal-close2').addEventListener('click', closeBrfModal);
       document.getElementById('brf-modal-wx').addEventListener('click', function () {
         closeBrfModal();
         var p = document.getElementById('wx-panel');
@@ -3527,6 +3585,7 @@
       if (!m) return;
       m.querySelector('.brf-modal-backdrop').addEventListener('click', closeAiModal);
       document.getElementById('ai-modal-close').addEventListener('click', closeAiModal);
+      document.getElementById('ai-modal-close2').addEventListener('click', closeAiModal);
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && m.classList.contains('open')) closeAiModal();
       });

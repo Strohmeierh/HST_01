@@ -2,143 +2,33 @@
   "schema_version": 1,
   "parser": 2,
   "quelle": "https://www.skybriefing.com/o/dabs?today",
-  "abgerufen_utc": "2026-12-04T15:00:51+00:00",
-  "datum": "2026-12-04",
-  "version": 5,
-  "stand_utc": "2026-12-04T14:45:00+00:00",
+  "abgerufen_utc": "2026-12-05T04:05:51+00:00",
+  "datum": "2026-12-05",
+  "version": 1,
+  "stand_utc": "2026-12-04T14:43:00+00:00",
   "leer": false,
   "fehler": null,
   "eintraege": [
     {
       "sec": 1,
-      "notam": "W0319/26",
-      "gebiet": "LSD12",
+      "notam": "W3250/26",
+      "gebiet": "",
       "fenster": [
         [
-          "2026-12-04T12:00:00+00:00",
-          "2026-12-04T17:00:00+00:00"
+          "2026-12-05T07:00:00+00:00",
+          "2026-12-05T20:00:00+00:00"
         ]
       ],
-      "zeit_roh": "1200 - 1700",
+      "zeit_roh": "0700 - 2000",
       "unten": "GND",
-      "oben": "3000m / 9850ft",
+      "oben": "2300m / 7600ft",
       "unten_ft": 0,
       "mitte": [
-        47.02777777777778,
-        8.857222222222221
+        47.0825,
+        7.925833333333333
       ],
-      "radius_km": 3.6,
-      "text": "D-AREA LSD12 SIHLTAL ACT.",
-      "unsicher": false
-    },
-    {
-      "sec": 1,
-      "notam": "W3164/26",
-      "gebiet": "LSR7",
-      "fenster": [
-        [
-          "2026-12-04T06:30:00+00:00",
-          "2026-12-04T15:00:00+00:00"
-        ]
-      ],
-      "zeit_roh": "0630 - 1500",
-      "unten": "GND",
-      "oben": "4700m / 15500ft",
-      "unten_ft": 0,
-      "mitte": [
-        46.40222222222222,
-        7.029166666666667
-      ],
-      "radius_km": 6.5,
-      "text": "R-AREA LSR7 HONGRIN ACT DUE TO FRNG.",
-      "unsicher": false
-    },
-    {
-      "sec": 1,
-      "notam": "B2093/26",
-      "gebiet": "",
-      "fenster": [
-        [
-          "2026-12-04T00:00:00+00:00",
-          "2026-12-04T16:05:00+00:00"
-        ]
-      ],
-      "zeit_roh": "0000 - 1605",
-      "unten": "1850m / 6000ft",
-      "oben": "FL130",
-      "unten_ft": 6000,
-      "mitte": [
-        46.30583333333333,
-        7.610277777777777
-      ],
-      "radius_km": 7.4,
-      "text": "SION TEMPO MIL TMA SECT 2 ACT.",
-      "unsicher": false
-    },
-    {
-      "sec": 1,
-      "notam": "B2094/26",
-      "gebiet": "",
-      "fenster": [
-        [
-          "2026-12-04T00:00:00+00:00",
-          "2026-12-04T16:05:00+00:00"
-        ]
-      ],
-      "zeit_roh": "0000 - 1605",
-      "unten": "900m / 3000ft",
-      "oben": "FL130",
-      "unten_ft": 3000,
-      "mitte": [
-        46.269444444444446,
-        7.4944444444444445
-      ],
-      "radius_km": 4.7,
-      "text": "SION TEMPO MIL TMA SECT 1 ACT.",
-      "unsicher": false
-    },
-    {
-      "sec": 1,
-      "notam": "B2095/26",
-      "gebiet": "",
-      "fenster": [
-        [
-          "2026-12-04T00:00:00+00:00",
-          "2026-12-04T16:05:00+00:00"
-        ]
-      ],
-      "zeit_roh": "0000 - 1605",
-      "unten": "3050m / 10000ft",
-      "oben": "FL130",
-      "unten_ft": 10000,
-      "mitte": [
-        46.341944444444444,
-        7.743611111111111
-      ],
-      "radius_km": 6.4,
-      "text": "SION TEMPO MIL TMA SECT 3 ACT.",
-      "unsicher": false
-    },
-    {
-      "sec": 2,
-      "notam": "W3273/26",
-      "gebiet": "",
-      "fenster": [
-        [
-          "2026-12-04T00:00:00+00:00",
-          "2026-12-04T16:05:00+00:00"
-        ]
-      ],
-      "zeit_roh": "0000 - 1605",
-      "unten": "FL130",
-      "oben": "FL150",
-      "unten_ft": 13000,
-      "mitte": [
-        46.75,
-        8.133333333333333
-      ],
-      "radius_km": 181.5,
-      "text": "MIL ON: UPPER LIMIT AIRSPACE ECHO OVER ALPS FL130. REF VFR MANUAL GEN 1-0-5 PARAGRAPH 6.",
+      "radius_km": 7.0,
+      "text": "TEMPO R-AREA ERISWIL ESTABLISHED DUE TO HELIKITE WITH GROUND CABLE AND UNMANNED ACFT FLT, WI AREA: 470308N0075043E 470448N0075043E 470818N0075805E 470558N0080023E 470308N0080023E 470308N0075043E (470457N0075533E RADIUS 3.8NM). ENTRY PROHIBITED WHEN ACT EXC ACFT INVOLVED IN TEST MISSIONS AND HEL EMERG MEDICAL SER (HEMS). HEMS CTC +41 79 826 94 68.",
       "unsicher": false
     }
   ]

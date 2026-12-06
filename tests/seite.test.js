@@ -842,7 +842,23 @@ test('Kameras: Wehr, Endenburg, Badenweiler und Freiburg an ihrer Stelle; Titel 
     'Endenburg – Wiesental/Dinkelberg', 'Notschrei – Loipenzentrum', 'Todtnau – Feldbergblick', 'Feldberg Seebuck', 'Belchen',
     'Badenweiler – Schwarzwald-Westrand', 'Schauinsland (Bergstation)']);
   assert.deepEqual(of('Weitere Flugplätze'), ['Flugplatz Schupfart', 'Flugplatz Herten', 'Flugplatz Bremgarten', 'Freiburg – beim Flugplatz EDTF',
+    'Reiselfingen – Blick nach Norden', 'Reiselfingen – Blick nach Osten',
     'Flugplatz Donaueschingen EDTD', 'Klippeneck Start Piste 05', 'Klippeneck Start Piste 23', 'Klippeneck – Panorama']);
+  // Reiselfingen (06.12.2026): zwei Panoramen 7680×2160 der Segelfluggruppe; die Karte zeigt die linke Bildhälfte (16:9),
+  // die Grossansicht das ganze Bild. Der Ausschnitt steht in data-crop, data-src bleibt der Statusschlüssel.
+  const reisel = [
+    ['Reiselfingen – Blick nach Norden', 'https://wsrv.nl/?url=sfg-reiselfingen.de/webcam/snapshot.jpg', 'Flugplatz Reiselfingen, Blick nach Norden über das Flugfeld'],
+    ['Reiselfingen – Blick nach Osten', 'https://wsrv.nl/?url=sfg-reiselfingen.de/webcam/snapshot1.jpg', 'Flugplatz Reiselfingen, Blick nach Osten mit Fahnenmast']
+  ];
+  reisel.forEach(([title, src, alt]) => {
+    const c = cams.find((x) => x.title === title);
+    assert.ok(c, title);
+    assert.deepEqual([c.sec, c.href, c.src, c.crop, c.alt],
+      ['Weitere Flugplätze', 'https://sfg-reiselfingen.de/webcams.html', src, 'cx=0&amp;cy=0&amp;cw=3840&amp;ch=2160&amp;precrop', alt], title);
+    assert.ok(/^https:\/\/wsrv\.nl\/\?url=[^&\s"<>]+$/.test(c.src), title);
+    assert.ok(c.html.includes('<span class="status-dot"></span>'), title);
+    assert.ok(c.html.includes('src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="640" height="360"'), title);
+  });
   // so liest der Statusjob die Adressen: das Muster wird aus dem Skript gelesen, nicht nachgebaut
   const pySrc = fs.readFileSync(path.join(ROOT, 'scripts', 'update_cam_status.py'), 'utf8');
   const pm = /^SRC_PATTERN = re\.compile\(r'([^'\n]+)'\)$/m.exec(pySrc);
@@ -850,4 +866,5 @@ test('Kameras: Wehr, Endenburg, Badenweiler und Freiburg an ihrer Stelle; Titel 
   assert.ok(!/\(\?P<|\(\?[aiLmsux]|\\[AZ]/.test(pm[1]), 'Muster mit Python-eigener Syntax: ' + pm[1]);
   const py = [...SRC.matchAll(new RegExp(pm[1], 'g'))].map((m) => m[1]);
   neu.forEach((n) => assert.ok(py.includes(n[3]), 'Statusjob findet ' + n[1]));
+  reisel.forEach((n) => assert.ok(py.includes(n[1]), 'Statusjob findet ' + n[0]));
 });

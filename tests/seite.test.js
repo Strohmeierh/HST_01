@@ -827,7 +827,7 @@ test('Kameras: Wehr, Endenburg, Badenweiler und Freiburg an ihrer Stelle; Titel 
     ['Umgebung', 'Badenweiler – Schwarzwald-Westrand', 'https://www.wetterstation-badenweiler.de/wetter/webcam.html',
       'https://wsrv.nl/?url=www.wetterstation-badenweiler.de/cam.jpg', 'Badenweiler, Blick nach Norden auf den Steinberg am Schwarzwald-Westrand'],
     ['Weitere Flugplätze', 'Freiburg – beim Flugplatz EDTF', 'https://www.stellplatz-freiburg.de/#webcam',
-      'https://wsrv.nl/?url=stellplatz-freiburg.de/images/webcam.jpg', 'Freiburg, Stellplatz beim Flugplatz, Blick nach Nordwesten']
+      'https://wsrv.nl/?url=stellplatz-freiburg.de/uploads/webcam/webcam.jpg', 'Freiburg, Stellplatz beim Flugplatz, Blick nach Nordwesten']
   ];
   neu.forEach(([s, title, href, src, alt]) => {
     const c = cams.find((x) => x.title === title);
@@ -867,4 +867,8 @@ test('Kameras: Wehr, Endenburg, Badenweiler und Freiburg an ihrer Stelle; Titel 
   const py = [...SRC.matchAll(new RegExp(pm[1], 'g'))].map((m) => m[1]);
   neu.forEach((n) => assert.ok(py.includes(n[3]), 'Statusjob findet ' + n[1]));
   reisel.forEach((n) => assert.ok(py.includes(n[1]), 'Statusjob findet ' + n[0]));
+  // Reiselfingen: Bilder von rund 2 MB, darum fragt der Statusjob dort nur die Kopfzeilen ab (HEAD, Zeit aus Last-Modified).
+  // Den Ablauf prüft der Pyodide-Test tools\cam-status\kopfzeile_test.html (lokal, nicht im Repo).
+  assert.ok(/^HEAD_ONLY_HOSTS = \{"sfg-reiselfingen\.de"\}\r?$/m.test(pySrc), 'HEAD_ONLY_HOSTS');
+  assert.ok(/^        h, lm_ms = fetch_status\(origin, label\)\r?$/m.test(pySrc) && !/= fetch_meta\(/.test(pySrc), 'main ruft fetch_status');
 });

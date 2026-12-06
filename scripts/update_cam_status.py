@@ -21,6 +21,11 @@ the repository secret HALLE_SRC (environment variable, set only for the step
 never under the address. The log never shows the address nor error texts that
 may contain it: GitHub masks only the exact secret value, not the origin
 address derived from it. Without the secret the hall has no entry.
+
+Headers only (since 06.12.2026): for the hosts in HEAD_ONLY_HOSTS the job asks
+only for the HTTP headers (HEAD) and takes the image time from Last-Modified,
+instead of downloading a large image in every run. Their "hash" is then
+"lm:<lastChange>" instead of a SHA-1.
 """
 import email.utils
 import hashlib
@@ -31,7 +36,7 @@ import sys
 import time
 from datetime import timezone
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import unquote, urlparse
 
 import requests
 
@@ -49,6 +54,13 @@ SRC_PATTERN = re.compile(r'data-(?:src|locksrc)="(https://wsrv\.nl/\?url=[^"]+)"
 
 TIMEOUT = 20
 USER_AGENT = "Mozilla/5.0 (compatible; CamStatusBot/1.0)"
+
+# Hosts with large images whose server reports the image time in Last-Modified:
+# headers only (HEAD) instead of a download in every run. Reiselfingen: two
+# panoramas of about 2 MB each, a new image about every minute. If the HEAD
+# request fails or brings no usable Last-Modified, the image is downloaded as
+# for every other camera.
+HEAD_ONLY_HOSTS = {"sfg-reiselfingen.de"}
 
 # Flugzeughalle: key in cam-status.json (also the name in the log) and the
 # environment variable with its image address (wsrv.nl or direct http(s) URL)
@@ -110,18 +122,7 @@ def fetch_meta(url, label=None):
         if not r.content:
             return None, None
         h = hashlib.sha1(r.content).hexdigest()
-
-        lm_ms = None
-        lm = r.headers.get("Last-Modified")
-        if lm:
-            try:
-                dt = email.utils.parsedate_to_datetime(lm)
-                if dt.tzinfo is None:
-                    dt = dt.replace(tzinfo=timezone.utc)
-                lm_ms = int(dt.timestamp() * 1000)
-            except (TypeError, ValueError, OverflowError):
-                pass
-        return h, lm_ms
+        return h, last_modified_ms(r.headers.get("Last-Modified"))
     except Exception as e:
         if label is None:
             print(f"[warn] {url}: {e}", file=sys.stderr)
@@ -130,6 +131,52 @@ def fetch_meta(url, label=None):
         code = getattr(getattr(e, "response", None), "status_code", None)
     print(f"[warn] {label}: {kind}" + (f" {code}" if code else ""), file=sys.stderr)
     return None, None
+
+
+def last_modified_ms(value):
+    """Value of a Last-Modified header as ms since the epoch, or None."""
+    if not value:
+        return None
+    try:
+        dt = email.utils.parsedate_to_datetime(value)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return int(dt.timestamp() * 1000)
+    except (TypeError, ValueError, OverflowError):
+        return None
+
+
+def fetch_head(url):
+    """Headers only: return ("lm:<ms>", ms) from Last-Modified, or (None, None)
+    if the request fails, the file is empty or the header is missing."""
+    try:
+        r = requests.head(
+            url,
+            timeout=TIMEOUT,
+            headers={"User-Agent": USER_AGENT, "Cache-Control": "no-cache"},
+            allow_redirects=True,
+        )
+        r.raise_for_status()
+    except Exception as e:
+        print(f"[warn] HEAD {url}: {e}", file=sys.stderr)
+        return None, None
+    if r.headers.get("Content-Length") == "0":
+        return None, None
+    lm_ms = last_modified_ms(r.headers.get("Last-Modified"))
+    if lm_ms is None:
+        return None, None
+    return f"lm:{lm_ms}", lm_ms
+
+
+def fetch_status(url, label=None):
+    """fetch_meta, but headers only for HEAD_ONLY_HOSTS. Never for the hall
+    (label set): its address must not appear in the log. Without a usable HEAD
+    answer the image is downloaded."""
+    if label is None and (urlparse(url).hostname or "") in HEAD_ONLY_HOSTS:
+        h, lm_ms = fetch_head(url)
+        if h is not None:
+            return h, lm_ms
+    return fetch_meta(url, label)
 
 
 def load_status():
@@ -164,7 +211,7 @@ def main():
     changed = 0
 
     for key, origin, label in targets:
-        h, lm_ms = fetch_meta(origin, label)
+        h, lm_ms = fetch_status(origin, label)
         prev = status.get(key, {})
 
         if h is None:

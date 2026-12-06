@@ -196,6 +196,12 @@
     .ai-st-row + .ai-st-row { margin-top: 4px; }
     .ai-st-row .brf-dot { transform: translateY(1px); }
     .ai-st-row .ai-muted { font-size: 0.74rem; }
+    /* ED-R 132 A/B im Luftraum je als eigener Kasten (Wunsch 06.12.): rötlich = jetzt aktiv, gelblich = heute noch aktiv */
+    .ai-status.ai-hb { margin: 6px 0 0; }
+    .ai-status.ai-hb-aktiv { background: rgba(239, 68, 68, 0.16); }
+    .ai-status.ai-hb-spaeter { background: rgba(245, 158, 11, 0.14); }
+    .ai-hb-zusatz { font-size: 0.78rem; line-height: 1.45; color: var(--text-muted); margin-top: 2px; padding-left: 18px; }   /* bündig hinter dem Punkt (10 px + 8 px) */
+    @media (max-width: 600px) { .ai-hb-zusatz { padding-left: 16px; } }                                                       /* Punkt dort 8 px */
     .brf-note .ai-pflicht { display: block; margin-top: 4px; color: #f87171; font-weight: 700; }   /* Wunsch 21.11. */
     .ai-text { font-size: 0.85rem; line-height: 1.55; margin: 8px 0 12px; color: var(--text); }
     .ai-text.ai-small { font-size: 0.78rem; color: var(--text-muted); margin: 8px 0 0; }
@@ -2144,19 +2150,27 @@
       var a = aiObj(h.a), aXc = !!(a && Array.isArray(a.fenster_utc));
       return { a: aXc ? aiHbB(a, now) : aiHbA(a, now), b: aiHbB(aiObj(h.b), now), abg: abg, aXc: aXc };
     }
-    function aiHbZusatz(x, xc) {           // gedämpfter Zusatz einer Zeile: nächste Aktivierung, Herkunft von A im Rückfall
+    function aiHbZusatz(x, xc) {           // gedämpfte Zusatzzeile im Kasten: nächste Aktivierung, Herkunft von A im Rückfall
       var p = [];
       if (x.next) p.push('nächste Aktivierung ' + escHtml(x.next));
       if (xc) p.push('ersatzweise aus XContest');
-      return p.length ? ' <span class="ai-muted">· ' + p.join(' · ') + '</span>' : '';
+      return p.length ? '<div class="ai-hb-zusatz">' + p.join(' · ') + '</div>' : '';
     }
+    // Detailteil prominenter (Wunsch 06.12.): je Teil ein eigener Statuskasten wie oben, Balken und Punkt in der Ampelfarbe,
+    // jetzt aktiv rötlich, heute noch aktiv gelblich hinterlegt. Die Klasse kommt nur aus dem Zustand, nie aus Text oder Datensatz.
     function aiHeubergHtml(d, now) {
       var hb = aiHeuberg(d, now), html = '<div class="ai-sub-head">ED-R 132 Heuberg (A und B) – aktueller Status</div>';
-      if (!hb) {
-        html += '<div class="ai-row">Kein Auszug von heute – bitte die Quellen unten öffnen.</div>';
+      var kasten = function (name, x, xc) {
+        var c = aiHbColor(x), k = x.lvl === 2 ? ' ai-hb-aktiv' : (x.lvl === 1 ? ' ai-hb-spaeter' : '');
+        return '<div class="ai-status ai-hb' + k + '" style="border-left-color:' + c + '">' +
+          '<div class="ai-st-row"><span class="brf-dot" style="background:' + c + '"></span><span>' + name + ': ' + escHtml(x.txt) + '</span></div>' +
+          aiHbZusatz(x, xc) + '</div>';
+      };
+      if (!hb) {   // ohne «ED-R 132 A:», damit nichts nach einem Status aussieht
+        html += '<div class="ai-status ai-hb"><div class="ai-st-row"><span class="brf-dot" style="background:' + AI_GREY + '"></span>' +
+          '<span>Kein Auszug von heute – bitte die Quellen unten öffnen.</span></div></div>';
       } else {
-        html += '<div class="ai-row"><b>ED-R 132 A</b> ' + escHtml(hb.a.txt) + aiHbZusatz(hb.a, hb.aXc) + '</div>' +
-          '<div class="ai-row"><b>ED-R 132 B</b> ' + escHtml(hb.b.txt) + aiHbZusatz(hb.b, false) + '</div>';
+        html += kasten('ED-R 132 A', hb.a, hb.aXc) + kasten('ED-R 132 B', hb.b, false);
       }
       return html +
         // Fokus Flugbriefing (Wunsch 21.11.): nichts zum Schiessen, nur der Link zu den Schiesswarnungen bleibt

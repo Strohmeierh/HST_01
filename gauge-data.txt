@@ -1,6 +1,6 @@
 {
-           "timeUTC":"2026,12,07,20,10,00",
-              "date":"2026.12.07 21:10",
+           "timeUTC":"2026,12,07,20,20,00",
+              "date":"2026.12.07 21:20",
         "dateFormat":"y.m.d h:m",
  "SensorContactLost":"0",
           "tempunit":"C",
@@ -42,7 +42,7 @@
         "TapptempTL":"",
         "TapptempTH":"",
            "humidex":"-4.7",
-             "press":"1040,5",
+             "press":"1040,6",
             "pressL":"981,6",
             "pressH":"1041,3",
            "pressTL":"1040,1",

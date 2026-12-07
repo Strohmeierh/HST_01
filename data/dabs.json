@@ -2,65 +2,13 @@
   "schema_version": 1,
   "parser": 2,
   "quelle": "https://www.skybriefing.com/o/dabs?today",
-  "abgerufen_utc": "2026-12-07T04:05:58+00:00",
+  "abgerufen_utc": "2026-12-07T08:00:49+00:00",
   "datum": "2026-12-07",
-  "version": 1,
-  "stand_utc": "2026-12-06T14:28:00+00:00",
+  "version": 2,
+  "stand_utc": "2026-12-07T07:45:00+00:00",
   "leer": false,
   "fehler": null,
   "eintraege": [
-    {
-      "sec": 1,
-      "notam": "W3267/26",
-      "gebiet": "LSR39B",
-      "fenster": [
-        [
-          "2026-12-07T08:00:00+00:00",
-          "2026-12-07T10:00:00+00:00"
-        ],
-        [
-          "2026-12-07T13:00:00+00:00",
-          "2026-12-07T15:00:00+00:00"
-        ]
-      ],
-      "zeit_roh": "0800 - 1000, 1300 - 1500",
-      "unten": "2750m / 9000ft",
-      "oben": "FL130",
-      "unten_ft": 9000,
-      "mitte": [
-        46.897777777777776,
-        8.420277777777777
-      ],
-      "radius_km": 10.1,
-      "text": "R-AREA LSR39B BRISEN ACT. LOWER LIMIT 9000FT AMSL OR 2000FT GND WHICHEVER IS HIGHER.",
-      "unsicher": false
-    },
-    {
-      "sec": 1,
-      "notam": "W3268/26",
-      "gebiet": "LSR39C",
-      "fenster": [
-        [
-          "2026-12-07T08:00:00+00:00",
-          "2026-12-07T10:00:00+00:00"
-        ],
-        [
-          "2026-12-07T13:00:00+00:00",
-          "2026-12-07T15:00:00+00:00"
-        ]
-      ],
-      "zeit_roh": "0800 - 1000, 1300 - 1500",
-      "unten": "2750m / 9000ft",
-      "oben": "FL130",
-      "unten_ft": 9000,
-      "mitte": [
-        46.94777777777777,
-        8.675833333333333
-      ],
-      "radius_km": 14.2,
-      "text": "R-AREA LSR39C STOOS ACT. LOWER LIMIT 9000FT AMSL OR 2000FT GND WHICHEVER IS HIGHER.",
-      "unsicher": false
-    },
     {
       "sec": 1,
       "notam": "W3250/26",
@@ -85,19 +33,15 @@
     },
     {
       "sec": 1,
-      "notam": "W3266/26",
+      "notam": "W3275/26",
       "gebiet": "",
       "fenster": [
-        [
-          "2026-12-07T00:00:00+00:00",
-          "2026-12-07T04:00:00+00:00"
-        ],
         [
           "2026-12-07T22:30:00+00:00",
           "2026-12-07T23:59:00+00:00"
         ]
       ],
-      "zeit_roh": "0000 - 0400, 2230 - 2359",
+      "zeit_roh": "2230 - 2359",
       "unten": "GND",
       "oben": "FL195",
       "unten_ft": 0,

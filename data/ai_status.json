@@ -1,21 +1,21 @@
 {
   "stats": {
     "month": "2026-12",
-    "cost_month_usd": 4.4805,
-    "attempts_month": 19,
+    "cost_month_usd": 4.8805,
+    "attempts_month": 20,
     "date": "2026-12-07",
-    "cost_today_usd": 0.2417,
-    "attempts_today": 1,
+    "cost_today_usd": 0.6417,
+    "attempts_today": 2,
     "budget_month_usd": 60.0,
-    "reserved_usd": 0.0
+    "reserved_usd": 0.4
   },
   "schema_version": 1,
-  "ok": true,
-  "attempted_at_utc": "2026-12-07T07:26:20+00:00",
-  "slot": "07:30",
-  "reserved_run": "47771496904.1",
-  "fail_streak": 0,
-  "error": null,
+  "ok": false,
+  "attempted_at_utc": "2026-12-07T10:01:05+00:00",
+  "slot": "11:00",
+  "reserved_run": "47795510209.1",
+  "fail_streak": 1,
+  "error": "Versuch läuft oder wurde abgebrochen (kein Ergebnis gespeichert)",
   "sun": {
     "rise": "08:02",
     "set": "16:37"

@@ -1,0 +1,130 @@
+{
+  "schema_version": 2,
+  "parser": 2,
+  "quelle": "https://www.skybriefing.com/o/dabs?today",
+  "abgerufen_utc": "2026-12-08T15:00:56+00:00",
+  "datum": "2026-12-08",
+  "version": 4,
+  "stand_utc": "2026-12-08T14:45:00+00:00",
+  "flugtag_bis_utc": "2026-12-08T16:06:59+00:00",
+  "filter": "Fluggebiet Hochrhein–Schaffhausen–Birrfeld–Jurasüdfuss–La Chaux-de-Fonds–Ajoie–Basel mit 10 km Marge, Untergrenze unter FL150, bis 30 min nach Sonnenuntergang",
+  "leer": false,
+  "fehler": null,
+  "eintraege": [
+    {
+      "sec": 1,
+      "notam": "W2964/26",
+      "gebiet": "LSR9",
+      "fenster": [
+        [
+          "2026-12-08T07:00:00+00:00",
+          "2026-12-08T16:30:00+00:00"
+        ]
+      ],
+      "zeit_roh": "0700 - 1630",
+      "unten": "GND",
+      "oben": "6250m / 20500ft",
+      "unten_ft": 0,
+      "mitte": [
+        46.49527777777778,
+        9.12861111111111
+      ],
+      "radius_km": 4.8,
+      "text": "R-AREA LSR9 HINTERRHEIN ACT DUE TO FRNG.",
+      "unsicher": false,
+      "ausserhalb": "ort"
+    },
+    {
+      "sec": 1,
+      "notam": "W2645/26",
+      "gebiet": "LSR16",
+      "fenster": [
+        [
+          "2026-12-08T07:00:00+00:00",
+          "2026-12-08T21:00:00+00:00"
+        ]
+      ],
+      "zeit_roh": "0700 - 2100",
+      "unten": "GND",
+      "oben": "3200m / 10500ft",
+      "unten_ft": 0,
+      "mitte": [
+        46.126666666666665,
+        9.033333333333333
+      ],
+      "radius_km": 3.7,
+      "text": "R-AREA LSR16 ISONE 1 ACT DUE TO MIL UAV.",
+      "unsicher": false,
+      "ausserhalb": "ort"
+    },
+    {
+      "sec": 1,
+      "notam": "W2643/26",
+      "gebiet": "LSR17",
+      "fenster": [
+        [
+          "2026-12-08T07:00:00+00:00",
+          "2026-12-08T21:00:00+00:00"
+        ]
+      ],
+      "zeit_roh": "0700 - 2100",
+      "unten": "GND",
+      "oben": "3200m / 10500ft",
+      "unten_ft": 0,
+      "mitte": [
+        46.10777777777778,
+        8.994444444444444
+      ],
+      "radius_km": 2.6,
+      "text": "R-AREA LSR17 ISONE 2 ACT DUE TO MIL UAV.",
+      "unsicher": false,
+      "ausserhalb": "ort"
+    },
+    {
+      "sec": 2,
+      "notam": "W0022/26",
+      "gebiet": "",
+      "fenster": [
+        [
+          "2026-12-08T00:00:00+00:00",
+          "2026-12-08T23:59:00+00:00"
+        ]
+      ],
+      "zeit_roh": "0000 - 2359",
+      "unten": "FL130",
+      "oben": "FL150",
+      "unten_ft": 13000,
+      "mitte": [
+        46.75,
+        8.133333333333333
+      ],
+      "radius_km": 181.5,
+      "text": "MIL OFF: UPPER LIMIT AIRSPACE ECHO OVER ALPS FL150. REF VFR MANUAL GEN 1-0-5 PARAGRAPH 6.",
+      "unsicher": false,
+      "ausserhalb": null
+    },
+    {
+      "sec": 2,
+      "notam": "W3287/26",
+      "gebiet": "",
+      "fenster": [
+        [
+          "2026-12-08T16:16:00+00:00",
+          "2026-12-08T20:15:00+00:00"
+        ]
+      ],
+      "zeit_roh": "1616 - 2015",
+      "unten": "GND",
+      "oben": "FL130",
+      "unten_ft": 0,
+      "mitte": [
+        46.75,
+        8.133333333333333
+      ],
+      "radius_km": 181.5,
+      "text": "MIL NGT FLT WITH HEL AND PROPELLER ACFT WILL TAKE PLACE WI FLW TRG AREAS: CHAUX-DE-FONDS UZWIL ZUGERSEE ALPSTEIN DIABLERETS BURGDORF KLAUSEN MOUDON SARGANS REF VFR MANUAL RAC 3-2-3 (MIL NGT FLT CHART). UPPER LIMIT: AIRSPACE CLASS E OR MAX ACCORDING TO ITEM G.",
+      "unsicher": false,
+      "ausserhalb": "zeit"
+    }
+  ]
+}

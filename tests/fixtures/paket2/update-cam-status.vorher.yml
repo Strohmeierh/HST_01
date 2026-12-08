@@ -1,0 +1,82 @@
+name: Update cam status
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cam-status
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      # ref: the branch head when the job STARTS (not the commit from dispatch time), so a run
+      # that waited in the queue sees what the previous run pushed (incl. data/ai_status.json)
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref }}
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests
+
+      # HALLE_SRC: Bildadresse der Flugzeughalle (Repository-Secret, nur für diesen Schritt). Sie steht weder in der Seite
+      # noch im Repo; der Status landet unter dem Schlüssel «halle» in data/cam-status.json. Ohne Secret: kein Eintrag.
+      # Wert: https://wsrv.nl/?url=<host>/<pfad>.jpg (wie HALLE_SRC in tools/halle, lokal) oder die direkte http(s)-Adresse.
+      - name: Refresh cam status
+        env:
+          HALLE_SRC: ${{ secrets.HALLE_SRC }}
+        run: python scripts/update_cam_status.py
+
+      # DABS (skybriefing.com) für das KI-Briefing: nur wenn fällig, ein Versuch je Lauf, Ergebnis in data/dabs.json.
+      # Darf den Kamera-Status nie stören (continue-on-error, kurzes Zeitlimit).
+      - name: DABS refresh (if due)
+        continue-on-error: true
+        timeout-minutes: 2
+        run: python scripts/ai_briefing.py --dabs
+
+      # Open-Meteo (Prognose und Thermik) für das KI-Briefing: nur in den 45 Minuten vor einem Slot, ein Versuch je Lauf,
+      # Ergebnis in data/open_meteo.json. Darf den Kamera-Status nie stören (continue-on-error, kurzes Zeitlimit).
+      - name: Forecast refresh (if due)
+        continue-on-error: true
+        timeout-minutes: 2
+        run: python scripts/ai_briefing.py --forecast
+
+      # KI-Briefing (3x täglich: 08:00, 11:00, 14:30 Lokalzeit): erst den Versuch buchen und pushen, dann bezahlen.
+      # Scheitert der Push, läuft der Claude-Aufruf nicht.
+      - name: AI briefing - due?
+        id: ai_check
+        continue-on-error: true
+        run: python scripts/ai_briefing.py --check >> "$GITHUB_OUTPUT"
+
+      - name: AI briefing - reserve attempt
+        id: ai_reserve
+        if: steps.ai_check.outputs.due == 'true'
+        continue-on-error: true
+        run: python scripts/ai_briefing.py --reserve
+
+      - name: Commit status files if changed
+        run: |
+          bash scripts/commit_and_push.sh "chore: update cam status [skip ci]" data/cam-status.json data/ai_status.json data/dabs.json data/open_meteo.json
+
+      - name: AI briefing (Claude)
+        if: steps.ai_reserve.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          pip install --quiet --disable-pip-version-check anthropic==2.3.0 || echo "::warning::pip install anthropic fehlgeschlagen, der Versuch wird als nicht gesendet verbucht"
+          python scripts/ai_briefing.py
+
+      - name: Commit AI briefing
+        if: steps.ai_reserve.outcome == 'success'
+        run: |
+          bash scripts/commit_and_push.sh "chore: AI briefing [skip ci]" data/ai_status.json data/dabs.json data/open_meteo.json

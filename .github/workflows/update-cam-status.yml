@@ -62,9 +62,17 @@ jobs:
         continue-on-error: true
         run: python scripts/ai_briefing.py --reserve
 
+      # Verlauf der Platzstation für die Seite (Paket 2): hängt den Stand aus gauge-data.txt (schreibt der Workflow
+      # «Wetterdaten aktualisieren») an data/gauge_verlauf.json an und kürzt auf gut 3 Stunden. Ohne Netz, ohne Python.
+      # Darf den Kamera-Status nie stören (continue-on-error, kurzes Zeitlimit).
+      - name: Verlauf der Platzstation
+        continue-on-error: true
+        timeout-minutes: 1
+        run: node scripts/gauge_verlauf.js
+
       - name: Commit status files if changed
         run: |
-          bash scripts/commit_and_push.sh "chore: update cam status [skip ci]" data/cam-status.json data/ai_status.json data/dabs.json data/open_meteo.json
+          bash scripts/commit_and_push.sh "chore: update cam status [skip ci]" data/cam-status.json data/ai_status.json data/dabs.json data/open_meteo.json data/gauge_verlauf.json
 
       - name: AI briefing (Claude)
         if: steps.ai_reserve.outcome == 'success'

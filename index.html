@@ -137,6 +137,55 @@
     .brf-jetzt.brf-alt { color: var(--text-muted); font-weight: 400; }
     .brf-teil { white-space: nowrap; }
     .brf-netz { margin: 4px 6px 2px; font-size: 0.75rem; color: #f59e0b; line-height: 1.4; }
+    /* ── Paket-2-Stil (in allen drei Dashboards wortgleich, Test mit SHA-256) ── */
+    /* Zeitstrahl «Prognose nächste 6 h» unter der Ampel und Verlauf am Platz im Wetter-Panel. Schrift, Zeilenhöhe, Höhe der
+       Spuren und Breite der Beschriftung stehen als Variablen in #p2-zeit (Handy: im @media-Block unten) und werden dort
+       nachgestellt. Balken der Lufträume nur gelb, Thermik in der Akzentfarbe; Rot gibt es nur in Zellen (Böen, Seitenwind). */
+    #p2-zeit { --p2-schrift: 0.74rem; --p2-zeile: 1.3; --p2-spur: 12px; --p2-l: 6.2em;
+               display: none; max-width: 1600px; margin: 0 auto 16px; padding: 6px 10px 8px; background: var(--card-bg);
+               border: 1px solid var(--card-border); border-radius: 8px; font-size: var(--p2-schrift); line-height: var(--p2-zeile);
+               color: var(--text); }
+    .p2-kopf { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; width: 100%; margin: 0; padding: 0 0 4px;
+               background: none; border: 0; font: inherit; color: var(--text-muted); text-align: left; cursor: pointer; }
+    .p2-kopf b { color: var(--text); font-weight: 600; }
+    .p2-auf { white-space: nowrap; color: var(--accent); }
+    .p2-raster { display: grid; grid-template-columns: var(--p2-l) repeat(6, minmax(0, 1fr)); row-gap: 1px; align-items: center;
+                 font-variant-numeric: tabular-nums; }
+    .p2-l { margin: 0; padding: 0; background: none; border: 0; font: inherit; color: var(--text-muted); text-align: left;
+            white-space: nowrap; overflow: hidden; }
+    button.p2-l { color: var(--text); cursor: pointer; }
+    .p2-l .brf-dot, .p2-l .ai-hw { display: inline-block; margin: 0 3px 0 0; vertical-align: -1px; transform: none; }
+    .p2-z { text-align: center; white-space: nowrap; }
+    .p2-h, .p2-leer { color: var(--text-muted); }
+    .p2-jetzt { font-weight: 700; }
+    .p2-nacht { opacity: 0.45; }
+    .p2-alt .p2-z { color: var(--text-muted) !important; }
+    .p2-spur { grid-column: 2 / -1; position: relative; height: var(--p2-spur); border-radius: 3px; overflow: hidden;
+               background: rgba(148, 163, 184, 0.12); cursor: pointer; }
+    .p2-balken { position: absolute; top: 2px; bottom: 2px; border-radius: 2px; background: #f59e0b; }
+    .p2-balken.p2-th { background: var(--accent); }
+    .p2-dunkel { position: absolute; top: 0; bottom: 0; background: rgba(15, 23, 42, 0.65); }
+    .p2-strich { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--text-muted); }
+    .p2-strich.p2-ende { width: 3px; background: var(--text); }
+    .p2-strich.p2-now { background: var(--accent); }
+    .p2-hin { position: absolute; right: 4px; top: 0; line-height: var(--p2-spur); font-size: 0.9em; color: var(--text-muted);
+              white-space: nowrap; }
+    .p2-leg { margin-top: 6px; font-size: 0.95em; line-height: 1.45; color: var(--text-muted); text-align: left; }
+    .p2-vl-text { margin-top: 4px; font-size: 0.75rem; color: var(--text-muted); }
+    .p2-vl-svg { display: block; width: 100%; max-width: 640px; height: auto; }
+    .p2-vl-achse { stroke: var(--card-border); stroke-width: 1; }
+    .p2-vl-t { fill: var(--text-muted); font-size: 9px; }
+    .p2-vl-w { fill: none; stroke: var(--accent); stroke-width: 1.6; }
+    .p2-vl-b { fill: none; stroke: var(--text); stroke-width: 1.2; stroke-dasharray: 3 2; }
+    .p2-vl-s { fill: none; stroke: var(--text-muted); stroke-width: 1.4; }
+    .p2-vl-pw { fill: var(--accent); }
+    .p2-vl-pb { fill: var(--text); }
+    .p2-vl-ps { fill: var(--text-muted); }
+    @media (max-width: 600px) {
+      #p2-zeit { --p2-schrift: 0.66rem; --p2-zeile: 1.15; --p2-spur: 11px; --p2-l: 5.6em; margin-bottom: 10px; padding: 4px 6px 5px;
+                 border-radius: 6px; }
+    }
+    /* ── Ende Paket-2-Stil ── */
 
     /* Ampel auf Mobile deutlich kompakter */
     @media (max-width: 600px) {
@@ -965,6 +1014,10 @@
     </div>
   </details>
 
+  <!-- Paket 2: Zeitstrahl «Prognose nächste 6 h» (Open-Meteo, Tagesgrenzen, DABS, ED-R 132, Thermik); Antippen klappt auf,
+       ein Band springt zu den Einzelheiten. Gezeichnet von p2Zeigen (aus renderBriefing). -->
+  <div id="p2-zeit" style="display:none;"></div>
+
   <div class="wx-panel" id="wx-panel">
     <div class="wx-tools">
       <button class="top-btn" id="radar-toggle" type="button" onclick="toggleRadar()" aria-expanded="false" aria-controls="radar-panel">
@@ -1026,6 +1079,11 @@
       <div id="wx-content">
         <div style="color:var(--text-muted);font-size:0.85rem;padding:10px 0;">Lade Wetterdaten…</div>
       </div>
+    </div>
+
+    <div class="wx-card" id="p2-verlauf-card" style="display:none;">
+      <div class="wx-card-title" id="p2-verlauf-titel">Verlauf am Platz – letzte 3 h</div>
+      <div id="p2-verlauf"></div>
     </div>
 
     <div class="wx-card" id="om-card" style="display:none;">
@@ -1500,6 +1558,12 @@
     var P1 = { site: 'edsf', tz: 'Europe/Berlin', rwy: { deg: 110, lo: '11', hi: '29' }, ms: 15000,
                speicher: true, bildZeit: true,
                keep: { cam: 1440, ai: 1440, dabs: 1440, gauge: 120, fc: 180 } };
+    /* Paket 2 (08.12.2026): Einstellung des Platzes (nicht im SHA des Kerns). hoehe = Einheit der Nullgradgrenze im
+       Zeitstrahl ('m' oder 'ft'), frisch = Alter der Prognose in Minuten, ab dem sie grau wird, verlauf = Minuten der
+       Verlaufskurve, luecke = Minuten zwischen zwei Messwerten, ab denen die Kurve unterbrochen wird. an: false ist der
+       Notschalter (nichts von Paket 2 wird gezeichnet). Der Verlauf der Platzstation gilt im Speicher 240 min. */
+    var P2 = { an: true, hoehe: 'm', frisch: 60, verlauf: 180, luecke: 25 };
+    P1.keep.verlauf = 240;
 
     // ── Paket-1-Kern (in allen drei Dashboards wortgleich, Test mit SHA-256) ──
     // Letzter guter Stand je Quelle im localStorage (gekürzte Rohdaten; die Seite wertet sie mit der Uhr von jetzt aus wie
@@ -1707,6 +1771,270 @@
       return tAlt !== null ? 'Gespeicherter Stand ' + p1Stand(tAlt, now) + ' – wird aktualisiert …' : '';
     }
     // ── Ende Paket-1-Kern ──
+    // ── Paket-2-Kern (in allen drei Dashboards wortgleich, Test mit SHA-256) ──
+    // Zeitstrahl «Prognose nächste 6 h» unter der Ampel (Prognose von Open-Meteo, Tagesgrenzen, Bänder für Lufträume und
+    // Thermik) und Verlauf am Platz (Wind, Böen und Spread der letzten 3 h) im Wetter-Panel. Liefert nur HTML-Text und Zahlen:
+    // Werte aus Daten erscheinen nur als Zahl; titel, marke und hinweis eines Bands sind Konstanten der Seite, ende.wort wird
+    // maskiert. Braucht von der Seite nur P1, P2 und den Paket-1-Kern (p1HM, p1Stunde, p1Stunden, p1Rwy, p1Min, p1Pad, p1Stand,
+    // p1Dir3), sonst Date und Math. ES5 ohne Lookbehind (ältere Safari). Grenzen wie die Ampel: Böen ab 15 kt gelb, ab 25 kt
+    // rot; Seitenwind aus p1Rwy mit dem mittleren Wind (bis 5 kt grün, bis 10 kt gelb, darüber rot). Bänder kennen nur Gelb und
+    // die Akzentfarbe (Stil).
+    var P2_GRUEN = '#10b981', P2_GELB = '#f59e0b', P2_ROT = '#ef4444', P2_ZUKUNFT_MIN = 5;
+    var P2_MAX_KT = 150, P2_MAX_BOE = 200;      // Verlauf: Wind 0 bis 150 kt (sonst Punkt weg), Böe 0 bis 200 kt (sonst ohne Böe)
+    var P2_AUSSEN = ['ort', 'hoehe', 'zeit'];   // Gründe «ausserhalb» im DABS-Speicher: nicht im Fluggebiet
+    var P2_ZIELE = ['dabs', 'hb', 'wx'];        // Tippziele der Bänder (data-p2-ziel), nur diese
+    // Zeilen [Beschriftung, Schlüssel]: A immer, B nur aufgeklappt (zwischen «Tief %» und «Tag»)
+    var P2_ZEILEN_A = [['Wind kt', 'wind'], ['Böen kt', 'boe'], ['Seitenw.', 'quer'], ['Regen %', 'regenP'], ['Regen mm', 'regenMm'],
+                       ['Sicht km', 'sicht'], ['Tief %', 'tief']];
+    var P2_ZEILEN_B = [['Piste', 'piste'], ['850 hPa', 'w850'], ['700 hPa', 'w700'], ['0 °C', 'null0']];
+
+    function p2Num(v) { return typeof v === 'number' && isFinite(v); }
+    function p2Dez(v, n) { return v.toFixed(n).replace('.', ','); }                       // 0.4 -> «0,4»
+    function p2Tsd(n) {                    // 6100 -> «6.100»; mit P2.tsd "'" (LSZK) «6'100», jeder andere Wert: Punkt
+      return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, P2.tsd === "'" ? "'" : '.');
+    }
+    function p2Hm(min) { min = Math.round(min); return p1Pad(Math.floor(min / 60) % 24) + ':' + p1Pad(min % 60); }
+    function p2Esc(s) {                    // Text für HTML maskiert; keine Zeichenkette: ''
+      return typeof s === 'string' ? s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') : '';
+    }
+    // Achse: t0 = die volle Stunde, die jetzt am nächsten liegt; Spalte i steht für t0 + i h, «jetzt» liegt immer in der
+    // ersten. Spuren von a = t0 − 30 min bis b = a + 6 h; key = Stunde t0 wie in Open-Meteo («2026-12-08T15:00»).
+    // Bekannte Grenze (wie die Trendkarte aus Paket 1): in der doppelten Stunde der Herbstumstellung trifft key die erste
+    // «02:00» der Antwort, die Spalten zeigen dann bis 02:30 Winterzeit die Werte eine Stunde zu früh.
+    function p2Achse(now) {
+      var t0 = Math.floor((now + 1800000) / 3600000) * 3600000, a = t0 - 1800000;
+      return { t0: t0, a: a, b: a + 21600000, key: p1Stunde(t0) };
+    }
+    // Minute min des heutigen Tages in P1.tz als ms; null ohne Zahl. Zweiter Schritt: liegt zwischen jetzt und min eine
+    // Zeitumstellung, weicht die Ortszeit von t um ±60 min ab; die Abweichung (auf ±12 h gefaltet) wird nachgeführt.
+    function p2Ms(min, now) {
+      if (!p2Num(min)) return null;
+      var t = Math.floor(now / 60000) * 60000 + (min - p1Min(p1HM(now))) * 60000;
+      return t + ((min - p1Min(p1HM(t)) + 2160) % 1440 - 720) * 60000;
+    }
+    // Fenster [[von, bis] in ms] -> [{ l, w }] in Prozent der Achse: auf die Achse beschnitten, sortiert, verschmolzen, w > 0
+    function p2Teil(fenster, achse) {
+      var w = [], out = [], span = achse.b - achse.a, i, x, s, e;
+      for (i = 0; fenster && i < fenster.length; i++) {
+        x = fenster[i];
+        if (!x || !p2Num(x[0]) || !p2Num(x[1])) continue;
+        s = Math.max(x[0], achse.a); e = Math.min(x[1], achse.b);
+        if (e > s) w.push([s, e]);
+      }
+      w.sort(function (p, q) { return p[0] - q[0]; });
+      for (i = 0; i < w.length; i++) {
+        x = out[out.length - 1];
+        if (x && w[i][0] <= x[1]) x[1] = Math.max(x[1], w[i][1]); else out.push([w[i][0], w[i][1]]);
+      }
+      return out.map(function (p) { return { l: (p[0] - achse.a) / span * 100, w: (p[1] - p[0]) / span * 100 }; });
+    }
+    // DABS-Speicher (Schema 2) -> { fenster, unklar }: Einträge im Fluggebiet mit Kartengebiet, gleiche Regel wie karte und
+    // grund im DABS-Kern (sec nicht 2, «ausserhalb» kein bekannter Grund); ein unlesbares Fenster macht den Eintrag unklar.
+    function p2Dabs(c) {
+      var out = { fenster: [], unklar: 0 }, ein = (c && typeof c === 'object') ? c.eintraege : null, i, j, e, f, w, s, t;
+      if (!Array.isArray(ein)) return out;
+      for (i = 0; i < ein.length; i++) {
+        e = ein[i];
+        if (!e || typeof e !== 'object' || Array.isArray(e) || e.sec === 2 || P2_AUSSEN.indexOf(e.ausserhalb) >= 0) continue;
+        f = e.fenster; w = (Array.isArray(f) && f.length) ? [] : null;
+        for (j = 0; w && j < f.length; j++) {
+          s = (Array.isArray(f[j]) && typeof f[j][0] === 'string') ? Date.parse(f[j][0]) : NaN;
+          t = (Array.isArray(f[j]) && typeof f[j][1] === 'string') ? Date.parse(f[j][1]) : NaN;
+          if (isNaN(s) || isNaN(t) || t <= s) w = null; else w.push([s, t]);
+        }
+        if (w) out.fenster = out.fenster.concat(w); else out.unklar++;
+      }
+      return out;
+    }
+    // Nacht: vor Sonnenaufgang (auf) oder ab dem Ende des Flugtags (ende); spätere Tage um 24 h zurück. Ohne Zeiten: nie.
+    function p2Nacht(t, auf, ende) {
+      if (!p2Num(t) || !p2Num(auf) || !p2Num(ende)) return false;
+      while (t >= auf + 86400000) t -= 86400000;
+      return t < auf || t >= ende;
+    }
+    function p2Spread(t, d) { return (p2Num(t) && p2Num(d)) ? Math.max(0, t - d) : null; }   // Temperatur minus Taupunkt, mindestens 0
+    // 6 Spalten ab t0 aus der Open-Meteo-Antwort (Rohwerte, null wenn fehlend oder keine Zahl); null, wenn die Stunde t0 fehlt
+    // oder keine 6 Stunden folgen. rwy wie in der Ampel: p1Rwy mit km/h (kt × 1,852), Seitenwind aus dem mittleren Wind.
+    function p2Spalten(d, achse, auf, ende) {
+      var r = p1Stunden(d, achse.key, 6), out = [], h, i, t, kt, dir, boe;
+      if (!r || r.hourly.time[0] !== achse.key) return null;
+      h = r.hourly;
+      var v = function (k, j) { return (h[k] && typeof h[k] === 'object' && p2Num(h[k][j])) ? h[k][j] : null; };
+      for (i = 0; i < 6; i++) {
+        t = achse.t0 + i * 3600000; kt = v('wind_speed_10m', i); dir = v('wind_direction_10m', i); boe = v('wind_gusts_10m', i);
+        out.push({ h: p1HM(t).slice(0, 2), kt: kt, dir: dir, boe: boe,
+                   rwy: (kt !== null && dir !== null) ? p1Rwy(dir, kt * 1.852, boe !== null ? boe * 1.852 : 0) : null,
+                   regenP: v('precipitation_probability', i), regenMm: v('precipitation', i), sicht: v('visibility', i),
+                   tief: v('cloud_cover_low', i), w850: { kt: v('wind_speed_850hPa', i), dir: v('wind_direction_850hPa', i) },
+                   w700: { kt: v('wind_speed_700hPa', i), dir: v('wind_direction_700hPa', i) },
+                   null0: v('freezing_level_height', i), nacht: p2Nacht(t, auf, ende) });
+      }
+      return out;
+    }
+    // Zelle der Zeile k für die Spalte c: [Text, Farbe oder null]; '–' = kein Wert. Wind unter 2 kt (calm in p1Rwy): «still»,
+    // Seitenwind 0, keine Piste; ohne Richtung «?/8» und kein Seitenwind.
+    function p2Wert(k, c) {
+      var r = c.rwy, kt = c.kt, still = kt !== null && (r ? r.calm : Math.round(kt) < 2), g, m;
+      var hw = function (x) { return x.kt === null ? '–' : (x.dir === null ? '?' : p1Dir3(x.dir)) + '/' + Math.round(x.kt); };
+      if (k === 'wind') return [kt === null ? '–' : (still ? 'still' : (c.dir === null ? '?' : p1Dir3(c.dir)) + '/' + (r ? r.kt : Math.round(kt))), null];
+      if (k === 'boe') {
+        if (c.boe === null) return ['–', null];
+        g = Math.round(c.boe);
+        return [String(g), g >= 25 ? P2_ROT : (g >= 15 ? P2_GELB : P2_GRUEN)];
+      }
+      if (k === 'quer') return (kt === null || (!r && !still)) ? ['–', null] : (still ? ['0', P2_GRUEN] : [String(r.xKt), r.color]);
+      if (k === 'regenP') return [c.regenP === null ? '–' : String(Math.round(c.regenP)), null];
+      if (k === 'regenMm') {               // mm der Stunde davor: 0 -> «–», unter 10 eine Nachkommastelle, sonst ganzzahlig
+        m = c.regenMm === null ? 0 : Math.round(c.regenMm * 10) / 10;
+        return [m <= 0 ? '–' : (m < 10 ? p2Dez(m, 1) : String(Math.round(c.regenMm))), null];
+      }
+      if (k === 'sicht') {                 // m -> km abgerundet: unter 5 mit einer Nachkommastelle, ab 20 «>20»
+        if (c.sicht === null) return ['–', null];
+        return [c.sicht >= 20000 ? '&gt;20' : (c.sicht < 5000 ? p2Dez(Math.floor(c.sicht / 100) / 10, 1) : String(Math.floor(c.sicht / 1000))), null];
+      }
+      if (k === 'tief') return [c.tief === null ? '–' : String(Math.round(c.tief)), null];
+      if (k === 'piste') return [(r && !still) ? r.pref : '–', null];
+      if (k === 'w850') return [hw(c.w850), null];
+      if (k === 'w700') return [hw(c.w700), null];
+      if (c.null0 === null) return ['–', null];   // Nullgradgrenze in m MSL: als ft auf 100 gerundet, als m auf 50
+      return [p2Tsd(P2.hoehe === 'ft' ? Math.round(c.null0 * 3.28084 / 100) * 100 : Math.round(c.null0 / 50) * 50), null];
+    }
+    // Zeitstrahl als HTML. o = { fc: { d, t } (Antwort und Abrufzeit) oder null, sun: { rise, set } (calcSunTimes) oder null,
+    // ende: { wort, min } (Ende des Flugtags: Wort der Seite, wird maskiert; Minute des Tages) oder null, baender: [{ titel,
+    // marke, art, fenster, hinweis, immer, ziel }], offen }. Ab P2.frisch Minuten grau («veraltet»); über P1.keep.fc Minuten,
+    // mit Abrufzeit in der Zukunft oder ohne die 6 Stunden keine Wetterzeilen (Zeit, Tag und Bänder bleiben). Die Legende
+    // erklärt den blauen Balken nur, wenn ein Band mit art 'th' (Thermik) da ist. '' bei P2.an === false.
+    function p2Zeitstrahl(o, now) {
+      if (P2.an === false) return '';
+      o = o || {};
+      var A = p2Achse(now), span = A.b - A.a, sun = o.sun, fc = o.fc, html = '', spur = '', alt = false, sp = null, th = false, i, j, w;
+      var auf = null, unter = null, ende = null, schluss = null, kopf = '<b>Prognose: keine aktuellen Daten</b>';
+      if (sun && p1Min(sun.rise) !== null && p1Min(sun.set) !== null) {
+        auf = p2Ms(p1Min(sun.rise), now);
+        unter = p2Ms(p1Min(sun.set), now);
+        schluss = (o.ende && p2Num(o.ende.min)) ? p2Ms(o.ende.min, now) : null;
+        ende = schluss !== null ? schluss : unter + 1800000;   // ohne Ende des Flugtags: Sonnenuntergang + 30 min, ohne Strich
+      }
+      if (fc && p2Num(fc.t) && fc.t <= now + P2_ZUKUNFT_MIN * 60000 && now - fc.t <= P1.keep.fc * 60000) sp = p2Spalten(fc.d, A, auf, ende);
+      if (sp) {
+        alt = now - fc.t >= P2.frisch * 60000;
+        kopf = '<b>Prognose nächste 6 h</b> · Open-Meteo, ' + (alt ? 'veraltet, Stand ' + p1Stand(fc.t, now) : 'abgerufen ' + p1HM(fc.t));
+      }
+      html += '<div class="p2-l">Zeit</div>';
+      for (i = 0; i < 6; i++) {
+        html += '<div class="p2-z p2-h' + (i === 0 ? ' p2-jetzt' : '') + (p2Nacht(A.t0 + i * 3600000, auf, ende) ? ' p2-nacht' : '') + '">' +
+          p1HM(A.t0 + i * 3600000).slice(0, 2) + '</div>';
+      }
+      var zeilen = sp ? P2_ZEILEN_A.concat(o.offen ? P2_ZEILEN_B : []) : [];
+      for (j = 0; j < zeilen.length; j++) {
+        html += '<div class="p2-l">' + zeilen[j][0] + (zeilen[j][1] === 'null0' ? (P2.hoehe === 'ft' ? ' ft' : ' m') : '') + '</div>';
+        for (i = 0; i < 6; i++) {
+          w = p2Wert(zeilen[j][1], sp[i]);
+          html += '<div class="p2-z' + (w[0] === '–' ? ' p2-leer' : '') + (sp[i].nacht ? ' p2-nacht' : '') + '"' +
+            ((w[1] && !alt) ? ' style="color:' + w[1] + '"' : '') + '>' + w[0] + '</div>';
+        }
+      }
+      // Zeile «Tag»: Nacht abgedunkelt, dünner Strich Sonnenuntergang, dicker Strich Ende des Flugtags, Strich in Akzentfarbe jetzt
+      var strich = function (t, k) {
+        if (t !== null && t >= A.a && t < A.b) spur += '<div class="p2-strich' + k + '" style="left:' + ((t - A.a) / span * 100).toFixed(1) + '%"></div>';
+      };
+      if (auf !== null) {
+        p2Teil([[A.a, auf], [ende, auf + 86400000]], A).forEach(function (x) {
+          spur += '<div class="p2-dunkel" style="left:' + x.l.toFixed(1) + '%;width:' + x.w.toFixed(1) + '%"></div>';
+        });
+        strich(unter, '');
+        strich(schluss, ' p2-ende');
+      }
+      strich(now, ' p2-now');
+      html += '<div class="p2-l">Tag</div><div class="p2-spur">' + spur + '</div>';
+      // Bänder: Balken der Fenster in der Achse; der Hinweis nur ohne Balken (immer: auch daneben)
+      (o.baender || []).forEach(function (b) {
+        if (!b) return;
+        if (b.art === 'th') th = true;
+        var ziel = P2_ZIELE.indexOf(b.ziel) >= 0 ? ' data-p2-ziel="' + b.ziel + '"' : '', teile = p2Teil(b.fenster, A), s = '';
+        teile.forEach(function (x) {
+          s += '<div class="p2-balken' + (b.art === 'th' ? ' p2-th' : '') + '" style="left:' + x.l.toFixed(1) + '%;width:' + x.w.toFixed(1) + '%"></div>';
+        });
+        if (b.hinweis && (!teile.length || b.immer === true)) s += '<span class="p2-hin">' + b.hinweis + '</span>';
+        html += (ziel ? '<button type="button" class="p2-l"' + ziel + '>' : '<div class="p2-l">') + (b.marke || '') + (b.titel || '') +
+          (ziel ? '</button>' : '</div>') + '<div class="p2-spur"' + ziel + '>' + s + '</div>';
+      });
+      html = '<button type="button" class="p2-kopf" aria-expanded="' + (o.offen ? 'true' : 'false') + '"><span>' + kopf + '</span>' +
+        '<span class="p2-auf">' + (o.offen ? 'Weniger ▴' : 'Mehr ▾') + '</span></button>' +
+        '<div class="p2-raster' + (alt ? ' p2-alt' : '') + '">' + html + '</div>';
+      if (!o.offen) return html;
+      var ft = P2.hoehe === 'ft';
+      if (unter !== null) {
+        html += '<div class="p2-leg">Sonnenuntergang ' + p2Hm(p1Min(sun.set)) + (schluss !== null ? ' · ' + p2Esc(o.ende.wort) + ' ' + p2Hm(o.ende.min) : '') + '</div>';
+      }
+      return html + '<div class="p2-leg">Prognose von Open-Meteo für den Platz, keine Messung; die Messwerte stehen im Wetter-Panel. ' +
+        'Werte zur vollen Stunde, Regen und Böen aus der Stunde davor. Seitenwind aus dem mittleren Wind: bis 5 kt grün, bis 10 kt ' +
+        'gelb, darüber rot. Böen ab 15 kt gelb, ab 25 kt rot. 850 hPa rund ' + (ft ? p2Tsd(5000) + ' ft' : p2Tsd(1500) + ' m') + ', 700 hPa rund ' +
+        (ft ? p2Tsd(10000) + ' ft' : p2Tsd(3000) + ' m') + '; 0 °C = Nullgradgrenze in ' + (ft ? 'ft' : 'm') + ' MSL. Tief % = tiefe Bewölkung. ' +
+        'Zeile «Tag»: dünner Strich Sonnenuntergang, dicker Strich Ende des Flugtags, danach abgedunkelt; blauer Strich: jetzt. ' +
+        'Gelbe Balken: Luftraum aktiv gemeldet, ein Hinweis; antippen für Einzelheiten. ' +
+        (th ? 'Blauer Balken: erwartetes Thermikfenster. ' : '') + 'Ersetzt keine Flugplanung.</div>';
+    }
+    // Linie der Grösse k (kt, boe oder spread) im SVG: unterbrochen, wo zwei Werte mehr als P2.luecke Minuten auseinander
+    // liegen; ein einzelner Wert als Punkt. x und y rechnen Zeit und Wert in Koordinaten um.
+    function p2Linie(p, k, x, y, cls, punkt) {
+      var out = '', seg = [], vor = null, i;
+      function zu() {
+        if (seg.length > 1) out += '<polyline class="' + cls + '" points="' + seg.join(' ') + '"/>';
+        else if (seg.length === 1) out += '<circle class="' + punkt + '" cx="' + seg[0].split(',')[0] + '" cy="' + seg[0].split(',')[1] + '" r="1.5"/>';
+        seg = [];
+      }
+      for (i = 0; i < p.length; i++) {
+        if (p[i][k] === null) continue;
+        if (vor !== null && p[i].t - vor > P2.luecke * 60000) zu();
+        seg.push(x(p[i].t).toFixed(1) + ',' + y(p[i][k]).toFixed(1));
+        vor = p[i].t;
+      }
+      zu();
+      return out;
+    }
+    // Verlauf am Platz: punkte = [{ t (ms), kt, boe, spread }] -> { html, n }, n = Zahl der verwendeten Punkte (Zeit von
+    // jetzt − P2.verlauf − 5 min bis jetzt + 5 min, Wind als Zahl von 0 bis P2_MAX_KT; eine Böe ausserhalb 0 bis P2_MAX_BOE
+    // gilt als fehlend; gleiche Zeit nur einmal). n = 0: html leer (Karte aus); unter 3: nur ein Satz. Sonst SVG: oben Wind
+    // (Linie) und Böen (gestrichelt) in kt, unten Spread in K, darunter zwei Zeilen.
+    function p2Verlauf(punkte, now) {
+      if (P2.an === false) return { html: '', n: 0 };
+      var V = P2.verlauf * 60000, x0 = now - V, p = [], i, q;
+      for (i = 0; punkte && i < punkte.length; i++) {
+        q = punkte[i];
+        if (!q || !p2Num(q.t) || !p2Num(q.kt) || q.kt < 0 || q.kt > P2_MAX_KT || q.t < x0 - 300000 || q.t > now + 300000) continue;
+        p.push({ t: q.t, kt: q.kt, boe: (p2Num(q.boe) && q.boe >= 0 && q.boe <= P2_MAX_BOE) ? q.boe : null,
+                 spread: p2Num(q.spread) ? Math.max(0, q.spread) : null });
+      }
+      p.sort(function (a, b) { return a.t - b.t; });
+      p = p.filter(function (a, j) { return j === 0 || a.t !== p[j - 1].t; });
+      var n = p.length, oben = 10, unten = 5;
+      if (!n) return { html: '', n: 0 };
+      if (n < 3) return { html: '<div class="p2-vl-text">Verlauf: noch zu wenige Messwerte</div>', n: n };
+      for (i = 0; i < n; i++) {
+        oben = Math.max(oben, p[i].kt, p[i].boe === null ? 0 : p[i].boe);
+        if (p[i].spread !== null) unten = Math.max(unten, p[i].spread);
+      }
+      oben = Math.ceil(oben / 5) * 5;      // Skala Wind und Böen: 0 bis mindestens 10 kt, auf 5 aufgerundet
+      unten = Math.ceil(unten);            // Skala Spread: 0 bis mindestens 5 K
+      var x = function (t) { return 34 + Math.min(1, Math.max(0, (t - x0) / V)) * 280; };
+      var yw = function (v) { return 66 - v / oben * 58; }, ys = function (v) { return 118 - v / unten * 34; };
+      var txt = function (tx, ty, anker, s) {
+        return '<text class="p2-vl-t" x="' + tx + '" y="' + ty + '" text-anchor="' + anker + '">' + s + '</text>';
+      };
+      var svg = '<svg class="p2-vl-svg" viewBox="0 0 320 132" width="100%" role="img" aria-label="Verlauf Wind, Böen und Spread der letzten 3 Stunden">' +
+        '<line class="p2-vl-achse" x1="34" y1="66" x2="314" y2="66"/><line class="p2-vl-achse" x1="34" y1="118" x2="314" y2="118"/>' +
+        txt(30, 11, 'end', oben + ' kt') + txt(30, 69, 'end', '0') + txt(30, 87, 'end', unten + ' K') + txt(30, 121, 'end', '0');
+      for (i = 3; i >= 0; i--) svg += txt(x(now - i * 3600000).toFixed(1), 130, i === 3 ? 'start' : (i ? 'middle' : 'end'), i ? '−' + i + ' h' : 'jetzt');
+      svg += p2Linie(p, 'boe', x, yw, 'p2-vl-b', 'p2-vl-pb') + p2Linie(p, 'kt', x, yw, 'p2-vl-w', 'p2-vl-pw') +
+        p2Linie(p, 'spread', x, ys, 'p2-vl-s', 'p2-vl-ps') + '</svg>';
+      var z = p[n - 1], teile = ['Wind ' + Math.round(z.kt) + ' kt'];
+      if (z.boe !== null) teile.push('Böen ' + Math.round(z.boe) + ' kt');
+      if (z.spread !== null) teile.push('Spread ' + p2Dez(z.spread, 1) + ' K');
+      return { html: svg + '<div class="p2-vl-text">zuletzt ' + p1HM(z.t) + ': ' + teile.join(', ') + '</div>' +
+        '<div class="p2-vl-text">Linie: Wind · gestrichelt: Böen (kt) · unten: Spread (K) = Temperatur minus Taupunkt</div>', n: n };
+    }
+    // ── Ende Paket-2-Kern ──
 
     /* ── Kamera-Refresh ─────────────────────────────────────── */
     var REFRESH_MS = 90000;
@@ -2135,6 +2463,7 @@
     function renderBriefing() {
       var bar = document.getElementById('briefing-bar');
       if (!bar) return;
+      try { p2Zeigen(Date.now()); } catch (e) {}   // Paket 2: Zeitstrahl unter der Ampel; ein Fehler dort lässt die Ampel stehen
       var now = Date.now(), data = brfData(), html = '', netz = p1Netz(P1_GRUPPEN, now);
       data.forEach(function (d) { if (!d.nurDetail) html += brfChip(d.color, d.chip); });
       if (netz) html += '<div class="brf-netz">' + netz + '</div>';
@@ -2285,7 +2614,10 @@
           }
           return pDabs;
         })
-        .then(function () { if (aiModalOpen()) renderAiModal(); });
+        .then(function () {
+          if (aiModalOpen()) renderAiModal();
+          try { p2Zeigen(Date.now()); } catch (e) {}   // Paket 2: Bänder DABS und ED-R 132 erst jetzt mit den neuen Daten
+        });
     }
     function loadDabs() {                  // DABS-Speicher des 5-Minuten-Jobs (alle Einträge des Tages); Aussetzer: letzten Stand behalten
       var seq = ++dabsSeq;
@@ -2955,6 +3287,127 @@
     }
     window.openAiModal = openAiModal;
 
+    /* ── Paket 2: Zeitstrahl unter der Ampel – Anpasser der Seite (nicht im SHA des Kerns) ──
+       Tagesgrenzen wie renderSun (Sonnenuntergang + 30 min), Bänder Thermik (briefing.thermik, Spalten wie der Chip), DABS
+       (wie im KI-Fenster: aiDabs und aiDabsAmpel, Fenster aus dem Speicher von heute) und ED-R 132 (ai.data.heuberg wie
+       aiHeuberg). Jedes Band in einem eigenen try/catch: ein Fehler lässt nur dieses Band weg. Tipp auf ein Band springt im
+       KI-Fenster zum Abschnitt bzw. zur Thermik im Wetter-Panel, sonst klappt der Zeitstrahl auf oder zu (gemerkt pro Gerät). */
+    var p2Fc = null;                       // Prognose { d, t, ok } wie zuletzt in omZeigen (auch aus dem Speicher)
+    var p2Offen = storeGet(P1.site + '-p2-offen') === '1', p2Html = null;
+    function p2Tag(now) {                  // Sonnenzeiten und Ende des Flugtags wie in renderSun
+      var s = calcSunTimes(47.633, 7.941), unter = p1Min(s.set);
+      return { sun: s, ende: unter === null ? null : { wort: 'Flugtag bis', min: unter + 30 } };
+    }
+    // Fenster eines Teils von ED-R 132 in ms (wie aiHbB bzw. aiHbA): [] = heute nichts gemeldet, null = nicht auswertbar.
+    // Zeiten «von»–«bis» in Ortszeit von heute; ein Ende «24:00» (p1Min ergibt 0) zählt als Mitternacht am Ende des Tages.
+    function p2HbFenster(x, now, teilA) {
+      var out = [], i, p, s, e, m, ah, bh, r;
+      if (!x || x.ok !== true) return null;
+      if (Array.isArray(x.fenster_utc)) {
+        for (i = 0; i < x.fenster_utc.length; i++) {
+          p = x.fenster_utc[i];
+          s = Array.isArray(p) ? aiDate(p[0]) : null; e = Array.isArray(p) ? aiDate(p[1]) : null;
+          if (!s || !e || e <= s) return null;
+          out.push([s.getTime(), e.getTime()]);
+        }
+        return out;
+      }
+      if (teilA) {                         // Gemeinde: ob für heute gemeldet und ob «nicht aktiv», entscheidet aiHbA
+        r = aiHbA(x, new Date(now)); ah = aiObj(x.heute);
+        if (r.txt === 'nicht auswertbar') return null;
+        if (r.txt === 'für heute keine Meldung' || r.txt.indexOf('nicht aktiv gemeldet') === 0) return out;
+        s = p1Min(ah.von); e = p1Min(ah.bis);
+        return [[p2Ms(s, now), p2Ms(e > s ? e : e + 1440, now)]];
+      }
+      bh = Array.isArray(x.heute) ? x.heute : [];   // B im Altformat ohne fenster_utc: «17:00–22:30»
+      for (i = 0; i < bh.length; i++) {
+        if (typeof bh[i] !== 'string' || !bh[i]) continue;
+        m = /^(\d{2}:\d{2})–(\d{2}:\d{2})$/.exec(bh[i]);
+        s = m ? p1Min(m[1]) : null; e = m ? p1Min(m[2]) : null;
+        if (s === null || e === null) return null;
+        out.push([p2Ms(s, now), p2Ms(e > s ? e : e + 1440, now)]);
+      }
+      return out;
+    }
+    // Bänder in der Reihenfolge Thermik, DABS, ED-R 132; titel, marke und hinweis nur aus festen Texten und aiHwMarke
+    function p2Baender(now) {
+      var out = [], d = new Date(now), th, von, bis, m, amp, pd, hin, hd, hb, h, fa, fb, nicht;
+      try {                                // Thermik: die Spalten der ersten bis letzten nutzbaren Stunde (Chip «Thermik 12–16 h»),
+                                           // also von «von» − 30 min bis «bis» + 30 min
+        th = briefing.thermik;
+        if (th !== undefined) {
+          von = th ? p2Ms(p1Min(th.von), now) : null; bis = th ? p2Ms(p1Min(th.bis), now) : null;
+          out.push({ titel: 'Thermik', marke: '', art: 'th',
+                     fenster: (von !== null && bis !== null && bis >= von) ? [[von - 1800000, bis + 1800000]] : [],
+                     hinweis: th ? 'nicht im Zeitraum' : 'heute keine erwartet', immer: false, ziel: 'wx' });
+        }
+      } catch (e) {}
+      try {                                // DABS: Marke wie die Zeile im KI-Fenster, Balken aus dem Speicher von heute
+        if (ai.dabs !== undefined || ai.data !== undefined) {
+          m = aiDabs(ai.data, d);
+          if (m) {
+            amp = aiDabsAmpel(m); pd = p2Dabs(aiDabsSpeicher(d));
+            hin = m.zustand === 'unlesbar' ? 'nicht auswertbar' : (m.zustand === 'alt' ? 'kein Auszug von heute'
+              : (m.art !== 'speicher' ? 'Zeiten im Briefing' : (pd.unklar > 0 ? 'Zeit nicht lesbar'
+              : (m.leer ? 'keine Einträge' : 'in den nächsten 6 h nichts aktiv'))));
+            out.push({ titel: 'DABS', marke: aiHwMarke(amp.lvl, amp.c), art: 'luft', fenster: pd.fenster, hinweis: hin,
+                       immer: hin === 'Zeit nicht lesbar', ziel: 'dabs' });
+          }
+        }
+      } catch (e) {}
+      try {                                // ED-R 132 A und B: Marke wie die Kästen im KI-Fenster, nie Rot
+        hd = aiObj(ai.data);
+        if (hd) {
+          hb = aiHeuberg(hd, d);
+          if (!hb) {
+            out.push({ titel: 'ED-R 132', marke: aiHwMarke(0, AI_GREY), art: 'luft', fenster: [], hinweis: 'kein Auszug von heute',
+                       immer: false, ziel: 'hb' });
+          } else {
+            h = aiObj(hd.heuberg); fa = p2HbFenster(aiObj(h.a), now, true); fb = p2HbFenster(aiObj(h.b), now, false);
+            nicht = hb.a.nichtAktiv === true && hb.b.nichtAktiv === true;
+            out.push({ titel: 'ED-R 132', marke: aiHwMarke(Math.max(hb.a.lvl, hb.b.lvl), nicht ? AI_LAGE.gut.color : AI_GREY),
+                       art: 'luft', fenster: (fa || []).concat(fb || []),
+                       hinweis: (fa && fb) ? (nicht ? 'nicht aktiv gemeldet' : 'in den nächsten 6 h nichts gemeldet') : 'nicht auswertbar',
+                       immer: !(fa && fb), ziel: 'hb' });
+          }
+        }
+      } catch (e) {}
+      return out;
+    }
+    function p2Zeigen(now) {               // schreibt nur bei geändertem Text; leer oder Notschalter: ausgeblendet
+      var el = document.getElementById('p2-zeit'), tag, html = '';
+      if (!el) return;
+      if (P2.an !== false) {
+        tag = p2Tag(now);
+        html = p2Zeitstrahl({ fc: p2Fc, sun: tag.sun, ende: tag.ende, baender: p2Baender(now), offen: p2Offen }, now);
+      }
+      if (html !== p2Html) { el.innerHTML = html; p2Html = html; }
+      el.style.display = html ? 'block' : 'none';
+    }
+    function p2Sprung(id) {                // KI-Fenster öffnen, Abschnitt nach oben (Rechnung wie aiSprung, ohne weiches Rollen)
+      openAiModal();
+      var ziel = document.getElementById(id), body = ziel;
+      while (body && !(body.nodeType === 1 && /(^| )brf-modal-body( |$)/.test(body.className))) body = body.parentNode;
+      if (!ziel || !body || body.nodeType !== 1) return;   // ohne Ziel bleibt das Fenster oben
+      body.scrollTop = Math.max(0, body.scrollTop + ziel.getBoundingClientRect().top - body.getBoundingClientRect().top);
+    }
+    function p2Klick(ev) {                 // delegiert auf #p2-zeit (übersteht das Neuzeichnen)
+      var box = document.getElementById('p2-zeit'), x = ev && ev.target, ziel = '', p, k;
+      while (x && x !== box && (x.nodeType !== 1 || !x.getAttribute('data-p2-ziel'))) x = x.parentNode;
+      if (x && x !== box) ziel = x.getAttribute('data-p2-ziel');
+      if (ziel === 'dabs' || ziel === 'hb') { p2Sprung(AI_ZIEL[ziel]); return; }
+      if (ziel === 'wx') {                 // Thermik: Wetter-Panel öffnen und die Karte zeigen
+        p = document.getElementById('wx-panel');
+        if (p && !p.classList.contains('open')) toggleWx();
+        k = document.getElementById('thermik-card');
+        if (k) k.scrollIntoView();
+        return;
+      }
+      p2Offen = !p2Offen;
+      storeSet(P1.site + '-p2-offen', p2Offen ? '1' : null);
+      p2Zeigen(Date.now());
+    }
+
     /* ── Wetterdaten EDSF ─────────────────────────────────────── */
     /* Feste Schnittstelle für weitere Module der Seite (Start-/Landestreckenrechner): window.EDSF_WX (Plan 20.11.2026).
        Die Feldnamen bleiben stabil. Jedes Zahlenfeld ist eine endliche Zahl oder null; 0 heisst immer «gemessen 0».
@@ -3008,10 +3461,51 @@
     // der ganze Datensatz (rund 3 kB); renderWetter wertet ihn mit der Uhr von jetzt aus wie einen frischen Abruf.
     var wxLoadedAt = 0, wxSeq = 0;
     function gaugeObjekt(d) { return !!d && typeof d === 'object' && !Array.isArray(d); }
+    // Paket 2, Punkt 5: Verlauf am Platz aus data/gauge_verlauf.json (schreibt der 5-Minuten-Job aus gauge-data.txt) und dem
+    // Stand der Station. Eigener Abruf mit eigener Laufnummer, gleichzeitig mit den Messwerten; nicht in P1_GRUPPEN (fehlt die
+    // Datei, erscheint keine Zeile «Keine Verbindung», die Karte bleibt aus).
+    var p2Vl = null, p2VlSeq = 0, p2Gauge = null, P2_VL_TITEL = 'Verlauf am Platz – letzte 3 h';
+    function p2VlOk(d) { return !!d && typeof d === 'object' && !Array.isArray(d) && d.schema_version === 1 && Array.isArray(d.punkte); }
+    function p2VlLaden() {
+      var seq = ++p2VlSeq;
+      return p1Quelle('verlauf', p1Json('data/gauge_verlauf.json?t=' + Date.now(), P1.ms), p2VlOk).then(function (r) {
+        if (seq !== p2VlSeq) return;
+        p2Vl = r.d;
+        try { p2VerlaufZeigen(p2VerlaufPunkte(p2Vl, p2Gauge, Date.now()), Date.now(), P2_VL_TITEL); } catch (e) {}
+      });
+    }
+    // Punkte [{ t, kt, boe, spread }]: die der Datei (unbrauchbare einzeln weg), dazu der Stand aus gauge-data.txt, wenn er
+    // eine Zeit nach dem letzten Punkt und Wind hat. Ohne Datei keine Punkte (Karte aus).
+    function p2VerlaufPunkte(v, g, now) {
+      var out = [], i, p, t, w;
+      if (!p2VlOk(v)) return out;
+      for (i = 0; i < v.punkte.length; i++) {
+        p = v.punkte[i];
+        t = (p && typeof p.t_utc === 'string') ? Date.parse(p.t_utc) : NaN;
+        if (isNaN(t) || !p2Num(p.wind_kt)) continue;
+        out.push({ t: t, kt: p.wind_kt, boe: p2Num(p.boe_kt) ? p.boe_kt : null, spread: p2Spread(p.temp_c, p.dew_c) });
+      }
+      out.sort(function (a, b) { return a.t - b.t; });
+      w = edsfWx(g, now);
+      if (w.time !== null && w.windKt !== null && (!out.length || w.time > out[out.length - 1].t)) {
+        out.push({ t: w.time, kt: w.windKt, boe: w.gustKt, spread: p2Spread(w.tempC, w.dewC) });
+      }
+      return out;
+    }
+    function p2VerlaufZeigen(punkte, now, titel) {   // Karte im Wetter-Panel: Titel, Inhalt, sichtbar nur mit Punkten
+      var card = document.getElementById('p2-verlauf-card'), el = document.getElementById('p2-verlauf'), kopf, v;
+      if (!card || !el) return;
+      v = p2Verlauf(punkte, now);
+      kopf = document.getElementById('p2-verlauf-titel');
+      if (kopf && titel) kopf.textContent = titel;
+      el.innerHTML = v.html;
+      card.style.display = v.html ? '' : 'none';
+    }
     function loadWetter() {
       var el  = document.getElementById('wx-content');
       if (!wxLoadedAt) el.innerHTML = '<div style="color:var(--text-muted);font-size:0.82rem;">Lade Wetterdaten…</div>';
       var seq = ++wxSeq;
+      p2VlLaden();                         // Paket 2: Verlauf der Platzstation, gleichzeitig
       return p1Quelle('gauge', p1Json('gauge-data.txt?t=' + Date.now(), P1.ms), gaugeObjekt).then(function (r) {
         if (seq !== wxSeq) return;         // überholt
         wxZeigen(r, Date.now());
@@ -3022,6 +3516,8 @@
     function wxZeigen(r, now) {
       var el = document.getElementById('wx-content');
       wxLoadedAt = now;
+      p2Gauge = r.d;                       // Paket 2: Verlauf mit dem Stand der Station (alle Wege, auch Rückfall)
+      try { p2VerlaufZeigen(p2VerlaufPunkte(p2Vl, p2Gauge, now), now, P2_VL_TITEL); } catch (e) {}
       if (r.d) {
         try { renderWetter(el, r.d); return; } catch (e) {}
       }
@@ -3451,13 +3947,15 @@
     }
 
     /* ── Open-Meteo: Trend nächste 12 h ─────────────────────── */
-    // Paket 1, Punkt 6: eine Abfrage für Trend und Thermik (alle 16 Felder, 48 h ab heute 00:00 Ortszeit); der Trend
-    // nimmt 12 h ab der laufenden Stunde, die Thermik den heutigen Tag (p1Stunden)
+    // Paket 1, Punkt 6: eine Abfrage für Trend und Thermik (alle 23 Felder, 48 h ab heute 00:00 Ortszeit); der Trend
+    // nimmt 12 h ab der laufenden Stunde, die Thermik den heutigen Tag (p1Stunden). Paket 2: dieselbe Abfrage speist den
+    // Zeitstrahl unter der Ampel (6 h, dazu Sicht, tiefe Bewölkung, Nullgradgrenze und Wind auf 850 und 700 hPa)
     var OM_URL = 'https://api.open-meteo.com/v1/forecast' +
       '?latitude=47.63387&longitude=7.94123' +
       '&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation_probability,precipitation,cloud_cover,cape,weather_code' +
       ',temperature_2m,dew_point_2m,temperature_850hPa,temperature_700hPa,temperature_500hPa' +
       ',geopotential_height_850hPa,geopotential_height_700hPa,geopotential_height_500hPa' +
+      ',visibility,cloud_cover_low,freezing_level_height,wind_speed_850hPa,wind_direction_850hPa,wind_speed_700hPa,wind_direction_700hPa' +
       '&forecast_days=2&wind_speed_unit=kn&timezone=Europe%2FBerlin';
     var omLastLoad = 0, omVersuch = 0, omSeq = 0;
 
@@ -3477,6 +3975,7 @@
     // Trend- und Thermikkarte aus { d, t, ok }; aus dem Speicher mit «Stand …». Ohne Daten oder mit zu wenigen Stunden
     // entfallen Karten und Chips (wie bisher nach einem Fehlabruf).
     function omZeigen(r, now) {
+      p2Fc = r;                            // Paket 2: Zeitstrahl (gezeichnet mit renderBriefing unten)
       var stand = r.ok ? null : r.t;
       var om = p1Stunden(r.d, p1Stunde(now), 12), th = p1Stunden(r.d, p1Tag(now) + 'T00:00', 24);
       if (om) renderOpenMeteo(om, stand);
@@ -4269,6 +4768,8 @@
     // Klick auf die Briefing-Ampel öffnet das Erklär-Fenster
     var brfBar = document.getElementById('briefing-bar');
     if (brfBar) brfBar.addEventListener('click', openBrfModal);
+    var p2Box = document.getElementById('p2-zeit');   // Paket 2: Tipp im Zeitstrahl (aufklappen, Band öffnet Einzelheiten)
+    if (p2Box) p2Box.addEventListener('click', p2Klick);
     (function () {
       var m = document.getElementById('brf-modal');
       if (!m) return;

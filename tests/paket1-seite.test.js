@@ -882,7 +882,8 @@ const GAUGE_AUSFALL = JSON.parse(datei('tests/fixtures/gauge_sensorausfall_2026-
 const GAUGE_OK = Object.assign(clone(GAUGE_AUSFALL), { SensorContactLost: '0', temp: '-0,5', hum: '93', dew: '-1,4', wspeed: '20', wgust: '30',
   wlatest: '18', bearing: '205', avgbearing: '212' });
 const gauge = (over) => Object.assign(clone(GAUGE_OK), over);
-// Open-Meteo wie mit forecast_days=2 und den 16 Feldern, 48 h ab 08.12. 00:00 Ortszeit
+// Open-Meteo wie mit forecast_days=2 und den 16 Feldern aus Paket 1, 48 h ab 08.12. 00:00 Ortszeit (die sieben Felder
+// aus Paket 2 fehlen hier; der Zeitstrahl zeigt dafür «–», geprüft in tests/paket2-seite.test.js)
 function omAntwort(wind) {
   const time = [];
   for (let i = 0; i < 48; i++) time.push('2026-12-' + (i < 24 ? '08' : '09') + 'T' + p2(i % 24) + ':00');
@@ -895,7 +896,10 @@ function omAntwort(wind) {
 }
 const OM_FELDER = ['wind_speed_10m', 'wind_direction_10m', 'wind_gusts_10m', 'precipitation_probability', 'precipitation', 'cloud_cover', 'cape',
   'weather_code', 'temperature_2m', 'dew_point_2m', 'temperature_850hPa', 'temperature_700hPa', 'temperature_500hPa',
-  'geopotential_height_850hPa', 'geopotential_height_700hPa', 'geopotential_height_500hPa'];
+  'geopotential_height_850hPa', 'geopotential_height_700hPa', 'geopotential_height_500hPa',
+  // Paket 2 (08.12.2026): Zeitstrahl «Prognose nächste 6 h»
+  'visibility', 'cloud_cover_low', 'freezing_level_height', 'wind_speed_850hPa', 'wind_direction_850hPa', 'wind_speed_700hPa',
+  'wind_direction_700hPa'];
 // Netz des Repos: Datendateien vom 08.12.2026, Messwerte der Station bis 13:30 UTC. Die Dateien, die der Job schreibt,
 // sind eingefroren (tests/fixtures/paket1/, Stand d1d04d6): der Test hängt nicht am aktuellen Datenstand des Repos
 const FIXTURE = (name) => JSON.parse(datei('tests/fixtures/paket1/' + name));
@@ -1006,7 +1010,7 @@ test('Rauchtest: Start ohne Speicher, alles geladen: Schnittstelle, Böen-Chip s
     s.t.openBrfModal();
     assert.ok(s.els['brf-modal-content'].innerHTML.includes('Wind / Böen am Platz') && s.els['brf-modal-content'].innerHTML.includes('16 kt Böenspitze'),
       'Böen-Eintrag im Erklärfenster');
-    // genau ein Open-Meteo-Abruf mit allen 16 Feldern und 48 h
+    // genau ein Open-Meteo-Abruf mit allen 23 Feldern (seit Paket 2) und 48 h
     const om = s.fetched.filter((u) => u.startsWith('https://api.open-meteo.com/'));
     assert.equal(om.length, 1, om.join('\n'));
     assert.ok(om[0].includes('?latitude=47.63387&longitude=7.94123&') && om[0].includes('&forecast_days=2&wind_speed_unit=kn&timezone=Europe%2FBerlin') &&
@@ -1237,10 +1241,12 @@ test('Prognose fällt ohne Speicher weg: Karten und ihre Chips (CAPE, Regen, The
 function zeitlimits(main) {
   const s = smoke({ main, netz: () => 'haengt' });
   const ms = (vor) => s.limits.filter(([u]) => u.startsWith(vor)).map(([, m]) => m);
-  for (const vor of ['data/cam-status.json', 'data/ai_status.json', 'data/dabs.json', 'gauge-data.txt', 'https://api.open-meteo.com/']) {
+  // seit Paket 2 dazu data/gauge_verlauf.json (Verlauf am Platz, eigener Abruf neben gauge-data.txt)
+  for (const vor of ['data/cam-status.json', 'data/ai_status.json', 'data/dabs.json', 'gauge-data.txt', 'data/gauge_verlauf.json',
+    'https://api.open-meteo.com/']) {
     assert.deepEqual(ms(vor), [15000], vor + ': 15 s');
   }
-  assert.equal(s.limits.length, 5, s.limits.map(([u]) => u).join(' '));
+  assert.equal(s.limits.length, 6, s.limits.map(([u]) => u).join(' '));
 }
 test('Zeitlimits in der Seite: eigene Dateien und Open-Meteo 15 s (EDSF hat keine Quelle mit 8 s)', () => zeitlimits());
 

@@ -48,7 +48,7 @@ function gauge(over) {
 
 /* ── Wetterteil aus index.html: Schnittstelle, Kacheln, Pistendiagramm, Rückfall ── */
 // Seit Paket 1 (08.12.2026) mit P1 und dem Paket-1-Kern davor (Pistenrechnung p1Rwy, Abruf über p1Quelle); renderWetter
-// zeichnet die Sonnenzeile über renderSun (hier gestellt) und schreibt die Eingabe der «Jetzt»-Zeile nach briefing.
+// zeichnet die Sonnenzeile über renderSun (hier gestellt) und schreibt die Messwerte mit Messzeit nach briefing.
 const P1_KERN = cut('    var P1 = { ', '    /* ── Kamera-Refresh');
 const WX_CODE = cut('    function aiThousands(n)', '    // Höhenbänder aus DABS/dipul') +
   cut('    /* Feste Schnittstelle für weitere Module der Seite', '    /* ── Open-Meteo: Trend nächste 12 h');
@@ -801,7 +801,7 @@ function camBlock(clock) {
     addEventListener: () => {}
   };
   const fetchFn = () => new Promise((res) => pending.push(() => res({ ok: true, json: () => JSON.parse(JSON.stringify(status)) })));
-  // seit Paket 1: Speicher (leer), Zeitgeber ohne Wirkung (Zeitlimit 15 s, Wartezeit 2 s der Erstladung)
+  // seit Paket 1: Speicher (leer), Zeitgeber ohne Wirkung (Zeitlimit 15 s, Wartezeit 300 ms der Erstladung)
   const store = { getItem: () => null, setItem() {}, removeItem() {} };
   const env = { Image: FakeImage, Date: TickDate, fetch: fetchFn, IntersectionObserver: IO, document, setInterval: (f) => intervals.push(f),
     ai: { loadedAt: clock.now }, loadAi: () => {}, localStorage: store, setTimeout: () => 0, clearTimeout: () => {} };
@@ -866,20 +866,25 @@ test('Flugzeughalle im Ablauf: gesperrt erste Runde und Takt; Entsperren, Bildwe
   x.created[0].onerror();                                      // seit Paket 1: erst nach dem Nachfassen gescheitert
   clock.now += 2 * MIN; x.tick(); await x.flush();
   assert.equal(x.created.length, 2, 'nach dem Ladefehler neuer Versuch');
-  // gemerkter Schlüssel: Entsperren vor der ersten Statusrunde (Adresse mit der Uhrzeit, noch ohne Stand). Seit Paket 1
-  // entfällt die Vorbelegung von loadedChange: die erste Statusrunde lädt einmal mit t=lastChange nach, danach kein
-  // unnötiges Nachladen (vorher: gar kein Nachladen, das Bild galt als Stand des Status)
+  // gemerkter Schlüssel: Entsperren vor der ersten Statusrunde (Adresse mit der Uhrzeit S, noch ohne Stand). Seit der
+  // Nachbesserung von Paket 1 übernimmt die erste Statusrunde ihren Stand (ihr Abruf begann vor S), statt das Bild ein
+  // zweites Mal zu laden (Paket 1: einmal mit t=lastChange nachgeladen; davor: das Bild galt ohne Prüfung als Stand des
+  // Status). Ein später abgerufener Status mit anderem Stand lädt einmal nach, auch wenn lastChange vor S liegt
   const y = camBlock(clock);
-  y.setStatus({ halle: { lastChange: clock.now - 3 * MIN } });
+  const S = clock.now;
+  y.setStatus({ halle: { lastChange: S - 3 * MIN } });
   y.unlock();
   y.created[0].onload();
   await y.flush();
-  assert.equal(y.created.length, 2, 'Statusrunde: einmal mit dem Stand des Status');
-  assert.ok(y.created[1].src.endsWith('&t=' + (clock.now - 3 * MIN)), y.created[1].src);
-  y.created[1].onload();
+  assert.equal(y.created.length, 1, 'Statusrunde (vor S abgerufen): Stand übernommen, kein zweites Laden');
+  assert.equal(y.hall.img.dataset.loadedChange, String(S - 3 * MIN));
   await y.see(y.hall.img);
   clock.now += 1 * MIN; y.tick(); await y.flush();
-  assert.deepEqual([y.created.length, y.hall.img.dataset.loadedChange], [2, String(clock.now - 4 * MIN)], 'gemerkter Schlüssel');
+  assert.deepEqual([y.created.length, y.hall.img.dataset.loadedChange], [1, String(S - 3 * MIN)], 'gemerkter Schlüssel');
+  y.setStatus({ halle: { lastChange: S - 1 * MIN } });
+  clock.now += 1 * MIN; y.tick(); await y.flush();
+  assert.equal(y.created.length, 2, 'Takt (nach S abgerufen), anderer Stand vor S: einmal nachgeladen');
+  assert.ok(y.created[1].src.endsWith('&t=' + (S - 1 * MIN)), y.created[1].src);
 });
 
 // Fenster «Ampel erklärt» und «KI-Briefing» (05.12.2026): Die Karte ist eine Flex-Spalte, die Titelzeile mit dem × bleibt

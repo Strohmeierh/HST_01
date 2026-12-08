@@ -1,11 +1,13 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "parser": 2,
   "quelle": "https://www.skybriefing.com/o/dabs?today",
-  "abgerufen_utc": "2026-12-08T08:00:46+00:00",
+  "abgerufen_utc": "2026-12-08T12:00:51+00:00",
   "datum": "2026-12-08",
-  "version": 2,
-  "stand_utc": "2026-12-08T07:45:00+00:00",
+  "version": 3,
+  "stand_utc": "2026-12-08T11:45:00+00:00",
+  "flugtag_bis_utc": "2026-12-08T16:06:59+00:00",
+  "filter": "Fluggebiet Hochrhein–Schaffhausen–Birrfeld–Jurasüdfuss–La Chaux-de-Fonds–Ajoie–Basel mit 10 km Marge, Untergrenze unter FL150, bis 30 min nach Sonnenuntergang",
   "leer": false,
   "fehler": null,
   "eintraege": [
@@ -29,7 +31,8 @@
       ],
       "radius_km": 4.8,
       "text": "R-AREA LSR9 HINTERRHEIN ACT DUE TO FRNG.",
-      "unsicher": false
+      "unsicher": false,
+      "ausserhalb": "ort"
     },
     {
       "sec": 1,
@@ -51,7 +54,8 @@
       ],
       "radius_km": 3.7,
       "text": "R-AREA LSR16 ISONE 1 ACT DUE TO MIL UAV.",
-      "unsicher": false
+      "unsicher": false,
+      "ausserhalb": "ort"
     },
     {
       "sec": 1,
@@ -73,7 +77,8 @@
       ],
       "radius_km": 2.6,
       "text": "R-AREA LSR17 ISONE 2 ACT DUE TO MIL UAV.",
-      "unsicher": false
+      "unsicher": false,
+      "ausserhalb": "ort"
     },
     {
       "sec": 2,
@@ -95,7 +100,8 @@
       ],
       "radius_km": 181.5,
       "text": "MIL OFF: UPPER LIMIT AIRSPACE ECHO OVER ALPS FL150. REF VFR MANUAL GEN 1-0-5 PARAGRAPH 6.",
-      "unsicher": false
+      "unsicher": false,
+      "ausserhalb": null
     }
   ]
 }

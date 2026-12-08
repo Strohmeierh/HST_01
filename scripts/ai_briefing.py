@@ -1535,22 +1535,35 @@ def dabs_window_text(a: datetime, b: datetime) -> str:
     return f"{hhmm(a)}–{hhmm(b)}" + (f" (+{days})" if days > 0 else "")
 
 
+def dabs_outside(e: dict, until: datetime):
+    """Why an entry is outside the filter of the flying area, None if it is inside: "zeit" (every window starts
+    after `until`, sunset + 30 min), "hoehe" (lower limit at or above FL150) or "ort" (further away than the
+    margin). Anything that cannot be read (time, height, position) counts as inside. Does not depend on the time
+    of day, so the store carries it for the page (data/dabs.json, "ausserhalb"); the page has no filter of its own."""
+    wins = e["fenster"]
+    if wins and None not in wins and all(w[0] >= until for w in wins):
+        return "zeit"
+    if e["unten_ft"] is not None and e["unten_ft"] >= DABS_MAX_LOWER_FT:
+        return "hoehe"
+    if (e["mitte"] is not None and e["radius_km"] is not None
+            and dabs_distance_km(*e["mitte"]) - e["radius_km"] > DABS_MARGIN_KM):
+        return "ort"
+    return None
+
+
 def dabs_hits(parsed: dict, now: datetime, until: datetime) -> list:
     """Entries that may matter in the flying area between now and `until` (sunset + 30 min).
     Anything that cannot be read (time, height, position) counts as a hit. Entries of the day that
     have already ended come last with "beendet": True, so the list matches the DABS chart (user, 16.11.)."""
     hits = []
     for e in parsed["eintraege"]:
+        if dabs_outside(e, until):
+            continue
         unclear_time = not e["fenster"] or None in e["fenster"]
         wins = [w for w in e["fenster"] if w and w[1] > now and w[0] < until]
         done = [] if (wins or unclear_time) else [w for w in e["fenster"] if w and w[1] <= now]
         if not (wins or unclear_time or done):
-            continue                   # only windows after sunset + 30 min
-        if e["unten_ft"] is not None and e["unten_ft"] >= DABS_MAX_LOWER_FT:
-            continue
-        if (e["mitte"] is not None and e["radius_km"] is not None
-                and dabs_distance_km(*e["mitte"]) - e["radius_km"] > DABS_MARGIN_KM):
-            continue
+            continue                   # cannot happen after dabs_outside(); kept as a guard
         shown = wins or done
         if unclear_time:
             zeit = f'{e["zeit_roh"]} UTC' if e["zeit_roh"] else "Zeit unlesbar"
@@ -1600,12 +1613,19 @@ def fetch_dabs(session) -> bytes:
 
 
 def dabs_to_cache(parsed: dict, now: datetime) -> dict:
-    """parse_dabs() result as JSON for DABS_FILE: the unfiltered list of the day (the filter depends on the time)."""
+    """parse_dabs() result as JSON for DABS_FILE: the whole list of the day. Since schema 2 (08.12.2026) the page
+    reads the file too: every entry carries "ausserhalb" (dabs_outside(): None = inside the filter of the flying
+    area, else the reason) and the store the filter text. Which entries are active is up to the reader (time).
+    "flugtag_bis_utc" is the end of the flying day (`until`, sunset + 30 min): windows starting at or after it do not
+    count for the status on the page (an entry with a day and a night window ends with the day window)."""
+    until = sun_times(parsed["datum"])[1] + timedelta(minutes=DABS_AFTER_SUNSET_MIN)
     entries = [{**e, "fenster": [[iso(w[0]), iso(w[1])] if w else None for w in e["fenster"]],
-                "mitte": list(e["mitte"]) if e["mitte"] else None} for e in parsed["eintraege"]]
-    return {"schema_version": 1, "parser": DABS_PARSER, "quelle": DABS_URL, "abgerufen_utc": iso(now),
+                "mitte": list(e["mitte"]) if e["mitte"] else None, "ausserhalb": dabs_outside(e, until)}
+               for e in parsed["eintraege"]]
+    return {"schema_version": 2, "parser": DABS_PARSER, "quelle": DABS_URL, "abgerufen_utc": iso(now),
             "datum": parsed["datum"].isoformat(), "version": parsed["version"], "stand_utc": iso(parsed["stand"]),
-            "leer": parsed.get("leer") is True and not entries, "fehler": None, "eintraege": entries}
+            "flugtag_bis_utc": iso(until), "filter": DABS_FILTER_TEXT, "leer": parsed.get("leer") is True and not entries,
+            "fehler": None, "eintraege": entries}
 
 
 def dabs_from_cache(cache):

@@ -196,10 +196,10 @@
     .ai-st-row + .ai-st-row { margin-top: 4px; }
     .ai-st-row .brf-dot { transform: translateY(1px); }
     .ai-st-row .ai-muted { font-size: 0.74rem; }
-    /* ED-R 132 A/B im Luftraum je als eigener Kasten (Wunsch 06.12.): rötlich = jetzt aktiv, gelblich = heute noch aktiv */
+    /* ED-R 132 A/B im Luftraum je als eigener Kasten (Wunsch 06.12.), Hinweis statt Ampel (Wunsch 08.12.): gelber Rand, */
+    /* jetzt aktiv gelblich hinterlegt, heute noch aktiv ohne eigene Hinterlegung (Klasse ai-hb-spaeter ohne Regel) */
     .ai-status.ai-hb { margin: 6px 0 0; }
-    .ai-status.ai-hb-aktiv { background: rgba(239, 68, 68, 0.16); }
-    .ai-status.ai-hb-spaeter { background: rgba(245, 158, 11, 0.14); }
+    .ai-status.ai-hb-aktiv { background: rgba(245, 158, 11, 0.14); }
     .ai-hb-zusatz { font-size: 0.78rem; line-height: 1.45; color: var(--text-muted); margin-top: 2px; padding-left: 18px; }   /* bündig hinter dem Punkt (10 px + 8 px) */
     @media (max-width: 600px) { .ai-hb-zusatz { padding-left: 16px; } }                                                       /* Punkt dort 8 px */
     .brf-note .ai-pflicht { display: block; margin-top: 4px; color: #f87171; font-weight: 700; }   /* Wunsch 21.11. */
@@ -218,6 +218,15 @@
     .ai-row b { color: var(--text); }
     .ai-row .ai-prob { color: #fcd34d; }
     .ai-row.ai-done { opacity: 0.7; }      /* DABS-Eintrag heute schon beendet (wie LSZK); 0.7 bleibt am Handy lesbar */
+    /* DABS-Einträge im Fluggebiet als Kästen wie ED-R 132 (Wunsch 08.12.): beendet gedämpft, übrige aufklappbar */
+    .ai-status.ai-dabs-done { opacity: 0.7; }
+    .ai-hb-zusatz .ai-prob { color: #fcd34d; }
+    .ai-dabs-rest { margin-top: 8px; }
+    .ai-dabs-rest summary { cursor: pointer; }
+    /* Hinweis-Dreieck statt Ampelpunkt (Wunsch 08.12.): belegt in der Zeile so viel Platz wie der Punkt (10 px, mobil 8 px), */
+    /* damit die Zusatzzeilen bündig unter dem Text bleiben; 1 px steht links und rechts über */
+    .ai-hw { width: 12px; height: 11px; flex-shrink: 0; margin: 0 -1px; transform: translateY(1px); }
+    @media (max-width: 600px) { .ai-hw { width: 10px; height: 9px; } }
     .ai-row.ai-sub { padding-left: 14px; font-size: 0.74rem; }
     .ai-row.ai-sub b { font-weight: 600; }
     .ai-sub-head { font-size: 0.74rem; font-weight: 600; color: var(--text); margin: 8px 0 2px; }
@@ -1824,7 +1833,7 @@
     function aiMeter(v) {                  // Höhe aus dem Datensatz: 1400 -> «1.400 m MSL»
       return (typeof v === 'number' && isFinite(v)) ? aiThousands(Math.round(v)) + ' m MSL' : null;
     }
-    var ai = { data: undefined, loadedAt: 0 };          // undefined = lädt, null = keine Datei
+    var ai = { data: undefined, dabs: undefined, loadedAt: 0 };          // undefined = lädt, null = keine Datei
     var AI_LAGE = {
       gut:      { label: 'gut',      color: '#10b981' },
       maessig:  { label: 'mässig',   color: '#f59e0b' },
@@ -1896,7 +1905,14 @@
         .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .then(function (d) { ai.data = (d && typeof d === 'object' && !Array.isArray(d)) ? d : null; })
         .catch(function () { if (ai.data === undefined) ai.data = null; })   // Aussetzer: letzten Stand behalten
-        .then(function () { ai.loadedAt = Date.now(); renderAiButton(); if (aiModalOpen()) renderAiModal(); });
+        .then(function () { ai.loadedAt = Date.now(); renderAiButton(); if (aiModalOpen()) renderAiModal(); return loadDabs(); })
+        .then(function () { if (aiModalOpen()) renderAiModal(); });
+    }
+    function loadDabs() {                  // DABS-Speicher des 5-Minuten-Jobs (alle Einträge des Tages); Aussetzer: letzten Stand behalten
+      return fetch('data/dabs.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (c) { ai.dabs = aiObj(c); })
+        .catch(function () { if (ai.dabs === undefined) ai.dabs = null; });
     }
 
     // kind: loading | none | ok | stale; dazu failed (letzter Versuch fehlgeschlagen) und running (läuft gerade)
@@ -2012,39 +2028,226 @@
         ' · Quelle: <a href="https://www.dipul.de/homepage/de/informationen/geografische-gebiete/wfs-wms/" target="_blank" rel="noopener noreferrer">dipul</a> (DFS),' +
         ' Lizenz <a href="https://creativecommons.org/licenses/by-nd/4.0/deed.de" target="_blank" rel="noopener noreferrer">CC BY-ND 4.0</a></div>';
     }
-    function aiDabsHtml(x, now) {          // DABS-Auszug: Trefferliste vom Programm, nicht von der KI
-      var html = '<div class="ai-sub-head">DABS Schweiz (Nordschweiz und Jura)</div>';
+    // DABS: Höhenband wie bisher in m und ft mit MSL, Link aufs Original in der Quellenzeile
+    function aiDabsBand(r) { return aiDeAlt((aiMslBand(r.unten) || '?') + ' bis ' + (aiMslBand(r.oben) || '?')); }
+    var AI_DABS_SRC_LINK = ['<a href="https://www.skybriefing.com/o/dabs?today" target="_blank" rel="noopener noreferrer">Original-DABS (PDF)</a>'];
+    // ── DABS im KI-Fenster (Wunsch 08.12.2026): prominent wie ED-R 132, dazu alle übrigen Einträge aufklappbar ──
+    // Quelle ist der DABS-Speicher des 5-Minuten-Jobs (data/dabs.json ab schema_version 2): alle Einträge des Tages, je
+    // Eintrag «ausserhalb» (null = im Filter des Fluggebiets, sonst der Grund). Der Filter (Gebiet, Höhe, Flugtag) lebt
+    // nur im Job; die Seite rechnet allein den Zustand zur Anzeigezeit aus den Zeitfenstern (wie bei ED-R 132).
+    // Ohne brauchbaren Speicher von heute gilt der Auszug des Briefings (d.dabs.treffer), ohne «jetzt aktiv».
+    // Farben und Klassen kommen nur aus dem Zustand und festen Maps, nie aus Text oder Datensatz; nie «frei».
+    // Eintragstexte aus dem Speicher ungekürzt (2000 Zeichen nur als Schutzgrenze): Das Wichtige steht oft am Ende.
+    // Luftraum als Hinweis, nicht als Ampel (Wunsch 08.12. abends, auch für ED-R 132): Man kann fliegen und meidet das Gebiet.
+    // Gelbes Dreieck, gefüllt = jetzt aktiv, leer = heute noch aktiv; sonst der runde Punkt (grün oder grau), nie Rot.
+    var AI_DABS_AUSSEN = { ort: 'ausserhalb des Fluggebiets', hoehe: 'Untergrenze ab FL150', zeit: 'erst nach dem Flugtag' };
+    var AI_HW = '#f59e0b';                  // Farbe des Luftraum-Hinweises (fest)
+    function aiHwMarke(lvl, c) {           // DABS und ED-R 132: lvl 2 gefülltes, lvl 1 leeres Dreieck; sonst Punkt in der festen Farbe c
+      if (lvl !== 2 && lvl !== 1) return '<span class="brf-dot" style="background:' + c + '"></span>';
+      return '<svg class="ai-hw" viewBox="0 0 12 11" aria-hidden="true"><path d="M6 1.2 L11 10 H1 Z" fill="' + (lvl === 2 ? AI_HW : 'none') +
+        '" stroke="' + AI_HW + '" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+    }
+    // Ausgabezeiten des DABS in Lokalzeit (wie DABS_MARKS und DABS_VERSION_LEAD_MIN im Job): [Ausgabe, frühester Stand, Hinweis ab]
+    var AI_DABS_MARKS = [['09:00', '08:00', '09:20'], ['13:00', '12:00', '13:20'], ['16:00', '15:00', '16:20']];
+    function aiClip(v, n) {                // wie clip() im Job: Leerraum zusammenfassen, höchstens n Zeichen, dann «…»
+      var s = aiStr(v).replace(/\s+/g, ' ').replace(/^ | $/g, '');
+      return s.length <= n ? s : s.slice(0, n - 1).replace(/ $/, '') + '…';
+    }
+    function aiDabsFenster(f) {            // [[von, bis] in ms], nach Beginn sortiert; null = Zeit nicht lesbar
+      if (!Array.isArray(f) || !f.length) return null;
+      var out = [];
+      for (var i = 0; i < f.length; i++) {
+        var s = Array.isArray(f[i]) ? aiDate(f[i][0]) : null, e = Array.isArray(f[i]) ? aiDate(f[i][1]) : null;
+        if (!s || !e || e <= s) return null;
+        out.push([s.getTime(), e.getTime()]);
+      }
+      return out.sort(function (a, b) { return a[0] - b[0]; });
+    }
+    function aiDabsBis(von, bis) {         // Ende eines Fensters wie dabs_window_text im Job: «17:30», «24:00», «00:59 (+1)»
+      var s = new Date(von), e = new Date(bis), hm = aiHM(e);
+      var days = Math.round((Date.parse(aiDay(e) + 'T00:00:00Z') - Date.parse(aiDay(s) + 'T00:00:00Z')) / 86400000);
+      if (days === 1 && hm === '00:00') return '24:00';
+      return hm + (days > 0 ? ' (+' + days + ')' : '');
+    }
+    // Eintrag des Speichers -> Anzeige. lvl 2 = jetzt aktiv, 1 = heute noch aktiv (oder Zeit nicht lesbar), 0 = beendet.
+    // fb = Ende des Flugtags in ms (flugtag_bis_utc des Jobs, Sonnenuntergang + 30 min) oder null. Im Fluggebiet zählt ein
+    // Fenster ab fb nur, solange es noch nicht begonnen hat, nicht als «heute noch aktiv» (Tag- und Nachtfenster, z. B.
+    // «01:00–05:00, 23:30–00:59 (+1)»): dann «beendet · wieder ab». Was gerade läuft, ist immer aktiv, «bis» = Ende der
+    // zusammenhängenden Kette über alle Fenster. Die Zeit nennt alle Fenster.
+    function aiDabsEintrag(e, now, fb) {
+      var t = now.getTime(), w = aiDabsFenster(e.fenster);
+      var r = { kopf: [aiClip(e.gebiet, 40), aiClip(e.notam, 20)].filter(Boolean).join(' · ') || 'Eintrag',
+                unten: aiClip(e.unten, 30), oben: aiClip(e.oben, 30), text: aiClip(e.text, 2000),
+                karte: e.sec !== 2, unsicher: e.unsicher === true,      // sec fehlt oder unbekannt: vorsichtig als Gebiet
+                grund: aiHas(AI_DABS_AUSSEN, e.ausserhalb) ? e.ausserhalb : null,
+                lvl: 1, beendet: false, ab: null, start: t, zeit: '', status: 'Zeit nicht lesbar', wieder: '' };
+      if (!w) {
+        var roh = aiClip(e.zeit_roh, 100);
+        r.zeit = roh ? roh + ' UTC' : 'Zeit unlesbar';
+        return r;
+      }
+      r.zeit = w.map(function (x) { return aiHM(new Date(x[0])) + '–' + aiDabsBis(x[0], x[1]); }).join(', ') + ' LT';
+      var z = (fb !== null && !r.grund) ? w.filter(function (x) { return x[0] < fb; }) : w;
+      var grenze = z.length > 0 && z.length < w.length;   // Fenster vor und ab dem Ende des Flugtags
+      if (!z.length) z = w;                   // nur Fenster nach dem Flugtag: wie bisher rechnen
+      var zus = [];                          // anschliessende oder überlappende Fenster (alle) für den Status zusammenfassen
+      w.forEach(function (x) {
+        var l = zus[zus.length - 1];
+        if (l && x[0] <= l[1]) l[1] = Math.max(l[1], x[1]); else zus.push([x[0], x[1]]);
+      });
+      var offen = zus.filter(function (x) { return x[1] > t; })[0];
+      if (offen && grenze && offen[0] > t && offen[0] >= fb) {   // nächstes Fenster erst nach dem Flugtag und noch nicht begonnen
+        r.wieder = 'wieder ab ' + aiHM(new Date(offen[0])) + ' LT';
+        offen = null;
+      }
+      if (!offen) { r.lvl = 0; r.beendet = true; r.status = 'beendet'; r.start = z[0][0]; }
+      else if (offen[0] <= t) { r.lvl = 2; r.status = 'aktiv bis ' + aiDabsBis(offen[0], offen[1]) + ' LT'; r.start = offen[0]; }
+      else { r.status = 'aktiv ab ' + aiHM(new Date(offen[0])) + ' LT (bis ' + aiDabsBis(offen[0], offen[1]) + ')'; r.start = r.ab = offen[0]; }
+      return r;
+    }
+    // Treffer aus dem Briefing-Datensatz (Rückfall): Zeit als Text vom Job, Zustand nur «beendet» oder «heute gemeldet»
+    function aiDabsTreffer(x) {
+      var zeit = aiStr(x.zeit), done = x.beendet === true;
+      if (/^\d{2}:\d{2}/.test(zeit) && !/\b(?:LT|UTC)\b/.test(zeit)) zeit += ' LT';
+      return { kopf: [aiStr(x.gebiet), aiStr(x.notam)].filter(Boolean).join(' · ') || 'Eintrag',
+               unten: aiStr(x.unten), oben: aiStr(x.oben), text: aiStr(x.text), karte: x.karte !== false,
+               unsicher: x.unsicher === true, grund: null, lvl: done ? 0 : 1, beendet: done, ab: null, start: 0,
+               zeit: zeit, status: done ? 'beendet' : 'heute gemeldet', wieder: '' };
+    }
+    function aiDabsSpeicher(now) {         // Speicher von heute mit Filtermerkmal, sonst null
+      var c = aiObj(ai.dabs);
+      if (!c || typeof c.schema_version !== 'number' || !(c.schema_version >= 2) || !Array.isArray(c.eintraege)) return null;
+      return (aiStr(c.datum) === aiDay(now) && aiDate(c.stand_utc)) ? c : null;
+    }
+    function aiDabsUeberholt(abg, stand, now) {   // nach der letzten Ausgabezeit weder abgerufen noch deren Version
+      var hm = aiHM(now), m = null, heute = aiDay(now);
+      AI_DABS_MARKS.forEach(function (x) { if (hm >= x[2]) m = x; });
+      if (!m) return false;
+      if (abg && aiDay(abg) === heute && aiHM(abg) >= m[0]) return false;
+      return !(aiDay(stand) === heute && aiHM(stand) >= m[1]);
+    }
+    // Modell für die Zeile oben und den Abschnitt; null = weder Speicher noch DABS-Feld im Datensatz (kein Abschnitt, keine Zeile)
+    function aiDabs(d, now) {
+      var c = aiDabsSpeicher(now), b = aiObj(d && d.dabs), x = c || b;
+      if (!x) return null;
       var stand = aiDate(x.stand_utc);
       var tag = /^\d{4}-\d{2}-\d{2}$/.test(aiStr(x.datum)) ? aiDate(x.datum + 'T12:00:00+00:00') : null;
-      if (x.ok !== true || !stand || !tag) return html + '<div class="ai-row">DABS nicht auswertbar – bitte das Original öffnen.</div>';
-      if (aiDay(tag) !== aiDay(now)) return html + '<div class="ai-row">Der Auszug ist nicht von heute und wird nicht mehr angezeigt.</div>';
-      html += aiDabsKopf(x, tag, stand);
-      var hits = Array.isArray(x.treffer) ? x.treffer.filter(aiObj) : [];
-      var total = (typeof x.eintraege_total === 'number' && isFinite(x.eintraege_total)) ? x.eintraege_total : null;
-      var nDone = 0;
-      hits.forEach(function (t) {
-        var done = t.beendet === true;         // heute schon vorbei: grau, damit die Liste zur DABS-Karte passt (wie LSZK)
-        if (done) nDone++;
-        var kopf = [aiStr(t.gebiet), aiStr(t.notam)].filter(Boolean).join(' · ') || 'Eintrag';
-        var band = aiDeAlt((aiMslBand(t.unten) || '?') + ' bis ' + (aiMslBand(t.oben) || '?'));
-        var zeit = aiStr(t.zeit);              // Lokalzeit mit «LT» (wie LSZK); ältere Datensätze ohne Zusatz
-        if (/^\d{2}:\d{2}/.test(zeit) && !/\b(?:LT|UTC)\b/.test(zeit)) zeit += ' LT';
-        html += '<div class="ai-row' + (done ? ' ai-done' : '') + '"><b>' + escHtml(kopf) + '</b> ' + escHtml(zeit) +
-          (done ? ' · beendet' : '') + ' · ' + escHtml(band) +
-          (t.unsicher === true ? ' ⚠ <span class="ai-prob">nicht eindeutig lesbar</span>' : '') +
-          '<br>' + escHtml(aiStr(t.text)) +
-          (t.karte === false ? ' <span class="ai-muted">· nicht auf der DABS-Karte</span>' : '') + '</div>';
+      var m = { art: c ? 'speicher' : 'briefing', zustand: 'ok', x: x, stand: stand, tag: tag, abg: null, ueberholt: false,
+                innen: [], aussen: [], total: null, leer: false, filter: aiStr(x.filter) || aiStr(b && b.filter),
+                nAktiv: 0, nSpaeter: 0, nHinweis: 0, nBeendet: 0, ab: null };
+      if (!c && (x.ok !== true || !stand || !tag)) { m.zustand = 'unlesbar'; return m; }
+      if (!c && aiDay(tag) !== aiDay(now)) { m.zustand = 'alt'; return m; }
+      if (c) {
+        var fb = aiDate(c.flugtag_bis_utc);
+        fb = fb ? fb.getTime() : null;       // fehlt oder unlesbar: alle Fenster zählen (wie bisher)
+        c.eintraege.filter(aiObj).forEach(function (e) { var r = aiDabsEintrag(e, now, fb); (r.grund ? m.aussen : m.innen).push(r); });
+        var rang = function (r) { return r.beendet ? 2 : (r.karte ? 0 : 1); };   // Gebiete, dann Hinweise ohne Kartengebiet, zuletzt Beendete
+        var ord = function (p, q) { return rang(p) - rang(q) || p.start - q.start; };
+        m.innen.sort(ord); m.aussen.sort(ord);
+        m.total = m.innen.length + m.aussen.length;
+        m.leer = c.leer === true && c.eintraege.length === 0;
+        m.abg = aiDate(c.abgerufen_utc);
+        m.ueberholt = aiDabsUeberholt(m.abg, stand, now);
+      } else {
+        m.innen = (Array.isArray(x.treffer) ? x.treffer : []).filter(aiObj).map(aiDabsTreffer);
+        m.total = (typeof x.eintraege_total === 'number' && isFinite(x.eintraege_total)) ? x.eintraege_total : null;
+        m.leer = x.leer === true && m.total === 0 && !m.innen.length;   // nur wenn das DABS selbst «no planned activities» meldet
+      }
+      m.innen.forEach(function (r) {
+        if (r.beendet) m.nBeendet++;
+        else if (!r.karte) m.nHinweis++;      // «nicht auf der DABS-Karte»: Hinweis ohne eigenes Gebiet, ohne Dreieck
+        else if (r.lvl === 2) m.nAktiv++;
+        else { m.nSpaeter++; if (r.ab !== null && (m.ab === null || r.ab < m.ab)) m.ab = r.ab; }
       });
-      var leer = x.leer === true && total === 0 && !hits.length;   // nur wenn das DABS selbst «no planned activities» meldet
-      if (leer) html += AI_DABS_LEER;
-      else if (!hits.length) html += '<div class="ai-row">Keine DABS-Einträge im Filter.</div>';
-      else if (nDone === hits.length) html += '<div class="ai-row">Keine weiteren DABS-Einträge im Filter.</div>';
-      var src = [];                            // Version und Ausgabe stehen seit 21.11. im Kopf (aiDabsKopf)
-      if (total !== null && total > 0) src.push(hits.length + ' von ' + total + ' Einträgen' + (nDone ? ' (' + nDone + ' beendet)' : ''));
-      if (aiStr(x.filter) && !leer) src.push(escHtml(x.filter));
-      src.push('neue Versionen um 09:00, 13:00 und 16:00 LT', 'LT = Lokalzeit',
-        '<a href="https://www.skybriefing.com/o/dabs?today" target="_blank" rel="noopener noreferrer">Original-DABS (PDF)</a>');
-      return html + '<div class="brf-src">' + src.join(' · ') + '</div>';
+      return m;
+    }
+    // Zeile oben: gefülltes Dreieck = im Fluggebiet jetzt aktiv, leeres = heute noch aktiv (Rückfall: heute gemeldet);
+    // grüner Punkt nur wenn das DABS selbst leer ist und der Stand nicht überholt sein kann, alles andere grauer Punkt.
+    function aiDabsAmpel(m) {
+      var n = function (k) { return k + (k === 1 ? ' Eintrag' : ' Einträge'); };
+      var hw = m.nHinweis ? ' · ' + m.nHinweis + (m.nHinweis === 1 ? ' Hinweis' : ' Hinweise') + ' ohne Kartengebiet' : '';
+      if (m.zustand === 'unlesbar') return { c: AI_GREY, lvl: 0, txt: 'nicht auswertbar – bitte das Original öffnen' };
+      if (m.zustand === 'alt') return { c: AI_GREY, lvl: 0, txt: 'kein Auszug von heute' };
+      if (m.leer && m.ueberholt) return { c: AI_GREY, lvl: 0, txt: 'keine Einträge' };
+      if (m.leer) return { c: AI_LAGE.gut.color, lvl: 0, txt: 'keine Einträge – keine Einschränkung durch das DABS' };
+      if (m.nAktiv) return { c: AI_HW, lvl: 2, txt: n(m.nAktiv) + ' im Fluggebiet jetzt aktiv' + (m.nSpaeter ? ', ' + m.nSpaeter + ' später' : '') + hw };
+      if (m.nSpaeter) {
+        return { c: AI_HW, lvl: 1, txt: n(m.nSpaeter) + ' im Fluggebiet ' +
+          (m.art === 'speicher' ? 'heute noch aktiv' + (m.ab !== null ? ' (ab ' + aiHM(new Date(m.ab)) + ' LT)' : '') : 'heute gemeldet') + hw };
+      }
+      if (m.nBeendet) return { c: AI_GREY, lvl: 0, txt: 'keine weiteren Einträge im Fluggebiet (' + m.nBeendet + ' beendet)' + hw };
+      if (m.nHinweis) return { c: AI_GREY, lvl: 0, txt: 'kein Gebiet im Fluggebiet gemeldet' + hw };
+      return { c: AI_GREY, lvl: 0, txt: 'kein Eintrag im Fluggebiet gefunden' + (m.aussen.length ? ' · ' + m.aussen.length + ' ausserhalb' : '') };
+    }
+    function aiDabsZeileOben(m) {          // Zeile im Statuskasten oben; geschützte Leerzeichen halten «Version 2» zusammen
+      var a = aiDabsAmpel(m), zus = '';
+      if (m.zustand === 'ok') {
+        zus = m.art === 'briefing' ? 'Stand\u00a0Briefing'
+          : ((typeof m.x.version === 'number' && isFinite(m.x.version)) ? 'Version\u00a0' + m.x.version : '') + (m.ueberholt ? ', evtl. überholt' : '');
+      }
+      return '<div class="ai-st-row">' + aiHwMarke(a.lvl, a.c) + '<span>DABS: ' + escHtml(a.txt) +
+        (zus ? ' <span class="ai-muted">·\u00a0' + escHtml(zus.replace(/^, /, '')) + '</span>' : '') + '</span></div>';
+    }
+    function aiDabsKasten(r) {             // Eintrag im Fluggebiet: Kasten wie ED-R 132 (gelb hinterlegt = jetzt aktiv, gelber Rand = heute noch)
+      var f = (r.beendet || !r.karte) ? 0 : r.lvl;   // Hinweise ohne Kartengebiet und Beendete bleiben grau
+      var c = f ? AI_HW : AI_GREY;
+      var k = f === 2 ? ' ai-hb-aktiv' : (f === 1 ? ' ai-hb-spaeter' : (r.beendet ? ' ai-dabs-done' : ''));
+      return '<div class="ai-status ai-hb' + k + '" style="border-left-color:' + c + '">' +
+        '<div class="ai-st-row">' + aiHwMarke(f, c) + '<span>' + escHtml(r.kopf) +
+        (r.beendet ? ' · beendet' + (r.wieder ? ' · ' + escHtml(r.wieder) : '') : ': ' + escHtml(r.status)) + '</span></div>' +
+        '<div class="ai-hb-zusatz">' + escHtml(r.zeit) + ' · ' + escHtml(aiDabsBand(r)) +
+        (r.unsicher ? ' ⚠ <span class="ai-prob">nicht eindeutig lesbar</span>' : '') + '</div>' +
+        ((r.text || !r.karte) ? '<div class="ai-hb-zusatz">' + escHtml(r.text) + (r.karte ? '' : (r.text ? ' · ' : '') + 'nicht auf der DABS-Karte') + '</div>' : '') +
+        '</div>';
+    }
+    function aiDabsZeile(r) {              // übriger Eintrag (aufklappbare Liste): kompakte Zeile mit dem Grund
+      return '<div class="ai-row' + (r.beendet ? ' ai-done' : '') + '"><b>' + escHtml(r.kopf) + '</b> ' + escHtml(r.zeit) +
+        (r.beendet ? ' · beendet' : '') + ' · ' + escHtml(aiDabsBand(r)) +
+        (r.unsicher ? ' ⚠ <span class="ai-prob">nicht eindeutig lesbar</span>' : '') +
+        ' <span class="ai-muted">· ' + AI_DABS_AUSSEN[r.grund] + '</span>' +
+        ((r.text || !r.karte) ? '<br>' + escHtml(r.text) + (r.karte ? '' : ' <span class="ai-muted">· nicht auf der DABS-Karte</span>') : '') + '</div>';
+    }
+    function aiDabsGrau(txt) {             // Hinweis ohne Status (wie «Kein Auszug von heute» bei ED-R 132); txt ist fester Text
+      return '<div class="ai-status ai-hb"><div class="ai-st-row"><span class="brf-dot" style="background:' + AI_GREY + '"></span><span>' + txt + '</span></div></div>';
+    }
+    function aiDabsRumpf(m) {              // alles unter der Überschrift des Abschnitts
+      if (m.zustand === 'unlesbar') return aiDabsGrau('DABS nicht auswertbar – bitte das Original öffnen.');
+      if (m.zustand === 'alt') return aiDabsGrau('Der Auszug ist nicht von heute und wird nicht mehr angezeigt.');
+      var html = aiDabsKopf(m.x, m.tag, m.stand), n = m.innen.length, rest = m.aussen.length;
+      if (m.ueberholt) {
+        html += '<div class="ai-row"><span class="ai-prob">⚠ Seit der letzten Ausgabezeit nicht mehr abgerufen' +
+          (m.abg ? ' (zuletzt ' + aiHM(m.abg) + ' LT)' : '') + ' – der Stand kann überholt sein.</span></div>';
+      }
+      m.innen.forEach(function (r) { html += aiDabsKasten(r); });
+      if (m.leer) html += m.ueberholt ? aiDabsGrau('Keine Einträge im DABS (Stand evtl. überholt).') : AI_DABS_LEER;
+      else if (!n) html += aiDabsGrau('Keine DABS-Einträge im Fluggebiet gefunden.');
+      else if (m.nBeendet === n) html += '<div class="ai-row">Keine weiteren DABS-Einträge im Fluggebiet bis 30 min nach Sonnenuntergang.</div>';
+      if (rest) {
+        html += '<details class="ai-dabs-rest"><summary class="ai-sub-head">Übrige DABS-Einträge (' + rest + ')</summary>';
+        m.aussen.forEach(function (r) { html += aiDabsZeile(r); });
+        html += '</details>';
+      }
+      var src = [];
+      if (m.total !== null && m.total > 0) src.push(n + ' von ' + m.total + ' Einträgen im Fluggebiet' + (m.nBeendet ? ' (' + m.nBeendet + ' beendet)' : ''));
+      if (m.filter && !m.leer) src.push(escHtml(m.filter));
+      if (m.art === 'speicher') { if (m.abg) src.push('abgerufen ' + aiHM(m.abg) + ' LT'); }
+      else src.push('Stand des Briefings, übrige Einträge nur im Original');
+      src.push('neue Versionen um 09:00, 13:00 und 16:00 LT', 'LT = Lokalzeit');
+      return html + '<div class="brf-src">' + src.concat(AI_DABS_SRC_LINK).join(' · ') + '</div>';
+    }
+    // Der KI-Text nennt die DABS-Version des Briefings. Zeigt die Seite inzwischen eine neuere, steht das unter dem Text.
+    function aiDabsTextHinweis(d, m, text) {
+      var b = aiObj(d && d.dabs);
+      if (!m || m.art !== 'speicher' || m.zustand !== 'ok' || !b || b.ok !== true || b.datum !== m.x.datum) return '';
+      var alt = b.version, neu = m.x.version;
+      if (typeof alt !== 'number' || typeof neu !== 'number' || !isFinite(alt) || !isFinite(neu) || neu <= alt) return '';
+      if (!/DABS/.test(aiStr(text))) return '';
+      return '<div class="ai-text ai-small" style="margin:-6px 0 12px;">Der Text nennt das DABS Version ' + alt +
+        '; inzwischen gilt Version ' + neu + ' (siehe DABS unten).</div>';
+    }
+    // ── Ende DABS-Kern (in allen drei Dashboards wortgleich, Test mit SHA-256) ──
+    function aiDabsHtml(m) {             // DABS-Abschnitt im Luftraum: Überschrift wie bisher, Rumpf aus dem Kern
+      return '<div class="ai-sub-head">DABS Schweiz (Nordschweiz und Jura)</div>' + aiDabsRumpf(m);
     }
     // Kopf des DABS-Auszugs (Wunsch 21.11., wie LSZK): für welchen Tag er gilt und wann die Version herauskam. Version 1
     // eines Tages erscheint am Vortag, gilt aber für den Tag selbst. Der Auszug erscheint nur am eigenen Tag, darum «heute».
@@ -2135,11 +2338,11 @@
       }
       return { txt: 'nicht aktiv gemeldet', lvl: 0, next: nx };   // Altformat: bewusst ohne nichtAktiv, die Ampel bleibt grau
     }
-    // Ampel je Teil (Wunsch 17.11.): rot = jetzt aktiv, gelb = heute noch aktiv, grün nur bei klarer Meldung «nicht aktiv»
-    // (lvl 0 und nichtAktiv === true), alles andere grau. Die Farbe kommt aus dem Zustand und festen Maps, nie aus Text oder Datensatz.
+    // Marke je Teil (Wunsch 17.11.; seit 08.12. Hinweis statt Ampel): gelbes Dreieck, gefüllt = jetzt aktiv, leer = heute noch
+    // aktiv (aiHwMarke im DABS-Kern); grüner Punkt nur bei klarer Meldung «nicht aktiv» (lvl 0 und nichtAktiv === true), sonst
+    // grau, nie Rot. Die Farbe kommt aus dem Zustand und festen Konstanten, nie aus Text oder Datensatz.
     function aiHbColor(x) {
-      if (x.lvl === 2) return AI_LAGE.schlecht.color;
-      if (x.lvl === 1) return AI_LAGE.maessig.color;
+      if (x.lvl === 2 || x.lvl === 1) return AI_HW;
       return (x.lvl === 0 && x.nichtAktiv === true) ? AI_LAGE.gut.color : AI_GREY;
     }
     function aiHeuberg(d, now) {
@@ -2156,14 +2359,15 @@
       if (xc) p.push('ersatzweise aus XContest');
       return p.length ? '<div class="ai-hb-zusatz">' + p.join(' · ') + '</div>' : '';
     }
-    // Detailteil prominenter (Wunsch 06.12.): je Teil ein eigener Statuskasten wie oben, Balken und Punkt in der Ampelfarbe,
-    // jetzt aktiv rötlich, heute noch aktiv gelblich hinterlegt. Die Klasse kommt nur aus dem Zustand, nie aus Text oder Datensatz.
+    // Detailteil prominenter (Wunsch 06.12.): je Teil ein eigener Statuskasten wie oben, Balken und Marke wie oben,
+    // jetzt aktiv gelblich hinterlegt, heute noch aktiv nur mit gelbem Rand (Wunsch 08.12.). Die Klasse kommt nur aus dem
+    // Zustand, nie aus Text oder Datensatz.
     function aiHeubergHtml(d, now) {
       var hb = aiHeuberg(d, now), html = '<div class="ai-sub-head">ED-R 132 Heuberg (A und B) – aktueller Status</div>';
       var kasten = function (name, x, xc) {
         var c = aiHbColor(x), k = x.lvl === 2 ? ' ai-hb-aktiv' : (x.lvl === 1 ? ' ai-hb-spaeter' : '');
         return '<div class="ai-status ai-hb' + k + '" style="border-left-color:' + c + '">' +
-          '<div class="ai-st-row"><span class="brf-dot" style="background:' + c + '"></span><span>' + name + ': ' + escHtml(x.txt) + '</span></div>' +
+          '<div class="ai-st-row">' + aiHwMarke(x.lvl, c) + '<span>' + name + ': ' + escHtml(x.txt) + '</span></div>' +
           aiHbZusatz(x, xc) + '</div>';
       };
       if (!hb) {   // ohne «ED-R 132 A:», damit nichts nach einem Status aussieht
@@ -2183,7 +2387,7 @@
         '<a href="' + HB_LINKS.aup + '" target="_blank" rel="noopener noreferrer">DFS WebAUP</a></div>';
     }
     function aiLuftraumHtml(d, now) {      // Pflichthinweis + Links + Heuberg + ED-R (dipul, nur Treffer) + DABS
-      var e = aiObj(d.edr), x = aiObj(d.dabs), h = aiObj(d.heuberg);
+      var e = aiObj(d.edr), x = aiDabs(d, now), h = aiObj(d.heuberg);
       if (!e && !x && !h) return '';
       var html = '<div class="ai-sec">Luftraum – erste Richtung</div>' +
         '<div class="ai-banner warn"><b>Nur eine erste Richtung, ersetzt kein NOTAM- und DABS-Briefing.</b> ' +
@@ -2193,7 +2397,7 @@
         '<a href="https://www.skybriefing.com/o/dabs?today" target="_blank" rel="noopener noreferrer">DABS (PDF)</a></div>';
       html += aiHeubergHtml(d, now);
       if (e) html += aiEdrHtml(e, now);
-      if (x) html += aiDabsHtml(x, now);
+      if (x) html += aiDabsHtml(x);
       return html;
     }
 
@@ -2229,13 +2433,15 @@
           '<span>Thermik (Prognose): ' + escHtml(aiDe(th.kurz)) + '</span></div>';
       }
       var hbs = aiHeuberg(d, now);   // ED-R 132 Heuberg (Wunsch 16.11.): auch bei älterem Briefing, solange der Auszug von heute ist
-      if (hbs) {                     // A und B je mit eigener Ampel (Wunsch 17.11.); «Stand» gilt für beide
-        html += '<div class="ai-st-row">' + dot(aiHbColor(hbs.a)) + '<span>ED-R 132 A: ' + escHtml(hbs.a.txt) + '</span></div>' +
-          '<div class="ai-st-row">' + dot(aiHbColor(hbs.b)) + '<span>ED-R 132 B: ' + escHtml(hbs.b.txt) +
+      if (hbs) {                     // A und B je mit eigener Marke (Wunsch 17.11., Dreieck seit 08.12.); «Stand» gilt für beide
+        html += '<div class="ai-st-row">' + aiHwMarke(hbs.a.lvl, aiHbColor(hbs.a)) + '<span>ED-R 132 A: ' + escHtml(hbs.a.txt) + '</span></div>' +
+          '<div class="ai-st-row">' + aiHwMarke(hbs.b.lvl, aiHbColor(hbs.b)) + '<span>ED-R 132 B: ' + escHtml(hbs.b.txt) +
           ' <span class="ai-muted">·&nbsp;Stand&nbsp;' + aiHM(hbs.abg) + '</span></span></div>';
       }
+      var dm = aiDabs(d, now);       // DABS (Wunsch 08.12.): Hinweiszeile wie ED-R 132, Zustand zur Anzeigezeit gerechnet
+      if (dm) html += aiDabsZeileOben(dm);
       html += '</div>';
-      html += '<div class="ai-text">' + escHtml(aiDe(aiStr(b.text))) + '</div>';
+      html += '<div class="ai-text">' + escHtml(aiDe(aiStr(b.text))) + '</div>' + aiDabsTextHinweis(d, dm, b.text);
 
       var basis = aiMeter(sky.wolkenbasis_m), bq = aiMap(AI_MAPS.basis_quelle, sky.basis_quelle);
       if (basis && sky.wolkenbasis_m - AI_ELEV_M >= 10) {   // MSL-Wert vom Modell, Höhe über Platz gerechnet (Wunsch 16.11.)
@@ -2291,11 +2497,24 @@
       if (next) parts.push('nächstes Briefing ' + next);
       return parts.join(' · ');
     }
+    function aiDetailsKey(x) {             // Schlüssel eines <details> im KI-Fenster: Klasse und Titel ohne die Anzahl «(n)»
+      var s = typeof x.querySelector === 'function' ? x.querySelector('summary') : null;
+      return (x.className || '') + '|' + (s ? String(s.textContent).replace(/\s*\(\d+\)\s*$/, '') : '');
+    }
     function renderAiModal() {
       var c = document.getElementById('ai-modal-content'), meta = document.getElementById('ai-modal-meta');
       if (!c) return;
       try {
+        // aufgeklappte <details> (übrige DABS-Einträge, Kameras, technische Details) bleiben offen, wenn das offene Fenster
+        // neu gezeichnet wird (nach ai_status.json und nach dabs.json); erkannt an Klasse und Titel ohne die Anzahl
+        var offen = {};
+        if (aiModalOpen() && typeof c.querySelectorAll === 'function') {
+          Array.prototype.forEach.call(c.querySelectorAll('details'), function (x) { if (x.open) offen[aiDetailsKey(x)] = true; });
+        }
         c.innerHTML = aiModalHtml();
+        if (typeof c.querySelectorAll === 'function') {
+          Array.prototype.forEach.call(c.querySelectorAll('details'), function (x) { if (offen[aiDetailsKey(x)]) x.open = true; });
+        }
         if (meta) meta.textContent = aiMetaText();
       } catch (e) {
         c.innerHTML = '<div class="ai-text">Das KI-Briefing kann gerade nicht angezeigt werden.</div>';

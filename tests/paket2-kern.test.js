@@ -23,7 +23,7 @@ const MARKEN = {
 const SHA = {
   k1: 'db86d5647546ffe6e586e9b8cd032d04fa952ddb2d46ba639aa88b0d63b977b4',
   k2: 'dd7a53538edacc9c00b10f782e7b8c9f67c6cbec180b40d1d3fafd24bf38460f',
-  stil: '8b3f32f34bf1f8d574f159ff774434e54d58bbcf6a7df7a89d7608cede8cd6ed'
+  stil: '6d1f2073d6bf9a5e19e98e93b93714abcf8ee72a99cf88f2c2998dfa3a889215'
 };
 function block(name) {
   const [s, e] = MARKEN[name], a = SRC.indexOf(s), b = SRC.indexOf(e);
@@ -499,7 +499,12 @@ test('Stil: Schrift, Zeilenhöhe, Spur und Beschriftung als Variablen an einer S
   assert.ok(/display: none;/.test(zeit[1]), 'ausgeblendet, bis p2Zeigen zeichnet');
   const handy = /\n    @media \(max-width: 600px\) \{\n      #p2-zeit \{ ([^}]*)\}\n    \}\n/.exec(t);
   assert.ok(handy && /--p2-schrift: [0-9.]+rem;/.test(handy[1]) && /--p2-l: [0-9.]+em;/.test(handy[1]), 'Handy-Werte im @media-Block');
-  assert.ok(/\n    \.p2-raster \{ display: grid; grid-template-columns: var\(--p2-l\) repeat\(6, minmax\(0, 1fr\)\);/.test(t), 'Raster: Beschriftung + 6 Spalten');
+  // Beschriftung mindestens --p2-l breit und so breit wie der längste Text (am iPhone war «▲ ED-R 132» abgeschnitten), dann 6 Spalten
+  assert.ok(/\n    \.p2-raster \{ display: grid; grid-template-columns: minmax\(var\(--p2-l\), max-content\) repeat\(6, minmax\(0, 1fr\)\);/.test(t),
+    'Raster: Beschriftung (wächst mit dem Text) + 6 Spalten');
+  assert.ok(!/\.p2-raster \{[^}]*grid-template-columns: var\(--p2-l\)/.test(t), 'keine feste Breite der Beschriftung mehr');
+  // eine Karte im Wetter-Panel wie .wx-card: Rundung aus --radius, keine eigene Höchstbreite (die hat das Panel)
+  assert.ok(/border-radius: var\(--radius\);/.test(zeit[1]) && !/max-width/.test(zeit[1]), 'Karte wie .wx-card');
   assert.ok(/\n    \.p2-z \{ [^}]*white-space: nowrap; \}/.test(t), 'Zellen ohne Umbruch');
 });
 

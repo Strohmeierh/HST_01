@@ -138,18 +138,21 @@
     .brf-teil { white-space: nowrap; }
     .brf-netz { margin: 4px 6px 2px; font-size: 0.75rem; color: #f59e0b; line-height: 1.4; }
     /* ── Paket-2-Stil (in allen drei Dashboards wortgleich, Test mit SHA-256) ── */
-    /* Zeitstrahl «Prognose nächste 6 h» unter der Ampel und Verlauf am Platz im Wetter-Panel. Schrift, Zeilenhöhe, Höhe der
-       Spuren und Breite der Beschriftung stehen als Variablen in #p2-zeit (Handy: im @media-Block unten) und werden dort
-       nachgestellt. Balken der Lufträume nur gelb, Thermik in der Akzentfarbe; Rot gibt es nur in Zellen (Böen, Seitenwind). */
+    /* Zeitstrahl «Prognose nächste 6 h» und Verlauf am Platz, beide nur im Wetter-Panel (Knopf «Wetter»); der Zeitstrahl ist
+       eine Karte wie .wx-card. Schrift, Zeilenhöhe, Höhe der Spuren und Mindestbreite der Beschriftung stehen als Variablen in
+       #p2-zeit (Handy: im @media-Block unten); die Spalte der Beschriftung wächst mit dem längsten Text, damit nichts
+       abgeschnitten wird (etwa «▲ ED-R 132» in der breiteren Systemschrift am iPhone). Balken der Lufträume nur gelb, Thermik
+       in der Akzentfarbe; Rot gibt es nur in Zellen (Böen, Seitenwind). */
     #p2-zeit { --p2-schrift: 0.74rem; --p2-zeile: 1.3; --p2-spur: 12px; --p2-l: 6.2em;
-               display: none; max-width: 1600px; margin: 0 auto 16px; padding: 6px 10px 8px; background: var(--card-bg);
-               border: 1px solid var(--card-border); border-radius: 8px; font-size: var(--p2-schrift); line-height: var(--p2-zeile);
+               display: none; margin: 0 0 16px; padding: 14px 16px; background: var(--card-bg);
+               border: 1px solid var(--card-border); border-radius: var(--radius); font-size: var(--p2-schrift); line-height: var(--p2-zeile);
                color: var(--text); }
     .p2-kopf { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; width: 100%; margin: 0; padding: 0 0 4px;
                background: none; border: 0; font: inherit; color: var(--text-muted); text-align: left; cursor: pointer; }
     .p2-kopf b { color: var(--text); font-weight: 600; }
     .p2-auf { white-space: nowrap; color: var(--accent); }
-    .p2-raster { display: grid; grid-template-columns: var(--p2-l) repeat(6, minmax(0, 1fr)); row-gap: 1px; align-items: center;
+    .p2-raster { display: grid; grid-template-columns: minmax(var(--p2-l), max-content) repeat(6, minmax(0, 1fr)); column-gap: 2px;
+                 row-gap: 1px; align-items: center;
                  font-variant-numeric: tabular-nums; }
     .p2-l { margin: 0; padding: 0; background: none; border: 0; font: inherit; color: var(--text-muted); text-align: left;
             white-space: nowrap; overflow: hidden; }
@@ -182,8 +185,7 @@
     .p2-vl-pb { fill: var(--text); }
     .p2-vl-ps { fill: var(--text-muted); }
     @media (max-width: 600px) {
-      #p2-zeit { --p2-schrift: 0.66rem; --p2-zeile: 1.15; --p2-spur: 11px; --p2-l: 5.6em; margin-bottom: 10px; padding: 4px 6px 5px;
-                 border-radius: 6px; }
+      #p2-zeit { --p2-schrift: 0.66rem; --p2-zeile: 1.15; --p2-spur: 11px; --p2-l: 5.6em; padding: 10px 10px 12px; }
     }
     /* ── Ende Paket-2-Stil ── */
 
@@ -1014,10 +1016,6 @@
     </div>
   </details>
 
-  <!-- Paket 2: Zeitstrahl «Prognose nächste 6 h» (Open-Meteo, Tagesgrenzen, DABS, ED-R 132, Thermik); Antippen klappt auf,
-       ein Band springt zu den Einzelheiten. Gezeichnet von p2Zeigen (aus renderBriefing). -->
-  <div id="p2-zeit" style="display:none;"></div>
-
   <div class="wx-panel" id="wx-panel">
     <div class="wx-tools">
       <button class="top-btn" id="radar-toggle" type="button" onclick="toggleRadar()" aria-expanded="false" aria-controls="radar-panel">
@@ -1085,6 +1083,11 @@
       <div class="wx-card-title" id="p2-verlauf-titel">Verlauf am Platz – letzte 3 h</div>
       <div id="p2-verlauf"></div>
     </div>
+
+    <!-- Paket 2: Zeitstrahl «Prognose nächste 6 h» (Open-Meteo, Tagesgrenzen, DABS, ED-R 132, Thermik), nur hier im
+         Wetter-Panel (Wunsch 08.12.2026); Antippen klappt auf, ein Band springt zu den Einzelheiten.
+         Gezeichnet von p2Zeigen (aus renderBriefing). -->
+    <div id="p2-zeit" style="display:none;"></div>
 
     <div class="wx-card" id="om-card" style="display:none;">
       <div class="wx-card-title">
@@ -2463,7 +2466,7 @@
     function renderBriefing() {
       var bar = document.getElementById('briefing-bar');
       if (!bar) return;
-      try { p2Zeigen(Date.now()); } catch (e) {}   // Paket 2: Zeitstrahl unter der Ampel; ein Fehler dort lässt die Ampel stehen
+      try { p2Zeigen(Date.now()); } catch (e) {}   // Paket 2: Zeitstrahl im Wetter-Panel; ein Fehler dort lässt die Ampel stehen
       var now = Date.now(), data = brfData(), html = '', netz = p1Netz(P1_GRUPPEN, now);
       data.forEach(function (d) { if (!d.nurDetail) html += brfChip(d.color, d.chip); });
       if (netz) html += '<div class="brf-netz">' + netz + '</div>';
@@ -3283,11 +3286,11 @@
       m.classList.remove('open');
       document.body.style.overflow = '';
       var b = document.getElementById('ai-toggle');
-      if (b) b.focus();
+      if (b) b.focus({ preventScroll: true });   // Seite bleibt stehen (Band im Zeitstrahl liegt im Wetter-Panel weit unten)
     }
     window.openAiModal = openAiModal;
 
-    /* ── Paket 2: Zeitstrahl unter der Ampel – Anpasser der Seite (nicht im SHA des Kerns) ──
+    /* ── Paket 2: Zeitstrahl im Wetter-Panel – Anpasser der Seite (nicht im SHA des Kerns) ──
        Tagesgrenzen wie renderSun (Sonnenuntergang + 30 min), Bänder Thermik (briefing.thermik, Spalten wie der Chip), DABS
        (wie im KI-Fenster: aiDabs und aiDabsAmpel, Fenster aus dem Speicher von heute) und ED-R 132 (ai.data.heuberg wie
        aiHeuberg). Jedes Band in einem eigenen try/catch: ein Fehler lässt nur dieses Band weg. Tipp auf ein Band springt im
@@ -3949,7 +3952,7 @@
     /* ── Open-Meteo: Trend nächste 12 h ─────────────────────── */
     // Paket 1, Punkt 6: eine Abfrage für Trend und Thermik (alle 23 Felder, 48 h ab heute 00:00 Ortszeit); der Trend
     // nimmt 12 h ab der laufenden Stunde, die Thermik den heutigen Tag (p1Stunden). Paket 2: dieselbe Abfrage speist den
-    // Zeitstrahl unter der Ampel (6 h, dazu Sicht, tiefe Bewölkung, Nullgradgrenze und Wind auf 850 und 700 hPa)
+    // Zeitstrahl im Wetter-Panel (6 h, dazu Sicht, tiefe Bewölkung, Nullgradgrenze und Wind auf 850 und 700 hPa)
     var OM_URL = 'https://api.open-meteo.com/v1/forecast' +
       '?latitude=47.63387&longitude=7.94123' +
       '&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation_probability,precipitation,cloud_cover,cape,weather_code' +

@@ -47,13 +47,17 @@ function gauge(over) {
 }
 
 /* ── Wetterteil aus index.html: Schnittstelle, Kacheln, Pistendiagramm, Rückfall ── */
+// Seit Paket 1 (08.12.2026) mit P1 und dem Paket-1-Kern davor (Pistenrechnung p1Rwy, Abruf über p1Quelle); renderWetter
+// zeichnet die Sonnenzeile über renderSun (hier gestellt) und schreibt die Eingabe der «Jetzt»-Zeile nach briefing.
+const P1_KERN = cut('    var P1 = { ', '    /* ── Kamera-Refresh');
 const WX_CODE = cut('    function aiThousands(n)', '    // Höhenbänder aus DABS/dipul') +
   cut('    /* Feste Schnittstelle für weitere Module der Seite', '    /* ── Open-Meteo: Trend nächste 12 h');
-const WX_MAKE = new Function('window', 'document', 'briefing', 'renderBriefing', 'Date', 'console', WX_CODE +
+const WX_MAKE = new Function('window', 'document', 'briefing', 'renderBriefing', 'Date', 'console', 'renderSun', 'localStorage', P1_KERN + WX_CODE +
   '\nreturn { edsfNum: edsfNum, edsfTimeMs: edsfTimeMs, edsfWx: edsfWx, edsfWxEmpty: edsfWxEmpty, edsfPerfUpdate: edsfPerfUpdate,' +
-  ' renderWetter: renderWetter, renderFallback: renderFallback, buildRunwayDiagram: buildRunwayDiagram, STALE: EDSF_WX_STALE_MIN };');
+  ' renderWetter: renderWetter, renderFallback: renderFallback, buildRunwayDiagram: buildRunwayDiagram, STALE: EDSF_WX_STALE_MIN,' +
+  ' wxZeigen: wxZeigen };');
 
-// Seite nachgebaut: window mit optionalem EdsfPerf, document nur mit #sunrise-bar
+// Seite nachgebaut: window mit optionalem EdsfPerf, document mit #sunrise-bar und #wx-content
 function page(perf) {
   const calls = [];
   const win = {};
@@ -63,9 +67,12 @@ function page(perf) {
   const warns = [];
   const cons = { warn: (...a) => warns.push(a.join(' ')) };
   win.console = cons;
-  const doc = { getElementById: (id) => (id === 'sunrise-bar' ? { innerHTML: '', textContent: '' } : null) };
-  const fns = WX_MAKE(win, doc, {}, () => {}, FakeDate, cons);
-  return { win, calls, warns, fns };
+  const wxEl = { innerHTML: '' };
+  const doc = { getElementById: (id) => (id === 'sunrise-bar' ? { innerHTML: '', textContent: '' } : (id === 'wx-content' ? wxEl : null)) };
+  const briefing = {}, sonne = [];
+  const store = { getItem: () => null, setItem() {}, removeItem() {} };
+  const fns = WX_MAKE(win, doc, briefing, () => {}, FakeDate, cons, () => sonne.push(1), store);
+  return { win, calls, warns, fns, briefing, wxEl, sonne };
 }
 const W = page(false).fns;
 
@@ -162,10 +169,13 @@ test('renderWetter: setzt EDSF_WX und meldet es dem Rechner einmal, nach dem Sch
   assert.deepEqual(p.calls[0].wx, W.edsfWx(gauge(), NOW));
   assert.equal(p.calls[0].wx, p.win.EDSF_WX, 'übergeben wird window.EDSF_WX');
   assert.ok(el.innerHTML.includes('Wetterstation EDSF:') && el.innerHTML.includes('Regenrate'), 'Kacheln geschrieben');
-  // Sensorausfall: Schnittstelle leer, Kacheln wie bisher
+  // Sensorausfall: Schnittstelle leer; Kacheln seit Paket 1 nach Entscheid E2 (nur QNH und Niederschlag heute,
+  // Einzelheiten in tests/paket1-seite.test.js)
   const q = page();
-  q.fns.renderWetter({ innerHTML: '' }, gauge({ SensorContactLost: '1' }));
+  const qel = { innerHTML: '' };
+  q.fns.renderWetter(qel, gauge({ SensorContactLost: '1' }));
   assert.deepEqual(q.calls[0].wx, EMPTY);
+  assert.deepEqual([...qel.innerHTML.matchAll(/<div class="wx-stat-label">(.*?)<\/div>/g)].map((m) => m[1]), ['QNH', 'Niederschlag heute']);
   // Ein Fehler im Rechner stört die Wetteranzeige nicht (Warnung in der Konsole)
   const r = page('throw');
   const el2 = { innerHTML: '' };
@@ -193,8 +203,18 @@ test('renderFallback: Wetterdaten nicht ladbar – EDSF_WX leer, Rechner informi
   assert.throws(() => q.fns.renderWetter({ innerHTML: '' }, null));
   q.fns.renderFallback({ innerHTML: '' });
   assert.deepEqual(q.calls.map((c) => c.wx), [EMPTY]);
-  assert.ok(/\.then\(function\(d\) \{ renderWetter\(el, d\); \}\)\r?\n\s*\.catch\(function\(\)  \{ renderFallback\(el\); \}\);/.test(SRC),
-    'loadWetter: Fehler in renderWetter landen in renderFallback');
+  // seit Paket 1 (08.12.2026) zeigt loadWetter über wxZeigen: ein Fehler in renderWetter (hier date als Zahl) und ein
+  // Abruf ohne Daten landen in renderFallback (vorher als Quelltextzeile .then(renderWetter).catch(renderFallback) geprüft)
+  assert.ok(/\n {6}return p1Quelle\('gauge', p1Json\('gauge-data\.txt\?t=' \+ Date\.now\(\), P1\.ms\), gaugeObjekt\)\.then\(function \(r\) \{\r?\n {8}if \(seq !== wxSeq\) return;[^\n]*\n {8}wxZeigen\(r, Date\.now\(\)\);/.test(SRC),
+    'loadWetter: Anzeige über wxZeigen');
+  for (const [label, r] of [['renderWetter wirft', { d: gauge({ date: 5 }), t: NOW, ok: true }], ['ohne Daten', { d: null, t: null, ok: false }]]) {
+    const p = page();
+    p.win.EDSF_WX = W.edsfWx(gauge(), NOW);
+    p.fns.wxZeigen(r, NOW);
+    assert.deepEqual(p.win.EDSF_WX, EMPTY, label);
+    assert.ok(p.wxEl.innerHTML.includes('Wetterdaten konnten nicht geladen werden.'), label);
+    assert.deepEqual([p.briefing.wx, p.briefing.gustKt, p.briefing.rainNow], [null, null, 0], label);
+  }
 });
 
 /* ── Seitenwind-Farben des Pistendiagramms ── */
@@ -643,7 +663,8 @@ test('index.html: einheitliche Zeilenenden (nur CRLF oder nur LF), ohne BOM; Flu
    HALLE_SRC und schreibt den Status unter dem Schlüssel «halle» nach data/cam-status.json; die Karte liest ihn über
    data-status-key, gesperrt wie entsperrt. Die Statusfunktionen werden aus index.html herausgeschnitten und mit einer
    nachgebauten Karte aufgerufen (Uhr gestellt, Image nur protokolliert). */
-const CAM_CODE = cut('    function pad(n) {', '    var visible = new Set();');
+// seit Paket 1 (08.12.2026) mit P1 und dem Paket-1-Kern davor (Statusabruf über p1Quelle, Bildadresse mit lastChange)
+const CAM_CODE = P1_KERN + cut('    function pad(n) {', '    var visible = new Set();');
 function camWorld() {
   const created = [];
   class FakeImage { constructor() { created.push(this); } }
@@ -738,12 +759,14 @@ test('Flugzeughalle: Alter und Punkt aus «halle» – gesperrt ohne Bild, entsp
 
 /* Ganzer Kamerablock im Ablauf (nach der Integrationsprobe des Prüfers vom 21.11.2026): erste Statusrunde, Sichtbarkeit
    (IntersectionObserver), Takt von refreshCams, Entsperren wie reveal(); DOM, fetch, Takt und Uhr nachgebaut. */
+// seit Paket 1 (08.12.2026): mit P1 und dem Paket-1-Kern davor; Ende vor der Sonnenzeile (renderSun), die vorher als
+// namenlose Funktion an dieser Stelle stand
 const CAM_BLOCK = (() => {
   const lf = SRC.replace(/\r\n/g, '\n');
-  const from = '    /* ── Kamera-Refresh', to = "    (function() {\n      var bar = document.getElementById('sunrise-bar');";
+  const from = '    /* ── Kamera-Refresh', to = '    /* ── Sonnenzeile mit Restzeit';
   const a = lf.indexOf(from), b = lf.indexOf(to, a);
   if (a < 0 || b < 0 || lf.indexOf(from, a + 1) >= 0) throw new Error('Kamerablock in index.html nicht gefunden');
-  return lf.slice(a, b);
+  return P1_KERN.replace(/\r\n/g, '\n') + lf.slice(a, b);
 })();
 const PUB_KEY = 'https://wsrv.nl/?url=www.example.org/cam/cam91.jpg';
 function camBlock(clock) {
@@ -778,15 +801,18 @@ function camBlock(clock) {
     addEventListener: () => {}
   };
   const fetchFn = () => new Promise((res) => pending.push(() => res({ ok: true, json: () => JSON.parse(JSON.stringify(status)) })));
+  // seit Paket 1: Speicher (leer), Zeitgeber ohne Wirkung (Zeitlimit 15 s, Wartezeit 2 s der Erstladung)
+  const store = { getItem: () => null, setItem() {}, removeItem() {} };
   const env = { Image: FakeImage, Date: TickDate, fetch: fetchFn, IntersectionObserver: IO, document, setInterval: (f) => intervals.push(f),
-    ai: { loadedAt: clock.now }, loadAi: () => {} };
+    ai: { loadedAt: clock.now }, loadAi: () => {}, localStorage: store, setTimeout: () => 0, clearTimeout: () => {} };
   const api = {};
   new Function(...Object.keys(env), CAM_BLOCK + '\nthis.loadImg = loadImg;').call(api, ...Object.values(env));
   return {
     hall, pub, created,
     setStatus(s) { status = s; },
     async flush() { while (pending.length) { pending.shift()(); await new Promise((r) => setImmediate(r)); } },
-    see(el) { ioCb([{ isIntersecting: true, target: el }]); },
+    // seit Paket 1 lädt die Erstladung nach camReady (Versprechen): see() wirkt erst nach den laufenden Mikroaufgaben
+    async see(el) { ioCb([{ isIntersecting: true, target: el }]); await new Promise((r) => setImmediate(r)); },
     tick() { intervals.forEach((f) => f()); },
     // wie reveal() im Abschnitt «Flugzeughalle»
     unlock() { hall.img.setAttribute('data-src', 'https://wsrv.nl/?url=x.example/h.jpg'); hall.img.dataset.initialized = '1'; api.loadImg(hall.img, clock.now); }
@@ -803,8 +829,8 @@ test('Flugzeughalle im Ablauf: gesperrt erste Runde und Takt; Entsperren, Bildwe
   assert.deepEqual(shownCam(w.hall), ['vor 3 min', 'status-dot'], 'erste Runde: Halle');
   assert.deepEqual(shownCam(w.pub), ['vor 12 min', 'age-yellow status-dot'], 'erste Runde: andere Kamera');
   assert.equal(w.hall.img.dataset.loadedChange, undefined, 'gesperrte Halle: nichts als geladen gemerkt');
-  w.see(w.hall.img);
-  w.see(w.pub.img);
+  await w.see(w.hall.img);
+  await w.see(w.pub.img);
   assert.deepEqual(w.created.map((i) => i.src.split('&')[0]), [PUB_KEY], 'sichtbar: nur die andere Kamera lädt ein Bild');
   w.created[0].onload();
   clock.now += 20 * MIN;
@@ -820,7 +846,7 @@ test('Flugzeughalle im Ablauf: gesperrt erste Runde und Takt; Entsperren, Bildwe
   const v = camBlock(clock);
   v.setStatus({ halle: { lastChange: clock.now - 3 * MIN } });
   await v.flush();
-  v.see(v.hall.img);
+  await v.see(v.hall.img);
   v.unlock();
   assert.equal(v.created.length, 1, 'Entsperren lädt das Bild');
   v.created[0].onload();
@@ -834,20 +860,26 @@ test('Flugzeughalle im Ablauf: gesperrt erste Runde und Takt; Entsperren, Bildwe
   const x = camBlock(clock);
   x.setStatus({ halle: { lastChange: clock.now - 3 * MIN } });
   await x.flush();
-  x.see(x.hall.img);
+  await x.see(x.hall.img);
   x.unlock();
   x.created[0].onerror();
+  x.created[0].onerror();                                      // seit Paket 1: erst nach dem Nachfassen gescheitert
   clock.now += 2 * MIN; x.tick(); await x.flush();
   assert.equal(x.created.length, 2, 'nach dem Ladefehler neuer Versuch');
-  // gemerkter Schlüssel: Entsperren vor der ersten Statusrunde; danach kein unnötiges Nachladen
+  // gemerkter Schlüssel: Entsperren vor der ersten Statusrunde (Adresse mit der Uhrzeit, noch ohne Stand). Seit Paket 1
+  // entfällt die Vorbelegung von loadedChange: die erste Statusrunde lädt einmal mit t=lastChange nach, danach kein
+  // unnötiges Nachladen (vorher: gar kein Nachladen, das Bild galt als Stand des Status)
   const y = camBlock(clock);
   y.setStatus({ halle: { lastChange: clock.now - 3 * MIN } });
   y.unlock();
   y.created[0].onload();
   await y.flush();
-  y.see(y.hall.img);
+  assert.equal(y.created.length, 2, 'Statusrunde: einmal mit dem Stand des Status');
+  assert.ok(y.created[1].src.endsWith('&t=' + (clock.now - 3 * MIN)), y.created[1].src);
+  y.created[1].onload();
+  await y.see(y.hall.img);
   clock.now += 1 * MIN; y.tick(); await y.flush();
-  assert.deepEqual([y.created.length, y.hall.img.dataset.loadedChange], [1, String(clock.now - 4 * MIN)], 'gemerkter Schlüssel');
+  assert.deepEqual([y.created.length, y.hall.img.dataset.loadedChange], [2, String(clock.now - 4 * MIN)], 'gemerkter Schlüssel');
 });
 
 // Fenster «Ampel erklärt» und «KI-Briefing» (05.12.2026): Die Karte ist eine Flex-Spalte, die Titelzeile mit dem × bleibt

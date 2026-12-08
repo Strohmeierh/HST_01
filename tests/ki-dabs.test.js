@@ -30,7 +30,8 @@ const NB = ' ';
 /* ── SEITE (EDSF) ── */
 const SITE = {
   name: 'EDSF',
-  code: cut('    function escHtml(s) {', '    /* ── Wetterdaten EDSF'),
+  // seit Paket 1 (08.12.2026) mit P1 und dem Paket-1-Kern (loadAi und loadDabs laden über p1Quelle)
+  code: cut('    var P1 = { ', '    /* ── Kamera-Refresh') + cut('    function escHtml(s) {', '    /* ── Wetterdaten EDSF'),
   // Höhenband von unten «GND», oben «3000m / 9850ft»: wie bisher in m und ft mit MSL, Tausenderpunkt
   band: 'GND bis 3.000m / 9.850ft MSL',
   head: '<div class="ai-sub-head" id="ai-ziel-dabs">DABS Schweiz (Nordschweiz und Jura)</div>',
@@ -172,7 +173,9 @@ test('Seitenkern: in allen drei Seiten wortgleich (SHA-256 über LF), ES5 ohne L
   // «heute noch» ohne eigene Hinterlegung, kein rötlicher Kasten mehr
   assert.ok(!/\.ai-hb-spaeter\s*\{/.test(SRC) && !SRC.includes('rgba(239, 68, 68, 0.16)'), 'keine Hinterlegung für «heute noch», kein Rot');
   assert.ok(SRC.includes("    var ai = { data: undefined, dabs: undefined, loadedAt: 0 };"));
-  assert.ok(SRC.includes("      return fetch('data/dabs.json?t=' + Date.now(), { cache: 'no-store' })"));
+  // seit Paket 1 (08.12.2026): Abruf über den Paket-1-Kern (Zeitlimit, letzter guter Stand), gleichzeitig mit dem Briefing
+  assert.ok(SRC.includes("      return p1Quelle('dabs', p1Json('data/dabs.json?t=' + Date.now(), P1.ms), aiObj)"));
+  assert.ok(SRC.includes('      var pDabs = loadDabs();'));
   // die alte Funktion mit Trefferliste ist weg, der Kopf aiDabsKopf und die grüne Zeile bleiben
   assert.ok(!SRC.includes('Keine DABS-Einträge im Filter') && SRC.includes('    function aiDabsKopf(x, tag, stand) {') && SRC.includes('    var AI_DABS_LEER = '));
 });
@@ -788,7 +791,7 @@ test('Mutationsproben: Fensterbeginn, Schema-Schwelle, Grün-Bedingung, Hinweis 
       (code) => assert.ok(chk(code, C([E({ text: 'Y'.repeat(500) + ' ENDE' })])).h.includes(' ENDE</div>'))],
     ['Speicher von gestern gilt', mutated("return (aiStr(c.datum) === aiDay(now) && aiDate(c.stand_utc)) ? c : null;", "return aiDate(c.stand_utc) ? c : null;"),
       (code) => assert.equal(chk(code, C([E()], { datum: '2026-12-07' })).m.art, 'briefing')],
-    ['Speicher wird nicht geladen', mutated('return loadDabs(); })', '})'),
+    ['Speicher wird nicht geladen', mutated('var pDabs = loadDabs();', 'var pDabs = null;'),
       async (code) => {
         const e = makeEnv(code, NOW, { fetch: (u) => Promise.resolve({ ok: true, json: () => Promise.resolve(u.startsWith('data/dabs') ? C([E()]) : REC()) }) });
         await e.load();

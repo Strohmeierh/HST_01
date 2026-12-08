@@ -33,7 +33,7 @@ const SITE = {
   code: cut('    function escHtml(s) {', '    /* ── Wetterdaten EDSF'),
   // Höhenband von unten «GND», oben «3000m / 9850ft»: wie bisher in m und ft mit MSL, Tausenderpunkt
   band: 'GND bis 3.000m / 9.850ft MSL',
-  head: '<div class="ai-sub-head">DABS Schweiz (Nordschweiz und Jura)</div>',
+  head: '<div class="ai-sub-head" id="ai-ziel-dabs">DABS Schweiz (Nordschweiz und Jura)</div>',
   link: ' · <a href="https://www.skybriefing.com/o/dabs?today" target="_blank" rel="noopener noreferrer">Original-DABS (PDF)</a>',
   key: 'edsf-ai-seen',
   sperre: null,                     // keine Platzsperre im Datensatz (nur LSZK)
@@ -45,7 +45,7 @@ const SITE = {
 const BAND = SITE.band.replace(/'/g, '&#39;');
 
 // Fingerabdruck des Seitenkerns (LF), in allen drei Repos dieselbe Konstante
-const KERN_SHA = 'd466897189835ff3a364b20edd0136f911c4780c7dd8c9caef8a89413458d4c7';
+const KERN_SHA = '90166c31d82f04fa98036e160b25ddf492638237acf87139c6086273bcd17e22';
 const KERN_START = '    // ── DABS im KI-Fenster (Wunsch 08.12.2026)';
 const KERN_END = '    // ── Ende DABS-Kern (in allen drei Dashboards wortgleich, Test mit SHA-256) ──\n';
 const RED = '#ef4444', GELB = '#f59e0b', GREEN = '#10b981', GREY = '#64748b';
@@ -57,6 +57,7 @@ const U = (hm, d) => new Date(Date.UTC(2026, 11, 8 + (d || 0), +hm.slice(0, 2) -
 const LT = (hm, d) => T(U(hm, d));
 const W = (a, b, d) => [U(a), U(b, d)];
 const NOW = LT('10:30');
+const FGZO = 'https://fgzo.ch/status/';                    // FGZO_URL der LSZK-Seite (in den übrigen Seiten ohne Wirkung)
 
 function fakeDoc() {
   const els = {};
@@ -87,12 +88,13 @@ function makeEnv(code, nowMs, opts) {
     static now() { return nowMs; }
   }
   const doc = fakeDoc(), store = {}, fetched = [];
-  const api = new Function('Date', 'storeGet', 'storeSet', 'document', 'window', 'fetch', 'briefing', 'FGZO_FRESH_MIN', 'calcSunTimes', code +
+  const api = new Function('Date', 'storeGet', 'storeSet', 'document', 'window', 'fetch', 'briefing', 'FGZO_FRESH_MIN', 'calcSunTimes', 'FGZO_URL', code +
     '\nreturn { ai: ai, html: aiModalHtml, aiDabs: aiDabs, oben: aiDabsZeileOben, rumpf: aiDabsRumpf, ampel: aiDabsAmpel,' +
-    ' hinweis: aiDabsTextHinweis, load: loadAi, loadDabs: loadDabs, modal: renderAiModal, band: aiDabsBand, marke: aiHwMarke };')(
-    FakeDate, (k) => (k in store ? store[k] : null), (k, v) => { store[k] = v; }, doc, {},
+    ' hinweis: aiDabsTextHinweis, load: loadAi, loadDabs: loadDabs, modal: renderAiModal, band: aiDabsBand, marke: aiHwMarke,' +
+    ' stZeile: aiStZeile, hatZiel: aiHatZiel, sprung: aiSprung, ZIEL: AI_ZIEL };')(
+    FakeDate, (k) => (k in store ? store[k] : null), (k, v) => { store[k] = v; }, doc, opts.window || {},
     (u, o) => { fetched.push(u); return opts.fetch ? opts.fetch(u, o) : Promise.reject(new Error('kein Netz')); },
-    opts.briefing || {}, 45, () => ({ rise: '08:10', set: '16:30' }));
+    opts.briefing || {}, 45, () => ({ rise: '08:10', set: '16:30' }), FGZO);
   return Object.assign(api, { doc, store, fetched });
 }
 const KI = SITE.code;
@@ -131,7 +133,10 @@ const dot = (c) => '<span class="brf-dot" style="background:' + c + '"></span>';
 const TRI = (voll) => '<svg class="ai-hw" viewBox="0 0 12 11" aria-hidden="true"><path d="M6 1.2 L11 10 H1 Z" fill="' + (voll ? GELB : 'none') +
   '" stroke="' + GELB + '" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 const mark = (x) => (x === AKTIV ? TRI(true) : x === SPAETER ? TRI(false) : dot(x));
-const zeile = (m, txt, zus) => '<div class="ai-st-row">' + mark(m) + '<span>DABS: ' + txt + (zus ? ' <span class="ai-muted">·' + NB + zus + '</span>' : '') + '</span></div>';
+// Statuszeile oben; mit sprung als Link zum DABS-Abschnitt (Wunsch 08.12. abends): ganze Zeile <a>, Pfeil «↓» mit geschütztem Leerzeichen
+const PFEIL = (p) => '<span class="ai-st-pfeil" aria-hidden="true">' + NB + p + '</span>';
+const zeile = (m, txt, zus, sprung) => (sprung ? '<a class="ai-st-row ai-st-link ai-st-sprung" href="#ai-ziel-dabs">' : '<div class="ai-st-row">') + mark(m) +
+  '<span>DABS: ' + txt + (zus ? ' <span class="ai-muted">·' + NB + zus + '</span>' : '') + (sprung ? PFEIL('↓') + '</span></a>' : '</span></div>');
 // Marke als Text: Dreieck gefüllt/leer oder die Farbe des Punkts
 const MARKE = '(<span class="brf-dot" style="background:#[0-9a-f]{6}"><\\/span>|<svg class="ai-hw" viewBox="0 0 12 11" aria-hidden="true"><path d="M6 1\\.2 L11 10 H1 Z" fill="(?:#f59e0b|none)" stroke="#f59e0b" stroke-width="1\\.5" stroke-linejoin="round"\\/><\\/svg>)';
 const markeVon = (s) => (s === TRI(true) ? AKTIV : s === TRI(false) ? SPAETER : /background:(#[0-9a-f]{6})/.exec(s)[1]);
@@ -154,9 +159,16 @@ test('Seitenkern: in allen drei Seiten wortgleich (SHA-256 über LF), ES5 ohne L
     // Hinweis statt Ampel (Wunsch 08.12. abends): jetzt aktiv gelblich hinterlegt, Dreieck so breit wie der Punkt (10 px, mobil 8 px)
     '    .ai-status.ai-hb-aktiv { background: rgba(245, 158, 11, 0.14); }',
     '    .ai-hw { width: 12px; height: 11px; flex-shrink: 0; margin: 0 -1px; transform: translateY(1px); }',
-    '    @media (max-width: 600px) { .ai-hw { width: 10px; height: 9px; } }']) {
+    '    @media (max-width: 600px) { .ai-hw { width: 10px; height: 9px; } }',
+    // Statuszeilen als Link (Wunsch 08.12. abends): Text wie bisher, unterstrichen bei Hover und Tastaturfokus, gedämpfter Pfeil
+    '    a.ai-st-link { text-decoration: none; cursor: pointer; }',
+    '    a.ai-st-link:hover > span { text-decoration: underline; } a.ai-st-link:focus-visible > span { text-decoration: underline; }',
+    '    .ai-st-pfeil { color: var(--text-muted); font-weight: 400; }',
+    // ein delegierter Handler am Fensterinhalt (bleibt beim Neuzeichnen, das nur innerHTML ersetzt)
+    "      document.getElementById('ai-modal-content').addEventListener('click', aiSprung);"]) {
     assert.ok(SRC.includes(css), css);
   }
+  assert.equal(SRC.split("addEventListener('click', aiSprung)").length - 1, 1, 'Handler genau einmal registriert');
   // «heute noch» ohne eigene Hinterlegung, kein rötlicher Kasten mehr
   assert.ok(!/\.ai-hb-spaeter\s*\{/.test(SRC) && !SRC.includes('rgba(239, 68, 68, 0.16)'), 'keine Hinterlegung für «heute noch», kein Rot');
   assert.ok(SRC.includes("    var ai = { data: undefined, dabs: undefined, loadedAt: 0 };"));
@@ -189,7 +201,7 @@ test('Quelle: Speicher Schema 2 von heute; Schema 1, fehlend, null, Liste, geste
   hasNot(h, SITE.head);
   // Speicher von heute, Datensatz ohne DABS-Feld: Zeile und Abschnitt aus dem Speicher
   const p = page(C([E()]), rec);
-  has(p, zeile(AKTIV, '1 Eintrag im Fluggebiet jetzt aktiv', 'Version' + NB + '2'));
+  has(p, zeile(AKTIV, '1 Eintrag im Fluggebiet jetzt aktiv', 'Version' + NB + '2', true));
   has(p, SITE.head);
 });
 
@@ -425,8 +437,9 @@ function badTags(html) {
     const tag = m[1].toLowerCase(), attrs = m[2];
     if (!['div', 'span', 'b', 'br', 'dl', 'dt', 'dd', 'details', 'summary', 'a', 'svg', 'path'].includes(tag) || /\bon\w+\s*=|javascript:/i.test(attrs)) bad.push(m[0]);
     if ((tag === 'svg' || tag === 'path') && m[0] !== '</svg>' && !TRI(true).includes(m[0]) && !TRI(false).includes(m[0])) bad.push(m[0]);   // nur das feste Dreieck
-    if (tag === 'svg' || tag === 'path') continue;
-    for (const a of attrs.matchAll(/\s([a-zA-Z-]+)=/g)) if (!['class', 'style', 'href', 'target', 'rel'].includes(a[1].toLowerCase())) bad.push(m[0]);
+    if (tag === 'svg' || tag === 'path' || m[0] === '<span class="ai-st-pfeil" aria-hidden="true">') continue;   // fester Pfeil
+    for (const a of attrs.matchAll(/\s([a-zA-Z-]+)=/g)) if (!['class', 'style', 'href', 'target', 'rel', 'id'].includes(a[1].toLowerCase())) bad.push(m[0]);
+    for (const a of attrs.matchAll(/\sid="([^"]*)"/g)) if (!['ai-ziel-dabs', 'ai-ziel-hb'].includes(a[1])) bad.push(m[0]);   // ids nur fest
   }
   return bad;
 }
@@ -569,13 +582,13 @@ test('Seite: Überschrift, Höhenband und Zeitzone; Zeile im Statuskasten oben, 
   has(h, SITE.head + '<div class="ai-row"><b>Gültig für heute, Di 08.12.</b>');
   has(h, '<div class="ai-hb-zusatz">10:00–12:00 LT · ' + BAND + '</div>');
   const oben = h.slice(h.indexOf('<div class="ai-status"'), h.indexOf('<div class="ai-text">'));
-  has(oben, zeile(AKTIV, '1 Eintrag im Fluggebiet jetzt aktiv', 'Version' + NB + '2') + '</div>');
+  has(oben, zeile(AKTIV, '1 Eintrag im Fluggebiet jetzt aktiv', 'Version' + NB + '2', true) + '</div>');
   assert.equal((h.match(/<span>DABS: /g) || []).length, 1);
   // Gegenrichtung (N-C): nur Lufträume bekommen das Dreieck; Flugwetter, Lage, Platz und Thermik behalten den runden Punkt
   for (const lage of ['gut', 'maessig', 'schlecht']) {
     const o = page(C([E()]), REC({ briefing: Object.assign({}, REC().briefing, { lage }) }));
     const kasten = o.slice(o.indexOf('<div class="ai-status"'), o.indexOf('<div class="ai-text">'));
-    const rows = kasten.split('<div class="ai-st-row">').slice(1);
+    const rows = kasten.split(/<(?:div|a) class="ai-st-row[^"]*"[^>]*>/).slice(1);   // Zeilen auch als Link
     const andere = rows.filter((r) => !/^<svg[^>]*>.*?<\/svg><span>(?:DABS|ED-R 132)/.test(r) && !/^<span class="brf-dot"[^>]*><\/span><span>(?:DABS|ED-R 132)/.test(r));
     assert.ok(andere.length >= 1, lage + ': keine weitere Zeile im Statuskasten: ' + kasten);
     for (const r of andere) assert.ok(r.startsWith('<span class="brf-dot" style="background:#'), lage + ': ' + r.slice(0, 120));
@@ -583,7 +596,7 @@ test('Seite: Überschrift, Höhenband und Zeitzone; Zeile im Statuskasten oben, 
   }
   // ein Briefing von gestern: Zeile und Abschnitt aus dem Speicher von heute
   const alt = page(C([E()]), REC({ generated_at_utc: '2026-12-07T10:02:00+00:00', slot_planned_utc: '2026-12-07T10:00:00+00:00', dabs: BDABS({ datum: '2026-12-07' }) }));
-  has(alt, zeile(AKTIV, '1 Eintrag im Fluggebiet jetzt aktiv', 'Version' + NB + '2'));
+  has(alt, zeile(AKTIV, '1 Eintrag im Fluggebiet jetzt aktiv', 'Version' + NB + '2', true));
   has(alt, 'LSR1 · W1/26: aktiv bis 12:00 LT');
   assert.equal(env(NOW).band({ unten: 'GND', oben: '3000m / 9850ft' }), SITE.band);
   assert.equal(env(NOW).band({ unten: '', oben: '' }), '? bis ?');
@@ -619,6 +632,132 @@ test('Vertrag mit dem Job: der Speicher Schema 2 aus dem Rauchtest (SITE.fixture
   has(quelle(h), innen.length + ' von ' + F.eintraege.length + ' Einträgen im Fluggebiet');
   has(quelle(h), esc(F.filter));
   assert.deepEqual(badTags(h), []);
+});
+
+// Statuszeilen als Link (Wunsch 08.12. abends): DABS -> Abschnitt DABS, ED-R 132 A/B -> Abschnitt Heuberg, LSZK-Platz -> Statusseite
+const hrefs = (h) => [...h.matchAll(/\shref="([^"]*)"/g)].map((x) => x[1]);
+const ids = (h) => [...h.matchAll(/\sid="([^"]*)"/g)].map((x) => x[1]);
+const anzahl = (h, x) => h.split(x).length - 1;
+const statusKasten = (h) => h.slice(h.indexOf('<div class="ai-status"'), h.indexOf('<div class="ai-text">'));
+// Heuberg von heute (EDSF, EDTR): A aus XContest aktiv, B später
+const HB = { abgerufen_utc: U('10:00'), a: { ok: true, fenster_utc: [[U('09:00'), U('12:00')]], rueckfall: true }, b: { ok: true, fenster_utc: [[U('13:00'), U('14:00')]] } };
+test('Statuszeilen als Link: DABS und ED-R 132 springen zum Abschnitt, LSZK-Platz öffnet die Statusseite; ohne Ziel kein Link; böse Daten', () => {
+  const h = page(C([E()]));
+  const k = statusKasten(h);
+  has(k, zeile(AKTIV, '1 Eintrag im Fluggebiet jetzt aktiv', 'Version' + NB + '2', true));
+  assert.equal(anzahl(h, ' id="ai-ziel-dabs"'), 1, 'Ziel genau einmal');
+  assert.equal(anzahl(h, 'href="#ai-ziel-dabs"'), 1, 'genau ein Sprung zum DABS');
+  assert.ok(h.indexOf('href="#ai-ziel-dabs"') < h.indexOf(' id="ai-ziel-dabs"'), 'Sprung oben, Ziel unten');
+  // ohne Ziel: Zeile bleibt <div>, ohne Pfeil
+  const e = env(NOW);
+  e.ai.dabs = C([E()]);
+  const m = e.aiDabs(REC(), new Date(NOW));
+  assert.equal(e.oben(m), zeile(AKTIV, '1 Eintrag im Fluggebiet jetzt aktiv', 'Version' + NB + '2'));
+  assert.equal(e.oben(m, false), e.oben(m));
+  assert.equal(e.stZeile('M', 'T', '', false), '<div class="ai-st-row">M<span>T</span></div>');
+  assert.equal(e.stZeile('M', 'T', '', true), '<div class="ai-st-row">M<span>T</span></div>');
+  assert.equal(e.stZeile('M', 'T', '#ai-ziel-hb', false), '<a class="ai-st-row ai-st-link ai-st-sprung" href="#ai-ziel-hb">M<span>T' + PFEIL('↓') + '</span></a>');
+  assert.equal(e.stZeile('M', 'T', FGZO, true), '<a class="ai-st-row ai-st-link ai-st-extern" href="' + FGZO + '" target="_blank" rel="noopener">M<span>T' + PFEIL('↗') + '</span></a>');
+  assert.deepEqual(e.ZIEL, { dabs: 'ai-ziel-dabs', hb: 'ai-ziel-hb' });
+  // Ziel nur als echtes Attribut: maskierter Text oder ein anderes Attribut zählt nicht
+  assert.equal(e.hatZiel('<div class="ai-sub-head" id="ai-ziel-dabs">', 'ai-ziel-dabs'), true);
+  assert.equal(e.hatZiel('<div>&quot; id=&quot;ai-ziel-dabs&quot;</div>', 'ai-ziel-dabs'), false);
+  assert.equal(e.hatZiel('<div data-id="ai-ziel-dabs">', 'ai-ziel-dabs'), false);
+  assert.equal(e.hatZiel('', 'ai-ziel-dabs'), false);
+  assert.equal(e.hatZiel(null, 'ai-ziel-dabs'), false);
+  // böse Daten im Speicher und im Datensatz: hrefs und ids bleiben die festen
+  const boese = '" id="ai-ziel-dabs" href="javascript:alert(1)" x="';
+  const b = page(C([E({ gebiet: boese, text: boese, notam: boese }), E({ ausserhalb: 'ort', gebiet: boese })], { filter: boese }),
+    REC({ briefing: { lage: 'gut', headline: boese, text: boese }, heuberg: SITE.name === 'LSZK' ? undefined : HB }));
+  assert.deepEqual(badTags(b), []);
+  assert.equal(anzahl(b, ' id="ai-ziel-dabs"'), 1);
+  hasNot(b, 'href="javascript');
+  const kb = statusKasten(b);
+  for (const x of hrefs(kb)) assert.ok(['#ai-ziel-dabs', '#ai-ziel-hb', FGZO].includes(x), 'href im Statuskasten: ' + x);
+  for (const x of ids(b)) assert.ok(['ai-ziel-dabs', 'ai-ziel-hb'].includes(x), 'id: ' + x);
+  if (SITE.name !== 'LSZK') {
+    // ED-R 132 A und B: beide Zeilen springen zum Abschnitt Heuberg, Ziel genau einmal
+    const p = page(C([E()]), REC({ heuberg: HB }));
+    const kp = statusKasten(p);
+    const hb = [...kp.matchAll(new RegExp('<a class="ai-st-row ai-st-link ai-st-sprung" href="#ai-ziel-hb">' + MARKE + '<span>(ED-R 132 [AB]): .*?<\\/span><\\/a>', 'g'))].map((x) => x[2]);
+    assert.deepEqual(hb, ['ED-R 132 A', 'ED-R 132 B'], kp);
+    assert.equal(anzahl(p, ' id="ai-ziel-hb"'), 1);
+    assert.equal(anzahl(kp, PFEIL('↓')), 3, 'DABS, A und B mit Pfeil');
+    assert.equal(anzahl(p, 'ai-st-extern'), 0, 'kein Link nach aussen');
+  } else {
+    // LSZK: Platzzeile öffnet die Statusseite in neuem Tab
+    const p = page(C([E()]), REC({ platz: { flaeche: 'offen', grund: null, text: 'Platz offen, LOW TRAFFIC (FGZO-Stand 08.12.2026, 07:17)' } }));
+    const kp = statusKasten(p);
+    has(kp, '<a class="ai-st-row ai-st-link ai-st-extern" href="' + FGZO + '" target="_blank" rel="noopener">');
+    assert.equal(anzahl(kp, 'ai-st-extern'), 1);
+    assert.equal(anzahl(kp, PFEIL('↗')), 1);
+    assert.ok(/<a class="ai-st-row ai-st-link ai-st-extern"[^>]*>.*?Platz offen.*?<\/a>/.test(kp), kp);
+    assert.equal(anzahl(p, 'ai-ziel-hb'), 0);
+  }
+});
+
+test('Klick-Handler: rollt den Fensterinhalt zum Ziel (weich, ruhig bei reduzierter Bewegung, sonst scrollTop), ohne die Adresse zu ändern', () => {
+  const stelle = (opts, mitDe, ohneScrollTo) => {
+    const e = env(NOW, opts);
+    const calls = [];
+    const body = { nodeType: 1, className: 'ai-text brf-modal-body', scrollTop: 100, parentNode: null,
+      getBoundingClientRect: () => ({ top: 50 }) };
+    if (!ohneScrollTo) body.scrollTo = (o) => calls.push(o);
+    const mitte = { nodeType: 1, className: 'x', parentNode: body };
+    const ziel = { nodeType: 1, className: 'ai-sub-head', parentNode: mitte, getBoundingClientRect: () => ({ top: 350 }) };
+    e.doc.els['ai-ziel-dabs'] = ziel;
+    if (mitDe) e.doc.documentElement = { style: { scrollBehavior: '' } };
+    return { e, body, calls };
+  };
+  const link = (cls, href) => {
+    const a = { nodeType: 1, tagName: 'A', className: cls, getAttribute: (n) => (n === 'href' ? href : null), parentNode: null };
+    const span = { nodeType: 1, tagName: 'SPAN', className: 'ai-st-pfeil', parentNode: { nodeType: 1, tagName: 'SPAN', className: '', parentNode: a } };
+    return { a, span };
+  };
+  const klick = (e, target) => { const ev = { target, prevented: 0, preventDefault() { this.prevented++; } }; e.sprung(ev); return ev; };
+  // weich rollen, Ziel oben: 100 + 350 - 50
+  let s = stelle({}, true);
+  let ev = klick(s.e, link('ai-st-row ai-st-link ai-st-sprung', '#ai-ziel-dabs').span);
+  assert.equal(ev.prevented, 1, 'Adresse bleibt (preventDefault)');
+  assert.deepEqual(s.calls, [{ top: 400, behavior: 'smooth' }]);
+  // reduzierte Bewegung: sofort
+  s = stelle({ window: { matchMedia: (q) => ({ matches: q === '(prefers-reduced-motion: reduce)' }) } }, true);
+  klick(s.e, link('ai-st-row ai-st-link ai-st-sprung', '#ai-ziel-dabs').a);
+  assert.deepEqual(s.calls, [{ top: 400, behavior: 'auto' }]);
+  // ohne scroll-behavior (ältere Browser) oder ohne scrollTo: scrollTop
+  for (const [de, ohne] of [[false, false], [true, true]]) {
+    s = stelle({}, de, ohne);
+    ev = klick(s.e, link('ai-st-row ai-st-link ai-st-sprung', '#ai-ziel-dabs').a);
+    assert.equal(ev.prevented, 1);
+    assert.deepEqual(s.calls, []);
+    assert.equal(s.body.scrollTop, 400);
+  }
+  // nie über den Anfang hinaus
+  s = stelle({}, true);
+  s.e.doc.els['ai-ziel-dabs'].getBoundingClientRect = () => ({ top: -500 });
+  klick(s.e, link('ai-st-row ai-st-link ai-st-sprung', '#ai-ziel-dabs').a);
+  assert.deepEqual(s.calls, [{ top: 0, behavior: 'smooth' }]);
+  // Link nach aussen, andere Zeile, Text ohne Link, leerer Klick: nichts verhindert, nichts gerollt
+  for (const t of [link('ai-st-row ai-st-link ai-st-extern', FGZO).span, link('ai-st-row', '#ai-ziel-dabs').a,
+    link('ai-st-sprungX', '#ai-ziel-dabs').a, { nodeType: 1, tagName: 'SPAN', className: '', parentNode: null }, null]) {
+    s = stelle({}, true);
+    ev = klick(s.e, t);
+    assert.equal(ev.prevented, 0, JSON.stringify(t && t.className));
+    assert.deepEqual(s.calls, []);
+    assert.equal(s.body.scrollTop, 100);
+  }
+  // Ziel fehlt (nicht gezeichnet) oder liegt nicht im Fensterinhalt: Klick verhindert, nichts gerollt, kein Fehler
+  s = stelle({}, true);
+  s.e.doc.els['ai-ziel-dabs'] = { nodeType: 1, className: 'ai-sub-head', parentNode: { nodeType: 9, parentNode: null }, getBoundingClientRect: () => ({ top: 0 }) };
+  assert.equal(klick(s.e, link('ai-st-row ai-st-link ai-st-sprung', '#ai-ziel-dabs').a).prevented, 1);
+  assert.deepEqual(s.calls, []);
+  delete s.e.doc.els['ai-ziel-hb'];
+  assert.doesNotThrow(() => klick(s.e, link('ai-st-row ai-st-link ai-st-sprung', '#ai-ziel-hb').a));
+  // die Adresse (location, history) kommt im Handler nicht vor
+  const a0 = KI.indexOf('    function aiSprung(');
+  const fn = KI.slice(a0, KI.indexOf('\n    }\n', a0));
+  assert.ok(fn.length > 300 && fn.includes('preventDefault'), fn);
+  assert.ok(!/location|history|\.hash|pushState/.test(fn), 'Adresse unberührt');
 });
 
 /* ── Mutationsproben: jede Änderung muss ein Test bemerken ── */
@@ -667,6 +806,18 @@ test('Mutationsproben: Fensterbeginn, Schema-Schwelle, Grün-Bedingung, Hinweis 
       (code) => assert.equal(makeEnv(code, NOW).marke(1, GREY), TRI(false))],
     ['sec fehlt gilt nicht als Kartengebiet', mutated('karte: e.sec !== 2,', 'karte: e.sec === 1,'),
       (code) => assert.equal(chk(code, C([E({ sec: undefined })])).m.innen[0].karte, true)],
+    ['Ziel auch in einem fremden Attribut', mutated("html.indexOf(' id=\"' + ziel + '\"') >= 0", "html.indexOf('id=\"' + ziel) >= 0"),
+      (code) => assert.equal(makeEnv(code, NOW).hatZiel('<div data-id="ai-ziel-dabs">', 'ai-ziel-dabs'), false)],
+    ['Sprung ohne preventDefault (Adresse ändert sich)', mutated('    ev.preventDefault();\n', '\n'),
+      (code) => { const ev = { target: { nodeType: 1, tagName: 'A', className: 'ai-st-row ai-st-link ai-st-sprung', getAttribute: () => '#ai-ziel-dabs' }, n: 0, preventDefault() { this.n++; } };
+        makeEnv(code, NOW).sprung(ev); assert.equal(ev.n, 1); }],
+    ['weich trotz reduzierter Bewegung', mutated("behavior: ruhig ? 'auto' : 'smooth'", "behavior: 'smooth'"),
+      (code) => { const e = makeEnv(code, NOW, { window: { matchMedia: () => ({ matches: true }) } }), calls = [];
+        const body = { nodeType: 1, className: 'brf-modal-body', scrollTop: 0, getBoundingClientRect: () => ({ top: 0 }), scrollTo: (o) => calls.push(o) };
+        e.doc.els['ai-ziel-dabs'] = { nodeType: 1, className: '', parentNode: body, getBoundingClientRect: () => ({ top: 80 }) };
+        e.doc.documentElement = { style: { scrollBehavior: '' } };
+        e.sprung({ target: { nodeType: 1, tagName: 'A', className: 'ai-st-row ai-st-link ai-st-sprung', getAttribute: () => '#ai-ziel-dabs' }, preventDefault() {} });
+        assert.deepEqual(calls, [{ top: 80, behavior: 'auto' }]); }],
     ['nur das DABS-<details> bleibt offen', mutated('if (x.open) offen[aiDetailsKey(x)] = true;', "if (x.open && x.className === 'ai-dabs-rest') offen[aiDetailsKey(x)] = true;"),
       async (code) => {
         const e = makeEnv(code, NOW, { fetch: (u) => Promise.resolve({ ok: true, json: () => Promise.resolve(u.startsWith('data/dabs')

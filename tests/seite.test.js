@@ -271,7 +271,8 @@ const GRAU = (txt) => '<div class="ai-status ai-hb"><div class="ai-st-row"><span
 test('DABS: Zeiten mit «LT», Kopf mit Gültigkeitstag und Ausgabe, «LT = Lokalzeit»; je Treffer ein Kasten «heute gemeldet»', () => {
   const html = aiDabsHtml(dabs([hit(), hit({ zeit: '09:00–10:00 LT' }), hit({ zeit: '0730 UTC' }), hit({ zeit: 'Zeit unlesbar' }),
     hit({ zeit: '22:00–02:00 (+1)' }), hit({ zeit: '08:00–09:00, 14:00–15:00' })]), DNOW);
-  assert.ok(html.startsWith('<div class="ai-sub-head">DABS Schweiz (Nordschweiz und Jura)</div>'), html);
+  // Kopf mit fester id: Sprungziel der DABS-Zeile oben (Wunsch 08.12. abends)
+  assert.ok(html.startsWith('<div class="ai-sub-head" id="ai-ziel-dabs">DABS Schweiz (Nordschweiz und Jura)</div>'), html);
   assert.deepEqual(rows(html)[0], KOPF);
   const b = boxes(html);
   assert.equal(b.length, 6);
@@ -489,7 +490,7 @@ test('Heuberg im Luftraum: je Teil ein Kasten; Rand und Marke (Dreieck gefüllt/
   const GREEN = '#10b981', GREY = '#64748b';
   assert.deepEqual([HB.AI_LAGE.gut.color, HB.AI_GREY, HB.AI_HW], [GREEN, GREY, HW]);
   const now = new Date('2026-11-30T13:45:00Z');   // Mo 30.11., 14:45 LT
-  const KOPF = '<div class="ai-sub-head">ED-R 132 Heuberg (A und B) – aktueller Status</div>';
+  const KOPF = '<div class="ai-sub-head" id="ai-ziel-hb">ED-R 132 Heuberg (A und B) – aktueller Status</div>';   // id: Sprungziel (08.12. abends)
   const QUELLE = '<div class="brf-src">Inoffiziell, Stand 14:35. Höhen und kurzfristige Änderungen nur im AUP/UUP und NOTAM (massgebend). Quellen: ';
   // Kästen zerlegen: [Name, Text, Rand, Marke, Zusatzklasse, Zusatzzeile oder null]
   const kaesten = (a, b) => {
@@ -553,9 +554,12 @@ test('Heuberg im Luftraum: je Teil ein Kasten; Rand und Marke (Dreieck gefüllt/
   assert.ok(/\n {4}@media \(max-width: 600px\) \{ \.ai-hb-zusatz \{ padding-left: 16px; \} \}/.test(SRC));
   assert.ok(SRC.includes('.brf-dot { width: 10px; height: 10px;') && SRC.includes('      .brf-dot { width: 8px; height: 8px; }') &&
     SRC.includes('.ai-st-row { display: flex; gap: 8px;'));
-  // der obere Statuskasten: gleiche Marke wie im Luftraum (seit 08.12.2026 abends)
-  assert.ok(SRC.includes("html += '<div class=\"ai-st-row\">' + aiHwMarke(hbs.a.lvl, aiHbColor(hbs.a)) + '<span>ED-R 132 A: ' + escHtml(hbs.a.txt) + '</span></div>' +"));
-  assert.ok(SRC.includes("'<div class=\"ai-st-row\">' + aiHwMarke(hbs.b.lvl, aiHbColor(hbs.b)) + '<span>ED-R 132 B: ' + escHtml(hbs.b.txt) +"));
+  // der obere Statuskasten: gleiche Marke wie im Luftraum (seit 08.12.2026 abends); A und B springen zum Abschnitt Heuberg,
+  // solange der Abschnitt gezeichnet ist (Verhalten im Test ki-dabs «Statuszeilen als Link»)
+  assert.ok(SRC.includes("var zHb = aiHatZiel(lr, AI_ZIEL.hb) ? '#' + AI_ZIEL.hb : '';"));
+  assert.ok(SRC.includes("html += aiStZeile(aiHwMarke(hbs.a.lvl, aiHbColor(hbs.a)), 'ED-R 132 A: ' + escHtml(hbs.a.txt), zHb, false) +"));
+  assert.ok(SRC.includes("aiStZeile(aiHwMarke(hbs.b.lvl, aiHbColor(hbs.b)), 'ED-R 132 B: ' + escHtml(hbs.b.txt) +"));
+  assert.ok(SRC.includes("if (dm) html += aiDabsZeileOben(dm, aiHatZiel(lr, AI_ZIEL.dabs));"));
 });
 
 test('«Flugwetter: Nicht fliegbar» statt «schlecht»; Anzeige «in Wolken»; roter Hinweis «ersetzt keine Flugplanung»', () => {

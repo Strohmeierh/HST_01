@@ -194,6 +194,11 @@
     .ai-status { margin: 10px 0 2px; padding: 8px 10px; border-left: 3px solid #64748b; background: rgba(148, 163, 184, 0.10); border-radius: 0 6px 6px 0; }
     .ai-st-row { display: flex; gap: 8px; align-items: baseline; font-size: 0.86rem; font-weight: 600; line-height: 1.45; color: var(--text); }
     .ai-st-row + .ai-st-row { margin-top: 4px; }
+    /* Statuszeilen als Link (Wunsch 08.12. abends): ganze Zeile klickbar, Text und Farbe wie bisher, unterstrichen bei Hover
+       und Tastaturfokus; der gedämpfte Pfeil (↓ Sprung im Fenster, ↗ nach aussen) zeigt es auch am Handy */
+    a.ai-st-link { text-decoration: none; cursor: pointer; }
+    a.ai-st-link:hover > span { text-decoration: underline; } a.ai-st-link:focus-visible > span { text-decoration: underline; }
+    .ai-st-pfeil { color: var(--text-muted); font-weight: 400; }
     .ai-st-row .brf-dot { transform: translateY(1px); }
     .ai-st-row .ai-muted { font-size: 0.74rem; }
     /* ED-R 132 A/B im Luftraum je als eigener Kasten (Wunsch 06.12.), Hinweis statt Ampel (Wunsch 08.12.): gelber Rand, */
@@ -2047,6 +2052,34 @@
       return '<svg class="ai-hw" viewBox="0 0 12 11" aria-hidden="true"><path d="M6 1.2 L11 10 H1 Z" fill="' + (lvl === 2 ? AI_HW : 'none') +
         '" stroke="' + AI_HW + '" stroke-width="1.5" stroke-linejoin="round"/></svg>';
     }
+    // Statuszeilen oben als Link (Wunsch 08.12. abends): Sprung im Fenster zum Abschnitt (DABS, ED-R 132) oder Link nach
+    // aussen (Statusseite des Platzes). Ziele, href und Klassen nur aus festen Konstanten, nie aus dem Datensatz; ohne Ziel im selben
+    // Fenster bleibt die Zeile ein <div> ohne Pfeil. Der Pfeil hängt mit geschütztem Leerzeichen am letzten Wort.
+    var AI_ZIEL = { dabs: 'ai-ziel-dabs', hb: 'ai-ziel-hb' };
+    function aiStZeile(marke, text, href, extern) {   // text schon maskiert; href nur «#» + AI_ZIEL oder eine feste Adresse
+      if (!href) return '<div class="ai-st-row">' + marke + '<span>' + text + '</span></div>';
+      return '<a class="ai-st-row ai-st-link ' + (extern ? 'ai-st-extern" href="' + href + '" target="_blank" rel="noopener">'
+        : 'ai-st-sprung" href="' + href + '">') + marke + '<span>' + text +
+        '<span class="ai-st-pfeil" aria-hidden="true">\u00a0' + (extern ? '↗' : '↓') + '</span></span></a>';
+    }
+    function aiHatZiel(html, ziel) {       // wird das Sprungziel im selben Fenster gezeichnet? (feste id, Datensatz maskiert)
+      return typeof html === 'string' && html.indexOf(' id="' + ziel + '"') >= 0;
+    }
+    function aiSprung(ev) {                // Klick am Fensterinhalt (delegiert, übersteht das Neuzeichnen): Ziel nach oben, Adresse bleibt
+      var a = ev && ev.target;
+      while (a && a.nodeType === 1 && !(a.tagName === 'A' && /(^| )ai-st-sprung( |$)/.test(a.className))) a = a.parentNode;
+      if (!a || a.nodeType !== 1) return;
+      ev.preventDefault();
+      var ziel = document.getElementById(String(a.getAttribute('href') || '').slice(1)), body = ziel;
+      while (body && !(body.nodeType === 1 && /(^| )brf-modal-body( |$)/.test(body.className))) body = body.parentNode;
+      if (!ziel || !body || body.nodeType !== 1) return;
+      var top = Math.max(0, body.scrollTop + ziel.getBoundingClientRect().top - body.getBoundingClientRect().top);
+      var ruhig = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      var de = document.documentElement;
+      if (typeof body.scrollTo === 'function' && de && de.style && 'scrollBehavior' in de.style) {
+        body.scrollTo({ top: top, behavior: ruhig ? 'auto' : 'smooth' });
+      } else body.scrollTop = top;            // altes Safari: scrollTo ohne Optionen
+    }
     // Ausgabezeiten des DABS in Lokalzeit (wie DABS_MARKS und DABS_VERSION_LEAD_MIN im Job): [Ausgabe, frühester Stand, Hinweis ab]
     var AI_DABS_MARKS = [['09:00', '08:00', '09:20'], ['13:00', '12:00', '13:20'], ['16:00', '15:00', '16:20']];
     function aiClip(v, n) {                // wie clip() im Job: Leerraum zusammenfassen, höchstens n Zeichen, dann «…»
@@ -2179,14 +2212,15 @@
       if (m.nHinweis) return { c: AI_GREY, lvl: 0, txt: 'kein Gebiet im Fluggebiet gemeldet' + hw };
       return { c: AI_GREY, lvl: 0, txt: 'kein Eintrag im Fluggebiet gefunden' + (m.aussen.length ? ' · ' + m.aussen.length + ' ausserhalb' : '') };
     }
-    function aiDabsZeileOben(m) {          // Zeile im Statuskasten oben; geschützte Leerzeichen halten «Version 2» zusammen
+    function aiDabsZeileOben(m, sprung) {  // Zeile im Statuskasten oben, mit sprung als Link zum DABS-Abschnitt (AI_ZIEL.dabs);
+                                           // geschützte Leerzeichen halten «Version 2» zusammen
       var a = aiDabsAmpel(m), zus = '';
       if (m.zustand === 'ok') {
         zus = m.art === 'briefing' ? 'Stand\u00a0Briefing'
           : ((typeof m.x.version === 'number' && isFinite(m.x.version)) ? 'Version\u00a0' + m.x.version : '') + (m.ueberholt ? ', evtl. überholt' : '');
       }
-      return '<div class="ai-st-row">' + aiHwMarke(a.lvl, a.c) + '<span>DABS: ' + escHtml(a.txt) +
-        (zus ? ' <span class="ai-muted">·\u00a0' + escHtml(zus.replace(/^, /, '')) + '</span>' : '') + '</span></div>';
+      return aiStZeile(aiHwMarke(a.lvl, a.c), 'DABS: ' + escHtml(a.txt) +
+        (zus ? ' <span class="ai-muted">·\u00a0' + escHtml(zus.replace(/^, /, '')) + '</span>' : ''), sprung ? '#' + AI_ZIEL.dabs : '', false);
     }
     function aiDabsKasten(r) {             // Eintrag im Fluggebiet: Kasten wie ED-R 132 (gelb hinterlegt = jetzt aktiv, gelber Rand = heute noch)
       var f = (r.beendet || !r.karte) ? 0 : r.lvl;   // Hinweise ohne Kartengebiet und Beendete bleiben grau
@@ -2247,7 +2281,7 @@
     }
     // ── Ende DABS-Kern (in allen drei Dashboards wortgleich, Test mit SHA-256) ──
     function aiDabsHtml(m) {             // DABS-Abschnitt im Luftraum: Überschrift wie bisher, Rumpf aus dem Kern
-      return '<div class="ai-sub-head">DABS Schweiz (Nordschweiz und Jura)</div>' + aiDabsRumpf(m);
+      return '<div class="ai-sub-head" id="' + AI_ZIEL.dabs + '">DABS Schweiz (Nordschweiz und Jura)</div>' + aiDabsRumpf(m);
     }
     // Kopf des DABS-Auszugs (Wunsch 21.11., wie LSZK): für welchen Tag er gilt und wann die Version herauskam. Version 1
     // eines Tages erscheint am Vortag, gilt aber für den Tag selbst. Der Auszug erscheint nur am eigenen Tag, darum «heute».
@@ -2363,7 +2397,7 @@
     // jetzt aktiv gelblich hinterlegt, heute noch aktiv nur mit gelbem Rand (Wunsch 08.12.). Die Klasse kommt nur aus dem
     // Zustand, nie aus Text oder Datensatz.
     function aiHeubergHtml(d, now) {
-      var hb = aiHeuberg(d, now), html = '<div class="ai-sub-head">ED-R 132 Heuberg (A und B) – aktueller Status</div>';
+      var hb = aiHeuberg(d, now), html = '<div class="ai-sub-head" id="' + AI_ZIEL.hb + '">ED-R 132 Heuberg (A und B) – aktueller Status</div>';
       var kasten = function (name, x, xc) {
         var c = aiHbColor(x), k = x.lvl === 2 ? ' ai-hb-aktiv' : (x.lvl === 1 ? ' ai-hb-spaeter' : '');
         return '<div class="ai-status ai-hb' + k + '" style="border-left-color:' + c + '">' +
@@ -2426,6 +2460,7 @@
 
       // Flugwetter und Thermik hervorgehoben; Farben nur aus festen Maps, nie aus dem Datensatz
       var th = aiThermikToday(d, st, now);
+      var lr = aiLuftraumHtml(d, now);   // vorab: Zeilen oben verlinken nur auf Abschnitte, die hier wirklich gezeichnet werden
       html += '<div class="ai-status" style="border-left-color:' + (lg ? lg.color : AI_GREY) + '">' +
         '<div class="ai-st-row">' + dot(lg ? lg.color : AI_GREY) + '<span>Flugwetter: ' + (lg ? lg.label : '–') + '</span></div>';
       if (th && aiStr(th.kurz)) {
@@ -2434,12 +2469,13 @@
       }
       var hbs = aiHeuberg(d, now);   // ED-R 132 Heuberg (Wunsch 16.11.): auch bei älterem Briefing, solange der Auszug von heute ist
       if (hbs) {                     // A und B je mit eigener Marke (Wunsch 17.11., Dreieck seit 08.12.); «Stand» gilt für beide
-        html += '<div class="ai-st-row">' + aiHwMarke(hbs.a.lvl, aiHbColor(hbs.a)) + '<span>ED-R 132 A: ' + escHtml(hbs.a.txt) + '</span></div>' +
-          '<div class="ai-st-row">' + aiHwMarke(hbs.b.lvl, aiHbColor(hbs.b)) + '<span>ED-R 132 B: ' + escHtml(hbs.b.txt) +
-          ' <span class="ai-muted">·&nbsp;Stand&nbsp;' + aiHM(hbs.abg) + '</span></span></div>';
+        var zHb = aiHatZiel(lr, AI_ZIEL.hb) ? '#' + AI_ZIEL.hb : '';   // Klick springt zum Abschnitt ED-R 132 (Wunsch 08.12. abends)
+        html += aiStZeile(aiHwMarke(hbs.a.lvl, aiHbColor(hbs.a)), 'ED-R 132 A: ' + escHtml(hbs.a.txt), zHb, false) +
+          aiStZeile(aiHwMarke(hbs.b.lvl, aiHbColor(hbs.b)), 'ED-R 132 B: ' + escHtml(hbs.b.txt) +
+          ' <span class="ai-muted">·&nbsp;Stand&nbsp;' + aiHM(hbs.abg) + '</span>', zHb, false);
       }
       var dm = aiDabs(d, now);       // DABS (Wunsch 08.12.): Hinweiszeile wie ED-R 132, Zustand zur Anzeigezeit gerechnet
-      if (dm) html += aiDabsZeileOben(dm);
+      if (dm) html += aiDabsZeileOben(dm, aiHatZiel(lr, AI_ZIEL.dabs));   // Klick springt zum DABS-Abschnitt
       html += '</div>';
       html += '<div class="ai-text">' + escHtml(aiDe(aiStr(b.text))) + '</div>' + aiDabsTextHinweis(d, dm, b.text);
 
@@ -2470,7 +2506,7 @@
       });
       if (regHtml) html += '<div class="ai-sec">Regionen</div>' + regHtml;
       html += aiThermikHtml(d, st, now);
-      html += aiLuftraumHtml(d, now);
+      html += lr;
 
       var cams = Array.isArray(d.kameras) ? d.kameras.filter(aiObj) : [];
       if (cams.length) {
@@ -3839,6 +3875,7 @@
       m.querySelector('.brf-modal-backdrop').addEventListener('click', closeAiModal);
       document.getElementById('ai-modal-close').addEventListener('click', closeAiModal);
       document.getElementById('ai-modal-close2').addEventListener('click', closeAiModal);
+      document.getElementById('ai-modal-content').addEventListener('click', aiSprung);   // Sprünge aus der Statuszeile (delegiert)
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && m.classList.contains('open')) closeAiModal();
       });

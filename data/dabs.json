@@ -2,23 +2,50 @@
   "schema_version": 2,
   "parser": 2,
   "quelle": "https://www.skybriefing.com/o/dabs?today",
-  "abgerufen_utc": "2026-12-08T15:00:56+00:00",
-  "datum": "2026-12-08",
-  "version": 4,
-  "stand_utc": "2026-12-08T14:45:00+00:00",
-  "flugtag_bis_utc": "2026-12-08T16:06:59+00:00",
+  "abgerufen_utc": "2026-12-09T04:05:57+00:00",
+  "datum": "2026-12-09",
+  "version": 1,
+  "stand_utc": "2026-12-08T14:34:00+00:00",
+  "flugtag_bis_utc": "2026-12-09T16:06:50+00:00",
   "filter": "Fluggebiet Hochrhein–Schaffhausen–Birrfeld–Jurasüdfuss–La Chaux-de-Fonds–Ajoie–Basel mit 10 km Marge, Untergrenze unter FL150, bis 30 min nach Sonnenuntergang",
   "leer": false,
   "fehler": null,
   "eintraege": [
     {
       "sec": 1,
+      "notam": "W0319/26",
+      "gebiet": "LSD12",
+      "fenster": [
+        [
+          "2026-12-09T07:00:00+00:00",
+          "2026-12-09T11:00:00+00:00"
+        ],
+        [
+          "2026-12-09T12:00:00+00:00",
+          "2026-12-09T21:00:00+00:00"
+        ]
+      ],
+      "zeit_roh": "0700 - 1100, 1200 - 2100",
+      "unten": "GND",
+      "oben": "3000m / 9850ft",
+      "unten_ft": 0,
+      "mitte": [
+        47.02777777777778,
+        8.857222222222221
+      ],
+      "radius_km": 3.6,
+      "text": "D-AREA LSD12 SIHLTAL ACT.",
+      "unsicher": false,
+      "ausserhalb": "ort"
+    },
+    {
+      "sec": 1,
       "notam": "W2964/26",
       "gebiet": "LSR9",
       "fenster": [
         [
-          "2026-12-08T07:00:00+00:00",
-          "2026-12-08T16:30:00+00:00"
+          "2026-12-09T07:00:00+00:00",
+          "2026-12-09T16:30:00+00:00"
         ]
       ],
       "zeit_roh": "0700 - 1630",
@@ -40,8 +67,8 @@
       "gebiet": "LSR16",
       "fenster": [
         [
-          "2026-12-08T07:00:00+00:00",
-          "2026-12-08T21:00:00+00:00"
+          "2026-12-09T07:00:00+00:00",
+          "2026-12-09T21:00:00+00:00"
         ]
       ],
       "zeit_roh": "0700 - 2100",
@@ -63,8 +90,8 @@
       "gebiet": "LSR17",
       "fenster": [
         [
-          "2026-12-08T07:00:00+00:00",
-          "2026-12-08T21:00:00+00:00"
+          "2026-12-09T07:00:00+00:00",
+          "2026-12-09T21:00:00+00:00"
         ]
       ],
       "zeit_roh": "0700 - 2100",
@@ -81,50 +108,58 @@
       "ausserhalb": "ort"
     },
     {
-      "sec": 2,
-      "notam": "W0022/26",
-      "gebiet": "",
+      "sec": 1,
+      "notam": "W3278/26",
+      "gebiet": "LSR39B",
       "fenster": [
         [
-          "2026-12-08T00:00:00+00:00",
-          "2026-12-08T23:59:00+00:00"
+          "2026-12-09T08:00:00+00:00",
+          "2026-12-09T10:00:00+00:00"
+        ],
+        [
+          "2026-12-09T13:00:00+00:00",
+          "2026-12-09T15:00:00+00:00"
         ]
       ],
-      "zeit_roh": "0000 - 2359",
-      "unten": "FL130",
-      "oben": "FL150",
-      "unten_ft": 13000,
+      "zeit_roh": "0800 - 1000, 1300 - 1500",
+      "unten": "2750m / 9000ft",
+      "oben": "FL130",
+      "unten_ft": 9000,
       "mitte": [
-        46.75,
-        8.133333333333333
+        46.897777777777776,
+        8.420277777777777
       ],
-      "radius_km": 181.5,
-      "text": "MIL OFF: UPPER LIMIT AIRSPACE ECHO OVER ALPS FL150. REF VFR MANUAL GEN 1-0-5 PARAGRAPH 6.",
+      "radius_km": 10.1,
+      "text": "R-AREA LSR39B BRISEN ACT. LOWER LIMIT 9000FT AMSL OR 2000FT GND WHICHEVER IS HIGHER.",
       "unsicher": false,
-      "ausserhalb": null
+      "ausserhalb": "ort"
     },
     {
-      "sec": 2,
-      "notam": "W3287/26",
-      "gebiet": "",
+      "sec": 1,
+      "notam": "W3279/26",
+      "gebiet": "LSR39C",
       "fenster": [
         [
-          "2026-12-08T16:16:00+00:00",
-          "2026-12-08T20:15:00+00:00"
+          "2026-12-09T08:00:00+00:00",
+          "2026-12-09T10:00:00+00:00"
+        ],
+        [
+          "2026-12-09T13:00:00+00:00",
+          "2026-12-09T15:00:00+00:00"
         ]
       ],
-      "zeit_roh": "1616 - 2015",
-      "unten": "GND",
+      "zeit_roh": "0800 - 1000, 1300 - 1500",
+      "unten": "2750m / 9000ft",
       "oben": "FL130",
-      "unten_ft": 0,
+      "unten_ft": 9000,
       "mitte": [
-        46.75,
-        8.133333333333333
+        46.94777777777777,
+        8.675833333333333
       ],
-      "radius_km": 181.5,
-      "text": "MIL NGT FLT WITH HEL AND PROPELLER ACFT WILL TAKE PLACE WI FLW TRG AREAS: CHAUX-DE-FONDS UZWIL ZUGERSEE ALPSTEIN DIABLERETS BURGDORF KLAUSEN MOUDON SARGANS REF VFR MANUAL RAC 3-2-3 (MIL NGT FLT CHART). UPPER LIMIT: AIRSPACE CLASS E OR MAX ACCORDING TO ITEM G.",
+      "radius_km": 14.2,
+      "text": "R-AREA LSR39C STOOS ACT. LOWER LIMIT 9000FT AMSL OR 2000FT GND WHICHEVER IS HIGHER.",
       "unsicher": false,
-      "ausserhalb": "zeit"
+      "ausserhalb": "ort"
     }
   ]
 }

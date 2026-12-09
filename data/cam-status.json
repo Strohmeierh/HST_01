@@ -10,13 +10,13 @@
     "source": "origin"
   },
   "https://wsrv.nl/?url=cam.afu-server.de/Klippeneck-CAM1.jpg": {
-    "hash": "18463312dee450f3f9b9e14da8dd27e809b7da5e",
-    "lastChange": 1796844558000,
+    "hash": "8a99973cd8987750e7c65ea6d43c21f6edc17094",
+    "lastChange": 1796845158000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=cam.afu-server.de/Klippeneck-CAM3.jpg": {
-    "hash": "ca332df7470f032c7c770d42d356bed0fe4eb5c8",
-    "lastChange": 1796844558000,
+    "hash": "983ac61d0c7e4edf4bedfa0d42f8c5f23958e906",
+    "lastChange": 1796845158000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=cam.afu-server.de/Klippeneck-CAM4.jpg": {
@@ -45,43 +45,43 @@
     "source": "origin"
   },
   "https://wsrv.nl/?url=passwang.roundshot.com/cams/1961/medium": {
-    "hash": "581bf6b5718d0ea6af4c6bed0351b60256109fe6",
-    "lastChange": 1796843548000,
+    "hash": "afb77742cb91bb4f6ef7f0013aaa3d89e85de998",
+    "lastChange": 1796845093000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=roussis.ch/webcam/snapshot2.jpg": {
-    "hash": "f0f5f3786d133f8b51152a85acdea61bbecd7b10",
-    "lastChange": 1796844874000,
-    "source": "origin"
+    "hash": "a63de4bc09407050028db9dc897a6d15dc4e4c24",
+    "lastChange": 1796845167296,
+    "source": "bot"
   },
   "https://wsrv.nl/?url=sfg-reiselfingen.de/webcam/snapshot.jpg": {
-    "hash": "lm:1796844911000",
-    "lastChange": 1796844911000,
+    "hash": "lm:1796845152000",
+    "lastChange": 1796845152000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=sfg-reiselfingen.de/webcam/snapshot1.jpg": {
-    "hash": "lm:1796844842000",
-    "lastChange": 1796844842000,
+    "hash": "lm:1796845082000",
+    "lastChange": 1796845082000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=stellplatz-freiburg.de/uploads/webcam/webcam.jpg": {
-    "hash": "34f9002a3e65a303b57670c1fb11ebb1a2af18a0",
-    "lastChange": 1796844928000,
+    "hash": "10b1649898f0877122ffc0784bab647584d803e2",
+    "lastChange": 1796845168000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=webcam-gewerbepark.ftp-land-in-sicht.de/snap_c1.jpg": {
-    "hash": "43b42be09ba666ff4deb33c966665563199e340a",
-    "lastChange": 1796844929000,
+    "hash": "4d8bd5c42653c5d3490f2b3786c5e41cb0884982",
+    "lastChange": 1796845169000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=webcam.datacreate.de/feldbergblick/webcam-feldbergblick.jpg": {
     "hash": "ae2c2f37d56f6d5977a8122df7294cdadf3aa8bd",
-    "lastChange": 1796844842000,
+    "lastChange": 1796845082000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=webcam.endenburg.info/aktuell_image.php": {
-    "hash": "b3c7326bc748e13acf5c4d12aca088dc36429276",
-    "lastChange": 1796844862838,
+    "hash": "56634116cd2ab8222d4dda12b871973bca341f3f",
+    "lastChange": 1796845167296,
     "source": "bot"
   },
   "https://wsrv.nl/?url=www.feldberger-hof.de/static/webcam/fh-webcam.jpg": {
@@ -130,23 +130,23 @@
     "source": "origin"
   },
   "https://wsrv.nl/?url=www.schopfheim.de/webcam/gersbach/video.jpg": {
-    "hash": "ec713843ef0976ca61ffb35d2f5c5aa5d9a769ce",
-    "lastChange": 1796844890000,
+    "hash": "d70122578ed4bb58de4759a86938d7c44db9f6f5",
+    "lastChange": 1796845190000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=www.wetterstation-badenweiler.de/cam.jpg": {
-    "hash": "ee58cf10ab90e389486f5426433ccf1f6166beef",
-    "lastChange": 1796844730000,
+    "hash": "acaa59fd35e223f2eb0a032be1f13cbb795e37e1",
+    "lastChange": 1796845037000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=www.ziis.de/cam/current_WE.jpg": {
-    "hash": "b27b968805b9914c76f121c9b14a2196387b53ef",
-    "lastChange": 1796844606000,
+    "hash": "0de0fc4bfef05dd59cb9b5a6ed07bb3eed437694",
+    "lastChange": 1796845207000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=www.ziis.de/cam/mega.jpg": {
-    "hash": "ab45873f73f5f229831a28eb55f2a3559c79019c",
-    "lastChange": 1796844009000,
+    "hash": "a5ff80c872dcd8ebb3b366e8cdc403248352a6b2",
+    "lastChange": 1796845207000,
     "source": "origin"
   }
 }

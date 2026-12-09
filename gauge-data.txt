@@ -1,6 +1,6 @@
 {
-           "timeUTC":"2026,12,09,15,50,00",
-              "date":"2026.12.09 16:50",
+           "timeUTC":"2026,12,09,16,00,00",
+              "date":"2026.12.09 17:00",
         "dateFormat":"y.m.d h:m",
  "SensorContactLost":"0",
           "tempunit":"C",
@@ -70,7 +70,7 @@
   "BearingRangeTo10":"000",
         "domwinddir":"WNW",
       "WindRoseData":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],
-           "windrun":"90.8",
+           "windrun":"101.8",
          "Tbeaufort":"F3",
                 "UV":"   - -",
               "UVTH":"   - -",

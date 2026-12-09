@@ -143,8 +143,12 @@
        Beschriftung stehen als Variablen in #p2-zeit (Handy: im @media-Block unten); die Spalte der Beschriftung wächst mit dem
        längsten Text, damit nichts abgeschnitten wird (etwa «▲ ED-R 132» in der breiteren Systemschrift am iPhone). Balken der
        Lufträume nur gelb, Thermik in der Akzentfarbe; Rot gibt es nur in Zellen (Böen, Seitenwind). Der Umschalter unter dem
-       Raster (.p2-weiter) steht klein und rechtsbündig in der Akzentfarbe, mit Polster links und oben als Tippziel. */
-    #p2-zeit { --p2-schrift: 0.74rem; --p2-zeile: 1.3; --p2-spur: 12px; --p2-l: 6.2em;
+       Raster (.p2-weiter) steht klein und rechtsbündig in der Akzentfarbe, mit Polster links und oben als Tippziel. Die Zeile
+       «Tag» (.p2-tag, Höhe --p2-tag) zeigt Flächen für Tag, Dämmerung und Nacht und Textfelder mit den Uhrzeiten: ab 13em
+       Feldbreite die Langform, ab 5.6em die Kurzform, darunter nichts (max-width mit dem Faktor 99999 macht aus der Differenz
+       0 oder unbegrenzt). «jetzt» steht als eigene Zeile .p2-jz mit Dreieck und Uhrzeit über der Zeile «Tag» und als Strich
+       .p2-now in jeder Spur darunter. */
+    #p2-zeit { --p2-schrift: 0.74rem; --p2-zeile: 1.3; --p2-spur: 12px; --p2-tag: 18px; --p2-l: 6.2em;
                display: none; margin: 0 0 16px; padding: 14px 16px; background: var(--card-bg);
                border: 1px solid var(--card-border); border-radius: var(--radius); font-size: var(--p2-schrift); line-height: var(--p2-zeile);
                color: var(--text); }
@@ -168,10 +172,26 @@
                background: rgba(148, 163, 184, 0.12); cursor: pointer; }
     .p2-balken { position: absolute; top: 2px; bottom: 2px; border-radius: 2px; background: #f59e0b; }
     .p2-balken.p2-th { background: var(--accent); }
-    .p2-dunkel { position: absolute; top: 0; bottom: 0; background: rgba(15, 23, 42, 0.65); }
-    .p2-strich { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--text-muted); }
-    .p2-strich.p2-ende { width: 3px; background: var(--text); }
-    .p2-strich.p2-now { background: var(--accent); }
+    .p2-spur.p2-tag { height: var(--p2-tag); }
+    .p2-fl, .p2-tx { position: absolute; top: 0; bottom: 0; }
+    .p2-hell { background: #f3e8b0; }
+    .p2-daemm { background: #857e63; }
+    .p2-nfl { background: #0f172a; }
+    .p2-tx { overflow: hidden; font-size: 0.9em; line-height: var(--p2-tag); white-space: nowrap; color: #1e293b;
+             -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    .p2-tx.p2-tn { color: var(--text-muted); }
+    .p2-re { text-align: right; }
+    .p2-ft { position: absolute; top: 0; left: 0; right: 0; overflow: hidden; }
+    .p2-ft > span { display: inline-block; margin: 0 4px; overflow: hidden; vertical-align: top; }
+    .p2-lang { max-width: calc((100% - 13em) * 99999); }
+    .p2-kurz { max-width: calc((100% - 5.6em) * 99999); }
+    .p2-kurz > span { max-width: calc((13em - 100%) * 99999); }
+    .p2-jz { grid-column: 2 / -1; position: relative; height: calc(1em * var(--p2-zeile)); }
+    .p2-jm { position: absolute; top: 0; padding-left: 7px; color: var(--accent); font-weight: 600; white-space: nowrap; }
+    .p2-jm::before { content: ''; position: absolute; left: -4px; bottom: 0; border: 4px solid transparent; border-bottom-width: 0;
+                     border-top: 5px solid var(--accent); }
+    .p2-now { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--accent);
+              box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.7); }
     .p2-hin { position: absolute; right: 4px; top: 0; line-height: var(--p2-spur); font-size: 0.9em; color: var(--text-muted);
               white-space: nowrap; }
     .p2-weiter { display: block; margin: 0 0 0 auto; padding: 8px 0 4px 24px; min-height: 28px; background: none; border: 0;
@@ -189,7 +209,7 @@
     .p2-vl-pb { fill: var(--text); }
     .p2-vl-ps { fill: var(--text-muted); }
     @media (max-width: 600px) {
-      #p2-zeit { --p2-schrift: 0.66rem; --p2-zeile: 1.15; --p2-spur: 11px; --p2-l: 5.6em; padding: 10px 10px 12px; }
+      #p2-zeit { --p2-schrift: 0.66rem; --p2-zeile: 1.15; --p2-spur: 11px; --p2-tag: 16px; --p2-l: 5.6em; padding: 10px 10px 12px; }
     }
     /* ── Ende Paket-2-Stil ── */
 
@@ -1768,6 +1788,8 @@
     var P2_MAX_KT = 150, P2_MAX_BOE = 200;      // Verlauf: Wind 0 bis 150 kt (sonst Punkt weg), Böe 0 bis 200 kt (sonst ohne Böe)
     var P2_AUSSEN = ['ort', 'hoehe', 'zeit'];   // Gründe «ausserhalb» im DABS-Speicher: nicht im Fluggebiet
     var P2_ZIELE = ['dabs', 'hb', 'wx'];        // Tippziele der Bänder (data-p2-ziel), nur diese
+    var P2_WORT_MAX = 15;                       // längstes ende.wort, dessen Langform ins Band darf («Betriebsschluss 16:39»)
+    var P2_FELD_MIN = 4;                        // Textfeld im Band erst ab 4 % der Achse (darunter passt auch die Kurzform nie)
     // Zeilen [Beschriftung, Schlüssel]: A immer, B nur aufgeklappt (zwischen «Tief %» und «Tag»)
     var P2_ZEILEN_A = [['Wind kt', 'wind'], ['Böen kt', 'boe'], ['Seitenw.', 'quer'], ['Regen %', 'regenP'], ['Regen mm', 'regenMm'],
                        ['Sicht km', 'sicht'], ['Tief %', 'tief']];
@@ -1898,8 +1920,10 @@
     // marke, art, fenster, hinweis, immer, ziel }], offen, ab (6: die Stunden 6 bis 12, sonst die nächsten 6) }. Ab P2.frisch
     // Minuten grau («veraltet»); über P1.keep.fc Minuten, mit Abrufzeit in der Zukunft oder ohne die 6 Stunden der Achse keine
     // Wetterzeilen (Zeit, Tag und Bänder bleiben). Direkt unter dem Raster, auch zugeklappt, der Knopf zur anderen Ansicht
-    // (data-p2-ab, die Seite schaltet um). Aufgeklappt folgt die Legende: Zeile Sonnenuntergang und ein kurzer Satz mit dem
-    // Link zu Open-Meteo, der den blauen Balken nur erklärt, wenn ein Band mit art 'th' (Thermik) da ist. '' bei P2.an === false.
+    // (data-p2-ab, die Seite schaltet um). Aufgeklappt folgt die Legende: eine Zeile mit Sonnenuntergang und Ende des
+    // Flugtags, immer, auch wenn beide im Band ein Textfeld haben (ob der Text hineinpasst, entscheidet erst der Stil), und
+    // ein kurzer Satz mit dem Link zu Open-Meteo, der den blauen Balken nur erklärt, wenn ein Band mit art 'th' (Thermik) da
+    // ist. '' bei P2.an === false.
     function p2Zeitstrahl(o, now) {
       if (P2.an === false) return '';
       o = o || {};
@@ -1910,7 +1934,7 @@
         auf = p2Ms(p1Min(sun.rise), now);
         unter = p2Ms(p1Min(sun.set), now);
         schluss = (o.ende && p2Num(o.ende.min)) ? p2Ms(o.ende.min, now) : null;
-        ende = schluss !== null ? schluss : unter + 1800000;   // ohne Ende des Flugtags: Sonnenuntergang + 30 min, ohne Strich
+        ende = schluss !== null ? schluss : unter + 1800000;   // ohne Ende des Flugtags: Sonnenuntergang + 30 min, ohne Text für das Ende
       }
       if (fc && p2Num(fc.t) && fc.t <= now + P2_ZUKUNFT_MIN * 60000 && now - fc.t <= P1.keep.fc * 60000) sp = p2Spalten(fc.d, A, auf, ende);
       if (sp) {
@@ -1932,19 +1956,56 @@
             ((w[1] && !alt) ? ' style="color:' + w[1] + '"' : '') + '>' + w[0] + '</div>';
         }
       }
-      // Zeile «Tag»: Nacht abgedunkelt, dünner Strich Sonnenuntergang, dicker Strich Ende des Flugtags, Strich in Akzentfarbe jetzt
-      var strich = function (t, k) {
-        if (t !== null && t >= A.a && t < A.b) spur += '<div class="p2-strich' + k + '" style="left:' + ((t - A.a) / span * 100).toFixed(1) + '%"></div>';
+      // «jetzt» liegt nur in der Ansicht 0 auf der Achse: Zeile mit Dreieck und Uhrzeit über der Zeile «Tag» (sonst leer, damit
+      // der Umschalter beim Wechsel der Ansicht nicht springt) und ein Strich in jeder Spur darunter.
+      var T = 86400000, hell, auf2, hmAuf, hmUnter, hmEnde, wort, zust, su = false, aria = '';
+      var jx = (now >= A.a && now < A.b) ? ((now - A.a) / span * 100).toFixed(1) : null;
+      var jetzt = jx === null ? '' : '<div class="p2-now" style="left:' + jx + '%"></div>';
+      html += '<div class="p2-jz">' + (jx === null ? '' : '<span class="p2-jm" style="left:' + jx + '%">jetzt ' + p1HM(now) + '</span>') + '</div>';
+      // Zeile «Tag»: Flächen hell (Sonnenaufgang bis Sonnenuntergang, höchstens bis zum Ende des Flugtags), Dämmerung
+      // (Sonnenuntergang bis Ende) und Nacht. Beide Kanten je auf 0,1 % gerundet: Nachbarn stossen ohne Spalt aneinander.
+      var lage = function (x) {
+        var l = Math.round(x.l * 10) / 10;
+        return 'left:' + l.toFixed(1) + '%;width:' + (Math.round((x.l + x.w) * 10) / 10 - l).toFixed(1) + '%';
+      };
+      var flaeche = function (cls, fenster) {
+        p2Teil(fenster, A).forEach(function (x) { spur += '<div class="p2-fl ' + cls + '" style="' + lage(x) + '"></div>'; });
+      };
+      // Uhrzeit der Grenze t als Text im Band: Feld von s bis e; liegt «jetzt» darin, endet es am Strich (re: Text links der
+      // Grenze, rechtsbündig). Lang- und Kurzform stehen beide da; der Stil zeigt die längste, die ins Feld passt, sonst
+      // keine. true, wenn ein Feld geschrieben wurde (für die Regel zum Sonnenaufgang; die Legende nennt die Zeiten immer).
+      var text = function (t, s, e, lang, kurz, re, cls) {
+        if (!(t >= A.a && t < A.b)) return false;
+        if (jx !== null && now > s && now < e) { if (re) s = now; else e = now; }
+        var x = p2Teil([[s, e]], A)[0];
+        if (!x || x.w < P2_FELD_MIN) return false;
+        spur += '<div class="p2-tx ' + cls + (re ? ' p2-re' : '') + '" style="' + lage(x) + '"><span class="p2-ft p2-lang"><span>' + lang +
+          '</span></span><span class="p2-ft p2-kurz"><span>' + kurz + '</span></span></div>';
+        return true;
       };
       if (auf !== null) {
-        p2Teil([[A.a, auf], [ende, auf + 86400000]], A).forEach(function (x) {
-          spur += '<div class="p2-dunkel" style="left:' + x.l.toFixed(1) + '%;width:' + x.w.toFixed(1) + '%"></div>';
-        });
-        strich(unter, '');
-        strich(schluss, ' p2-ende');
+        hell = Math.min(unter, ende);
+        flaeche('p2-hell', [[auf, hell], [auf + T, hell + T]]);
+        flaeche('p2-daemm', [[unter, ende]]);
+        flaeche('p2-nfl', [[A.a, auf], [ende, auf + T], [ende + T, auf + 2 * T]]);   // Nacht = Rest, wie p2Nacht
+        hmAuf = p2Hm(p1Min(sun.rise)); hmUnter = p2Hm(p1Min(sun.set)); hmEnde = schluss !== null ? p2Hm(o.ende.min) : '';
+        // Sonnenuntergang nur, wenn die helle Fläche dort endet (LSZK: der Betriebsschluss kann davor liegen); Sonnenaufgang
+        // nicht im selben hellen Feld wie der Sonnenuntergang
+        su = hell === unter && text(unter, auf, unter, 'Sonnenuntergang ' + hmUnter, 'SU ' + hmUnter, true, 'p2-tt');
+        auf2 = (auf >= A.a && auf < A.b) ? auf : auf + T;
+        if (!(su && auf2 === auf)) text(auf2, auf2, auf2 + hell - auf, 'Sonnenaufgang ' + hmAuf, 'SA ' + hmAuf, false, 'p2-tt');
+        wort = (schluss !== null && typeof o.ende.wort === 'string' && o.ende.wort && o.ende.wort.length <= P2_WORT_MAX) ? p2Esc(o.ende.wort) : 'bis';
+        if (schluss !== null) text(schluss, schluss, auf + T, wort + ' ' + hmEnde, 'bis ' + hmEnde, false, 'p2-tn');
+        // Text für Vorleseprogramme: Zustand am Anfang der Achse, dann die Grenzen auf der Achse in der Reihenfolge der Zeit
+        zust = A.a;
+        while (zust >= auf + T) zust -= T;
+        aria = ' role="img" aria-label="' + [(zust < auf || zust >= ende) ? 'Nacht' : (zust >= unter ? 'Dämmerung' : 'Tag')].concat(
+          [[auf, 'Sonnenaufgang ' + hmAuf], [auf + T, 'Sonnenaufgang ' + hmAuf], [unter, 'Sonnenuntergang ' + hmUnter]]
+            .concat(schluss !== null ? [[schluss, wort + ' ' + hmEnde]] : [])
+            .filter(function (x) { return x[0] >= A.a && x[0] < A.b; }).sort(function (p, q) { return p[0] - q[0]; })
+            .map(function (x) { return x[1]; })).join(', ') + '"';
       }
-      strich(now, ' p2-now');
-      html += '<div class="p2-l">Tag</div><div class="p2-spur">' + spur + '</div>';
+      html += '<div class="p2-l">Tag</div><div class="p2-spur p2-tag"' + aria + '>' + spur + jetzt + '</div>';
       // Bänder: Balken der Fenster in der Achse; der Hinweis nur ohne Balken (immer: auch daneben)
       (o.baender || []).forEach(function (b) {
         if (!b) return;
@@ -1955,7 +2016,7 @@
         });
         if (b.hinweis && (!teile.length || b.immer === true)) s += '<span class="p2-hin">' + b.hinweis + '</span>';
         html += (ziel ? '<button type="button" class="p2-l"' + ziel + '>' : '<div class="p2-l">') + (b.marke || '') + (b.titel || '') +
-          (ziel ? '</button>' : '</div>') + '<div class="p2-spur"' + ziel + '>' + s + '</div>';
+          (ziel ? '</button>' : '</div>') + '<div class="p2-spur"' + ziel + '>' + s + jetzt + '</div>';
       });
       html = '<button type="button" class="p2-kopf" aria-expanded="' + (o.offen ? 'true' : 'false') + '"><span>' + kopf + '</span>' +
         '<span class="p2-auf">' + (o.offen ? 'Weniger ▴' : 'Mehr ▾') + '</span></button>' +

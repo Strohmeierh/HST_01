@@ -51,7 +51,7 @@ function gauge(over) {
 // zeichnet die Sonnenzeile über renderSun (hier gestellt) und schreibt die Messwerte mit Messzeit nach briefing.
 const P1_KERN = cut('    var P1 = { ', '    /* ── Kamera-Refresh');
 const WX_CODE = cut('    function aiThousands(n)', '    // Höhenbänder aus DABS/dipul') +
-  cut('    /* Feste Schnittstelle für weitere Module der Seite', '    /* ── Open-Meteo: Trend nächste 12 h');
+  cut('    /* Feste Schnittstelle für weitere Module der Seite', '    /* ── Open-Meteo: Prognose');
 const WX_MAKE = new Function('window', 'document', 'briefing', 'renderBriefing', 'Date', 'console', 'renderSun', 'localStorage', P1_KERN + WX_CODE +
   '\nreturn { edsfNum: edsfNum, edsfTimeMs: edsfTimeMs, edsfWx: edsfWx, edsfWxEmpty: edsfWxEmpty, edsfPerfUpdate: edsfPerfUpdate,' +
   ' renderWetter: renderWetter, renderFallback: renderFallback, buildRunwayDiagram: buildRunwayDiagram, STALE: EDSF_WX_STALE_MIN,' +

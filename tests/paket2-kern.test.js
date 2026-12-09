@@ -6,6 +6,9 @@
 // sind in allen drei Seiten wortgleich (SHA-256 über LF). Geprüft mit gestellter Uhr (der Kern liest die Uhr nie selbst) in
 // fünf Zeitzonen des Geräts: Achse, Spalten aus einer erzeugten 48-h-Antwort (jede Zelle wörtlich, Farbgrenzen wie p1Rwy und
 // die Ampel), Formate, Alter der Prognose, Nacht und Zeile «Tag», Bänder, p2Dabs, Verlauf, Texte aus Abschnitt 3 des Plans.
+// Nachtrag 09.12.2026: kurze Legende mit Link zu Open-Meteo und ohne Höhen, Ansicht «6 bis 12 h» (o.ab, p2Achse mit ab,
+// Umschalter .p2-weiter direkt nach dem Raster), kürzere Erklärzeile im Verlauf. Nachbesserung 09.12.2026: p2Key sucht den
+// Stempel einer Stunde über den festen Versatz der Antwort (utc_offset_seconds); Umstelltage mit Antworten wie Open-Meteo.
 // Aufruf im Repo-Root: node --test
 'use strict';
 const test = require('node:test');
@@ -22,8 +25,8 @@ const MARKEN = {
 };
 const SHA = {
   k1: 'db86d5647546ffe6e586e9b8cd032d04fa952ddb2d46ba639aa88b0d63b977b4',
-  k2: 'dd7a53538edacc9c00b10f782e7b8c9f67c6cbec180b40d1d3fafd24bf38460f',
-  stil: '6d1f2073d6bf9a5e19e98e93b93714abcf8ee72a99cf88f2c2998dfa3a889215'
+  k2: '5ea41cedb556d4dd70657687228c50ff1c067ef4a3be0977814c87a7fa94c4e0',
+  stil: 'fe991c442044e4e1ceb9be423e5dda50b638c07d53ad27894d51e497722d5005'
 };
 function block(name) {
   const [s, e] = MARKEN[name], a = SRC.indexOf(s), b = SRC.indexOf(e);
@@ -57,8 +60,8 @@ function inZones(fn) {
 
 // Kern mit nur den erlaubten Abhängigkeiten: P1, P2, Paket-1-Kern, Date (nur mit Zeitangabe), Math. Die Uhr, der Speicher
 // und das Netz werfen: der Kern bekommt jetzt immer als Zahl.
-const FNS = ['p2Num', 'p2Dez', 'p2Tsd', 'p2Hm', 'p2Esc', 'p2Achse', 'p2Ms', 'p2Teil', 'p2Dabs', 'p2Nacht', 'p2Spread', 'p2Spalten',
-  'p2Wert', 'p2Zeitstrahl', 'p2Linie', 'p2Verlauf'];
+const FNS = ['p2Num', 'p2Dez', 'p2Tsd', 'p2Hm', 'p2Esc', 'p2Achse', 'p2Key', 'p2Ms', 'p2Teil', 'p2Dabs', 'p2Nacht', 'p2Spread',
+  'p2Spalten', 'p2Wert', 'p2Zeitstrahl', 'p2Linie', 'p2Verlauf'];
 class KeineUhr extends Date {
   constructor(...a) { if (!a.length) throw new Error('Kern liest die Uhr'); super(...a); }
   static now() { throw new Error('Kern liest die Uhr'); }
@@ -119,7 +122,7 @@ const BAND = new RegExp('(?:<button type="button" class="p2-l"(?: data-p2-ziel="
   '<div class="p2-spur"(?: data-p2-ziel="([a-z]+)")?>((?:<div class="p2-balken(?: p2-th)?" style="left:[0-9.]+%;width:[0-9.]+%"></div>)*)' +
   '(?:<span class="p2-hin">([^<]*)</span>)?</div>', 'g');
 function wohlgeformt(html) {
-  for (const t of ['div', 'span', 'button', 'b']) {
+  for (const t of ['div', 'span', 'button', 'b', 'a']) {
     assert.equal((html.match(new RegExp('<' + t + '[ >]', 'g')) || []).length, (html.match(new RegExp('</' + t + '>', 'g')) || []).length,
       'öffnende und schliessende <' + t + '>');
   }
@@ -128,7 +131,7 @@ function zerlege(html) {
   wohlgeformt(html);
   const k = /^<button type="button" class="p2-kopf" aria-expanded="(true|false)"><span>(.*?)<\/span><span class="p2-auf">(.*?)<\/span><\/button><div class="p2-raster( p2-alt)?">/.exec(html);
   assert.ok(k, 'Kopf: ' + html.slice(0, 300));
-  const r = { offen: k[1] === 'true', kopf: k[2], auf: k[3], alt: !!k[4], labels: [], zeilen: {}, tag: null, baender: [], leg: [] };
+  const r = { offen: k[1] === 'true', kopf: k[2], auf: k[3], alt: !!k[4], labels: [], zeilen: {}, tag: null, baender: [], weiter: null, leg: [] };
   for (const m of html.matchAll(/<div class="p2-l">([^<]*)<\/div>((?:<div class="p2-z[^"]*"(?: style="color:#[0-9a-f]{6}")?>[^<]*<\/div>){6})/g)) {
     r.labels.push(m[1]);
     r.zeilen[m[1]] = [...m[2].matchAll(ZELLE)].map((c) => ({ cls: c[1].trim(), farbe: c[2] || null, text: c[3] }));
@@ -143,9 +146,15 @@ function zerlege(html) {
         .map((b) => ({ th: !!b[1], l: b[2], w: b[3] })),
       hin: m[6] === undefined ? null : m[6] });
   }
-  r.leg = [...html.matchAll(/<div class="p2-leg">([^<]*)<\/div>/g)].map((m) => m[1]);
+  // Umschalter der Ansicht: genau einer (Lage direkt nach dem Raster prüfen die Tests mit KNOPF0 und KNOPF6)
+  const w = [...html.matchAll(/<button type="button" class="p2-weiter" data-p2-ab="([^"]*)">([^<]*)<\/button>/g)];
+  assert.equal(w.length, 1, 'genau ein Umschalter');
+  r.weiter = { ab: w[0][1], text: w[0][2] };
+  r.leg = [...html.matchAll(/<div class="p2-leg">(.*?)<\/div>/g)].map((m) => m[1]);
   return r;
 }
+const KNOPF6 = '<button type="button" class="p2-weiter" data-p2-ab="6">6 bis 12 h ▸</button>';
+const KNOPF0 = '<button type="button" class="p2-weiter" data-p2-ab="0">◂ nächste 6 h</button>';
 const texte = (z, l) => z.zeilen[l].map((c) => c.text);
 
 test('Kern und Stil: Marken je einmal, SHA-256 über LF, Kern direkt nach dem Paket-1-Kern (dessen SHA bleibt), Stil nach .brf-netz', () => {
@@ -167,7 +176,7 @@ test('Kern: ES5 ohne Lookbehind, nur P1, P2, Paket-1-Kern, Date und Math; Notsch
   assert.ok(!/\(\?<[=!]/.test(code), 'ohne Lookbehind');
   const ohneText = code.replace(/'(?:[^'\\\n]|\\.)*'/g, "''");            // ohne Zeichenketten
   assert.ok(!/=>|\blet\s|\bconst\s|`|\bclass\s|\.\.\./.test(ohneText), 'ES5');
-  const fremd = /\b(document|window|navigator|localStorage|sessionStorage|fetch|setTimeout|setInterval|clearTimeout|storeGet|storeSet|briefing|escHtml|calcSunTimes|ai|ai[A-Z]\w*|AI_\w+|wx\w*|edsf\w*|platz\w*|smn\w*|fgzo\w*|p2Fc|p2Offen|p2Zeigen|p2Baender|p2Tag|p2Sprung)\b/.exec(ohneText);
+  const fremd = /\b(document|window|navigator|localStorage|sessionStorage|fetch|setTimeout|setInterval|clearTimeout|storeGet|storeSet|briefing|escHtml|calcSunTimes|ai|ai[A-Z]\w*|AI_\w+|wx\w*|edsf\w*|platz\w*|smn\w*|fgzo\w*|p2Fc|p2Offen|p2Zeigen|p2Baender|p2Tag|p2Sprung|p2Ab|p2AbSeit|P2_ZURUECK_MIN|p2Morgen|p2Klick|omAmpel\w*)\b/.exec(ohneText);
   assert.equal(fremd, null, 'Seitenbezug im Kern: ' + (fremd && fremd[0]));
   const p1 = [...new Set(ohneText.match(/\bp1[A-Za-z0-9]+\b/g))].sort();
   assert.deepEqual(p1.filter((f) => !['p1Dir3', 'p1HM', 'p1Min', 'p1Pad', 'p1Rwy', 'p1Stand', 'p1Stunde', 'p1Stunden', 'p1Tag'].includes(f)), [],
@@ -196,18 +205,39 @@ test('P2 des Repos: zwischen P1 und dem Paket-1-Kern; Höhe je Platz, frisch 60,
   if (kv) assert.ok(SRC.indexOf(kv[0]) > i2 && SRC.indexOf(kv[0]) < K1.a, 'keep.verlauf nach P2, vor dem Kern');
 });
 
-test('p2Achse und p2Ms: 14:29 -> erste Spalte 14, 14:30 -> 15, 23:40 -> 00 des Folgetags, Sommerzeit; in fünf Zeitzonen des Geräts gleich', () => {
+test('p2Achse und p2Ms: 14:29 -> erste Spalte 14, 14:30 -> 15, 23:40 -> 00 des Folgetags, Sommerzeit; ab 6 sechs Stunden später, ' +
+  'jeder andere Wert von ab wie 0; Stempel der ersten Spalte mit p2Key; in fünf Zeitzonen des Geräts gleich', () => {
   inZones(() => {
     const k = make();
-    assert.deepEqual(k.p2Achse(L(14, 29)), { t0: L(14, 0), a: L(13, 30), b: L(19, 30), key: '2026-12-08T14:00' });
-    assert.deepEqual(k.p2Achse(L(14, 30)), { t0: L(15, 0), a: L(14, 30), b: L(20, 30), key: '2026-12-08T15:00' });
-    assert.deepEqual(k.p2Achse(L(23, 40)), { t0: L(0, 0, 1), a: L(23, 30), b: L(5, 30, 1), key: '2026-12-09T00:00' });
-    assert.deepEqual(k.p2Achse(S(14, 30)), { t0: S(15, 0), a: S(14, 30), b: S(20, 30), key: '2026-06-15T15:00' });
-    const kopf = (now) => texte(zerlege(k.p2Zeitstrahl({}, now)), 'Zeit');
+    assert.deepEqual(k.p2Achse(L(14, 29)), { t0: L(14, 0), a: L(13, 30), b: L(19, 30) });
+    assert.deepEqual(k.p2Achse(L(14, 30)), { t0: L(15, 0), a: L(14, 30), b: L(20, 30) });
+    assert.deepEqual(k.p2Achse(L(23, 40)), { t0: L(0, 0, 1), a: L(23, 30), b: L(5, 30, 1) });
+    assert.deepEqual(k.p2Achse(S(14, 30)), { t0: S(15, 0), a: S(14, 30), b: S(20, 30) });
+    // Ansicht «6 bis 12 h»: dieselbe Rundung, dann + 6 h (über Mitternacht in den Folgetag)
+    assert.deepEqual(k.p2Achse(L(14, 29), 6), { t0: L(20, 0), a: L(19, 30), b: L(1, 30, 1) });
+    assert.deepEqual(k.p2Achse(L(14, 30), 6), { t0: L(21, 0), a: L(20, 30), b: L(2, 30, 1) });
+    assert.deepEqual(k.p2Achse(L(23, 40), 6), { t0: L(6, 0, 1), a: L(5, 30, 1), b: L(11, 30, 1) });
+    assert.deepEqual(k.p2Achse(S(22, 0), 6), { t0: S(28, 0), a: S(27, 30), b: S(33, 30) });
+    // Stempel der ersten Spalte (bis 09.12.2026 Feld key der Achse): mit dem Versatz der Ortszeit (Winter 3600, Sommer 7200)
+    // und ohne Versatz (Ortszeit wie p1Stunde) derselbe
+    const st = (now, ab, off) => k.p2Key(off === undefined ? {} : { utc_offset_seconds: off }, k.p2Achse(now, ab).t0);
+    assert.deepEqual([st(L(14, 29), 0, 3600), st(L(14, 29)), st(L(14, 30), 0, 3600), st(L(23, 40), 0, 3600), st(S(14, 30), 0, 7200), st(S(14, 30))],
+      ['2026-12-08T14:00', '2026-12-08T14:00', '2026-12-08T15:00', '2026-12-09T00:00', '2026-06-15T15:00', '2026-06-15T15:00']);
+    assert.deepEqual([st(L(14, 29), 6, 3600), st(L(14, 30), 6, 3600), st(L(14, 30), 6), st(L(23, 40), 6, 3600), st(S(22, 0), 6, 7200), st(S(22, 0), 6)],
+      ['2026-12-08T20:00', '2026-12-08T21:00', '2026-12-08T21:00', '2026-12-09T06:00', '2026-06-16T04:00', '2026-06-16T04:00']);
+    for (const ab of [0, '6', 12, -6, 5.9, NaN, null, undefined, true, '0', [6], { ab: 6 }]) {
+      assert.deepEqual(k.p2Achse(L(14, 29), ab), k.p2Achse(L(14, 29)), 'ab ' + String(ab) + ' wie 0');
+    }
+    const kopf = (now, ab) => texte(zerlege(k.p2Zeitstrahl({ ab }, now)), 'Zeit');
     assert.deepEqual(kopf(L(14, 29)), ['14', '15', '16', '17', '18', '19']);
     assert.deepEqual(kopf(L(14, 30)), ['15', '16', '17', '18', '19', '20']);
     assert.deepEqual(kopf(L(23, 40)), ['00', '01', '02', '03', '04', '05']);
     assert.deepEqual(kopf(S(4, 10)), ['04', '05', '06', '07', '08', '09']);
+    assert.deepEqual(kopf(L(14, 29), 6), ['20', '21', '22', '23', '00', '01']);
+    assert.deepEqual(kopf(L(14, 30), 6), ['21', '22', '23', '00', '01', '02']);
+    assert.deepEqual(kopf(L(23, 40), 6), ['06', '07', '08', '09', '10', '11']);
+    assert.deepEqual(kopf(S(22, 0), 6), ['04', '05', '06', '07', '08', '09']);
+    for (const ab of ['6', 12, null, true]) assert.deepEqual(kopf(L(14, 30), ab), ['15', '16', '17', '18', '19', '20'], 'ab ' + String(ab));
     assert.equal(k.p2Ms(16 * 60 + 39, NOW), L(16, 39));
     assert.equal(k.p2Ms(0, L(0, 30, 1)), L(0, 0, 1));
     assert.equal(k.p2Ms(5 * 60 + 28, S(4, 10)), S(5, 28));
@@ -437,6 +467,94 @@ test('Umstelltage 25.10.2026 und 28.03.2027 in Europe/Berlin und Europe/Zurich: 
   });
 });
 
+// Antworten wie Open-Meteo an den Umstelltagen (Belege des Prüfers vom 09.12.2026: 48 Stunden mit einem festen Versatz, dem beim
+// Abruf gültigen; keine doppelte und keine fehlende Stunde): 48 Stempel ab «tag»T00:00 mit dem Versatz off (Sekunden). Die Werte
+// verraten die absolute Zeit ihrer Stunde: Regen % = Stunde in UTC, Nullgradgrenze = Stunden seit dem 01.01.2026 00:00 UTC.
+const H0 = Date.UTC(2026, 0, 1);
+function omFest(tag, off) {
+  const start = Date.parse(tag + 'T00:00:00Z') - off * 1000, abs = [], hourly = {};
+  for (let i = 0; i < 48; i++) abs.push(start + i * 3600000);
+  hourly.time = abs.map((t) => new Date(t + off * 1000).toISOString().slice(0, 16));
+  Object.keys(BASIS).forEach((k) => { hourly[k] = abs.map((t, i) => BASIS[k](i)); });
+  hourly.precipitation_probability = abs.map((t) => new Date(t).getUTCHours());
+  hourly.freezing_level_height = abs.map((t) => (t - H0) / 3600000);
+  return { latitude: 47.6, longitude: 8.9, utc_offset_seconds: off, timezone: 'Europe/Berlin', hourly_units: {}, hourly };
+}
+const ohneVersatz = (d) => { const x = JSON.parse(JSON.stringify(d)); delete x.utc_offset_seconds; return x; };
+test('p2Key und Spalten an den Umstelltagen 25.10.2026 und 29.03.2026: Werte über den festen Versatz der Antwort (3600 oder 7200) zur ' +
+  'absoluten Zeit der Spalte, Beschriftung in Ortszeit; ab 0 und ab 6 vor, in und nach der Umstellung; ohne Versatz wie bisher', () => {
+  inZones(() => {
+    for (const tz of ['Europe/Berlin', 'Europe/Zurich']) {
+      const k = make({ p1: { tz } });
+      // Spalten als { h: Beschriftung, utc: Stunde in UTC laut Wert, versatz: Zeit des Werts minus Zeit der Spalte in h }
+      const sp = (d, now, ab) => {
+        const A = k.p2Achse(now, ab), r = k.p2Spalten(d, A, null, null);
+        assert.ok(r, tz + ' keine Spalten um ' + new Date(now).toISOString());
+        return { h: r.map((c) => c.h).join(' '), utc: r.map((c) => c.regenP).join(' '),
+          versatz: r.map((c, i) => c.null0 - (A.t0 + i * 3600000 - H0) / 3600000) };
+      };
+      const RICHTIG = [0, 0, 0, 0, 0, 0];
+      // Herbst: Umstellung So 25.10.2026 um 01:00 UTC (03:00 MESZ -> 02:00 MEZ). hS am Samstag geholt (MESZ, 7200), hW wie der
+      // Beleg herbst_hist.json (3600, ab 24.10.), hW2 am Sonntag geholt (3600, ab 25.10.)
+      const hS = omFest('2026-10-24', 7200), hW = omFest('2026-10-24', 3600), hW2 = omFest('2026-10-25', 3600);
+      const SA_ABEND = U(2026, 10, 24, 20, 0);                          // Sa 22:00 MESZ: Ansicht 6 bis 12 h zeigt den Sonntagmorgen
+      for (const d of [hS, hW]) {
+        assert.deepEqual(sp(d, SA_ABEND, 6), { h: '03 04 05 06 07 08', utc: '2 3 4 5 6 7', versatz: RICHTIG }, tz + ' Herbst Sa 22:00, ab 6, ' + d.utc_offset_seconds);
+      }
+      assert.deepEqual(sp(ohneVersatz(hS), SA_ABEND, 6), { h: '03 04 05 06 07 08', utc: '1 2 3 4 5 6', versatz: [-1, -1, -1, -1, -1, -1] },
+        tz + ' ohne Versatz wie bisher über die Ortszeit: eine Stunde zu früh');
+      assert.deepEqual(sp(hS, SA_ABEND, 0), { h: '22 23 00 01 02 02', utc: '20 21 22 23 0 1', versatz: RICHTIG }, tz + ' Herbst Sa 22:00, ab 0');
+      assert.deepEqual(sp(hS, U(2026, 10, 25, 0, 40), 0), { h: '02 03 04 05 06 07', utc: '1 2 3 4 5 6', versatz: RICHTIG }, tz + ' Herbst 02:40 MESZ');
+      for (const d of [hS, hW2]) {                                     // So 10:40 MEZ: Antwort vom Samstag (MESZ) und vom Sonntag
+        assert.deepEqual(sp(d, U(2026, 10, 25, 9, 40), 0), { h: '11 12 13 14 15 16', utc: '10 11 12 13 14 15', versatz: RICHTIG }, tz + ' Herbst So, ab 0');
+        assert.deepEqual(sp(d, U(2026, 10, 25, 9, 40), 6), { h: '17 18 19 20 21 22', utc: '16 17 18 19 20 21', versatz: RICHTIG }, tz + ' Herbst So, ab 6');
+      }
+      // Frühling: Umstellung So 29.03.2026 um 01:00 UTC (02:00 MEZ -> 03:00 MESZ). fW am Samstag geholt (MEZ, 3600; wie der
+      // Beleg fruehling_hist.json mit der «02:00», die es in Ortszeit nicht gibt), fS am Sonntag geholt (MESZ, 7200)
+      const fW = omFest('2026-03-28', 3600), fS = omFest('2026-03-29', 7200);
+      const SA_FR = U(2026, 3, 28, 19, 0);                              // Sa 20:00 MEZ
+      assert.deepEqual(sp(fW, SA_FR, 6), { h: '03 04 05 06 07 08', utc: '1 2 3 4 5 6', versatz: RICHTIG }, tz + ' Frühling Sa 20:00, ab 6');
+      assert.deepEqual(sp(ohneVersatz(fW), SA_FR, 6), { h: '03 04 05 06 07 08', utc: '2 3 4 5 6 7', versatz: [1, 1, 1, 1, 1, 1] },
+        tz + ' ohne Versatz wie bisher: eine Stunde zu spät');
+      assert.deepEqual(sp(fW, SA_FR, 0), { h: '20 21 22 23 00 01', utc: '19 20 21 22 23 0', versatz: RICHTIG }, tz + ' Frühling Sa 20:00, ab 0');
+      assert.deepEqual(sp(fW, U(2026, 3, 29, 0, 20), 0), { h: '01 03 04 05 06 07', utc: '0 1 2 3 4 5', versatz: RICHTIG }, tz + ' Frühling 01:20 MEZ');
+      assert.deepEqual(sp(fW, U(2026, 3, 29, 0, 40), 0), { h: '03 04 05 06 07 08', utc: '1 2 3 4 5 6', versatz: RICHTIG }, tz + ' Frühling 01:40 MEZ');
+      for (const d of [fW, fS]) {                                      // So 12:00 MESZ
+        assert.deepEqual(sp(d, U(2026, 3, 29, 10, 0), 0), { h: '12 13 14 15 16 17', utc: '10 11 12 13 14 15', versatz: RICHTIG }, tz + ' Frühling So, ab 0');
+        assert.deepEqual(sp(d, U(2026, 3, 29, 10, 0), 6), { h: '18 19 20 21 22 23', utc: '16 17 18 19 20 21', versatz: RICHTIG }, tz + ' Frühling So, ab 6');
+      }
+      // gezeichnet: Zeile «Zeit» in Ortszeit, Zeile «Regen %» mit den Werten derselben Stunden
+      for (const [d, now, zeit, regen] of [[hS, SA_ABEND, ['03', '04', '05', '06', '07', '08'], ['2', '3', '4', '5', '6', '7']],
+        [fW, SA_FR, ['03', '04', '05', '06', '07', '08'], ['1', '2', '3', '4', '5', '6']]]) {
+        const z = zerlege(k.p2Zeitstrahl({ fc: { d, t: now - 10 * MIN }, ab: 6 }, now));
+        assert.deepEqual([z.kopf.startsWith('<b>Prognose in 6 bis 12 h</b> · Open-Meteo, abgerufen '), texte(z, 'Zeit'), texte(z, 'Regen %')],
+          [true, zeit, regen], tz);
+      }
+      // p2Key direkt: der Stempel folgt dem Versatz der Antwort; ohne Versatz die Ortszeit (die doppelte «02:00» im Herbst,
+      // im Frühling keine «02:00»)
+      const key = (off, t) => k.p2Key(off === undefined ? {} : { utc_offset_seconds: off }, t);
+      assert.deepEqual([3600, 7200, undefined].map((o) => [key(o, U(2026, 10, 25, 0)), key(o, U(2026, 10, 25, 1))]),
+        [['2026-10-25T01:00', '2026-10-25T02:00'], ['2026-10-25T02:00', '2026-10-25T03:00'], ['2026-10-25T02:00', '2026-10-25T02:00']], tz);
+      assert.deepEqual([3600, 7200, undefined].map((o) => [key(o, U(2026, 3, 29, 0)), key(o, U(2026, 3, 29, 1))]),
+        [['2026-03-29T01:00', '2026-03-29T02:00'], ['2026-03-29T02:00', '2026-03-29T03:00'], ['2026-03-29T01:00', '2026-03-29T03:00']], tz);
+    }
+  });
+  // Versatz nur als Zahl bis ±18 h; alles andere wie ohne Versatz. Keine Ausnahme, auch nicht mit unmöglicher Zeit
+  const k = make(), t = Date.UTC(2026, 11, 8, 13, 0), ohne = k.p2Key({}, t);
+  assert.equal(ohne, '2026-12-08T14:00');
+  assert.deepEqual([0, 1800, 64800, -64800].map((off) => k.p2Key({ utc_offset_seconds: off }, t)),
+    ['2026-12-08T13:00', '2026-12-08T13:30', '2026-12-09T07:00', '2026-12-07T19:00']);
+  for (const off of ['3600', '', NaN, Infinity, -Infinity, null, undefined, true, false, 64801, -64801, 1e20, [3600], {}]) {
+    assert.equal(k.p2Key({ utc_offset_seconds: off }, t), ohne, 'Versatz ' + String(off));
+  }
+  for (const d of [null, undefined, 0, '', 'x', 5, true, []]) assert.equal(k.p2Key(d, t), ohne, 'Antwort ' + String(d));
+  for (const tt of [NaN, Infinity, 1e16, -1e16]) assert.equal(typeof k.p2Key({ utc_offset_seconds: 3600 }, tt), 'string', String(tt));
+  // normaler Tag ohne Versatz: jede Zelle wie mit Versatz
+  const mit = zerlege(strahl(k, {})), ohneZ = zerlege(strahl(k, { fc: { d: ohneVersatz(om48()), t: NOW - 10 * MIN } }));
+  assert.deepEqual(ohneZ.zeilen, mit.zeilen);
+  assert.deepEqual(texte(ohneZ, 'Regen %'), SOLL_A['Regen %']);
+});
+
 const BAND_STD = { titel: 'DABS', marke: '<i>M</i>', art: 'luft', fenster: [], hinweis: 'in den nächsten 6 h nichts aktiv', immer: false, ziel: 'dabs' };
 test('Bänder: Fenster vor, in, über und nach der Achse, überlappend, anschliessend, unbrauchbar; Hinweis nur ohne Balken, immer auch daneben', () => {
   inZones(() => {
@@ -473,6 +591,95 @@ test('Bänder: Fenster vor, in, über und nach der Achse, überlappend, anschlie
   });
 });
 
+/* ── Ansicht «6 bis 12 h» (09.12.2026, Wunsch Hubert): o.ab 6 verschiebt die Achse um 6 h ── */
+test('Ansicht 6 bis 12 h: Kopf, Spalten und Werte der Stunden 6 bis 12, kein «jetzt» (Spalte und Strich), Umschalter in beide ' +
+  'Richtungen direkt nach dem Raster, auch ohne Prognose; jeder andere Wert von ab wie 0', () => {
+  inZones(() => {
+    const k = make();
+    const h6 = strahl(k, { ab: 6 }), r6 = zerlege(h6);
+    assert.deepEqual([r6.kopf, r6.alt, r6.labels], ['<b>Prognose in 6 bis 12 h</b> · Open-Meteo, abgerufen 14:30', false, LABELS_A]);
+    assert.deepEqual(texte(r6, 'Zeit'), ['21', '22', '23', '00', '01', '02']);
+    // Werte aus den Stunden 21 bis 02 der Antwort (Formeln von BASIS), nicht aus 15 bis 20
+    assert.deepEqual(texte(r6, 'Wind kt'), ['130/5', '170/6', '210/7', '250/8', '290/4', '330/5']);
+    assert.deepEqual(texte(r6, 'Böen kt'), ['8', '9', '10', '11', '12', '13']);
+    assert.deepEqual(r6.zeilen.Zeit.map((c) => c.cls), Array(6).fill('p2-h p2-nacht'), 'keine Spalte «jetzt», alles nach dem Ende des Flugtags');
+    assert.equal(r6.tag, '<div class="p2-dunkel" style="left:0.0%;width:100.0%"></div>', 'kein Strich: jetzt, Sonnenuntergang und Ende ausserhalb');
+    assert.deepEqual(r6.weiter, { ab: '0', text: '◂ nächste 6 h' });
+    assert.ok(h6.endsWith('</div></div>' + KNOPF0), 'zugeklappt: Umschalter zurück direkt nach dem Raster');
+    // zurück: ab 0 wie bisher, Umschalter nach vorn
+    const r0 = zerlege(strahl(k, { ab: 0 }));
+    assert.deepEqual([r0.kopf, texte(r0, 'Zeit'), r0.weiter], ['<b>Prognose nächste 6 h</b> · Open-Meteo, abgerufen 14:30',
+      ['15', '16', '17', '18', '19', '20'], { ab: '6', text: '6 bis 12 h ▸' }]);
+    assert.equal(r0.zeilen.Zeit[0].cls, 'p2-h p2-jetzt');
+    assert.ok(r0.tag.includes('<div class="p2-strich p2-now" style="left:2.8%"></div>'));
+    // jeder andere Wert: genau dieselbe Ausgabe wie ohne ab
+    for (const ab of [0, '6', 12, -6, true, null, undefined, NaN, '0']) {
+      assert.equal(strahl(k, { ab }), strahl(k, {}), 'ab ' + String(ab));
+      assert.equal(strahl(k, { ab, offen: true }), strahl(k, { offen: true }), 'ab ' + String(ab) + ' aufgeklappt');
+    }
+    // aufgeklappt: Umschalter vor den Legenden; veraltet mit «Stand»
+    const auf6 = strahl(k, { ab: 6, offen: true });
+    assert.ok(auf6.includes('</div></div>' + KNOPF0 + '<div class="p2-leg">Sonnenuntergang 16:39 · Flugtag bis 17:09</div><div class="p2-leg">'));
+    assert.deepEqual(zerlege(auf6).labels, LABELS_A.concat(['Piste', '850 hPa', '700 hPa', '0 °C m']));
+    assert.equal(zerlege(strahl(k, { ab: 6, fc: { d: om48(), t: NOW - 60 * MIN } })).kopf, '<b>Prognose in 6 bis 12 h</b> · Open-Meteo, veraltet, Stand 13:40');
+    // ohne Prognose: Umschalter trotzdem da (sonst kein Weg zurück), Spalten verschoben, kein «jetzt»
+    for (const fc of [null, { d: null, t: NOW }]) {
+      const o6 = zerlege(strahl(k, { ab: 6, fc })), o0 = zerlege(strahl(k, { fc }));
+      assert.deepEqual([o6.kopf, o6.labels, texte(o6, 'Zeit'), o6.weiter.ab], ['<b>Prognose: keine aktuellen Daten</b>', ['Zeit'],
+        ['21', '22', '23', '00', '01', '02'], '0']);
+      assert.ok(!o6.zeilen.Zeit.some((c) => c.cls.includes('p2-jetzt')) && !o6.tag.includes('p2-now'));
+      assert.deepEqual([o0.weiter.ab, o0.zeilen.Zeit[0].cls.includes('p2-jetzt'), o0.tag.includes('p2-now')], ['6', true, true]);
+    }
+    assert.equal(make({ p2: { an: false } }).p2Zeitstrahl({ fc: { d: om48(), t: NOW }, sun: SUN, ende: ENDE, baender: [], offen: true, ab: 6 }, NOW), '');
+  });
+});
+
+test('Ansicht 6 bis 12 h: Nacht und Zeile «Tag» auf der verschobenen Achse (10:00, Winter 20:00 und 22:00, Sommer 22:00), Bänder auch ' +
+  'über Mitternacht, fehlende Stunden', () => {
+  inZones(() => {
+    const k = make();
+    // 10:00: Achse 15:30 bis 21:30 mit Sonnenuntergang 16:39 und Ende 17:09, aber ohne Strich «jetzt»
+    let r = zerlege(strahl(k, { ab: 6 }, L(10, 0)));
+    assert.deepEqual([texte(r, 'Zeit'), nacht(r)], [['16', '17', '18', '19', '20', '21'], [false, false, true, true, true, true]]);
+    assert.equal(r.tag, '<div class="p2-dunkel" style="left:27.5%;width:72.5%"></div><div class="p2-strich" style="left:19.2%"></div>' +
+      '<div class="p2-strich p2-ende" style="left:27.5%"></div>');
+    // Winter 20:00: Spalten 02 bis 07 des Folgetags, alle vor dem Sonnenaufgang (08:02), ganze Spur dunkel
+    r = zerlege(strahl(k, { ab: 6 }, L(20, 0)));
+    assert.deepEqual([texte(r, 'Zeit'), nacht(r), r.labels.length], [['02', '03', '04', '05', '06', '07'], Array(6).fill(true), 8]);
+    assert.equal(r.tag, '<div class="p2-dunkel" style="left:0.0%;width:100.0%"></div>');
+    for (const l of Object.keys(SOLL_A)) assert.ok(r.zeilen[l].every((c) => c.cls.includes('p2-nacht')), l + ' dunkel');
+    // Winter 22:00: Spalten 04 bis 09, 08 noch Nacht (Aufgang 08:02), 09 hell; dunkel von 03:30 bis 08:02
+    r = zerlege(strahl(k, { ab: 6 }, L(22, 0)));
+    assert.deepEqual([texte(r, 'Zeit'), nacht(r)], [['04', '05', '06', '07', '08', '09'], [true, true, true, true, true, false]]);
+    assert.equal(r.tag, '<div class="p2-dunkel" style="left:0.0%;width:75.6%"></div>');
+    // Sommer 22:00 (Aufgang 05:28, Ende 21:55): Spalten 04 bis 09, 04 und 05 dunkel
+    r = zerlege(strahl(k, { fc: null, ab: 6, sun: { rise: '05:28', set: '21:25' }, ende: { wort: 'Flugtag bis', min: 21 * 60 + 55 } }, S(22, 0)));
+    assert.deepEqual([texte(r, 'Zeit'), nacht(r)], [['04', '05', '06', '07', '08', '09'], [true, true, false, false, false, false]]);
+    assert.equal(r.tag, '<div class="p2-dunkel" style="left:0.0%;width:32.8%"></div>');
+    // Bänder auf der Achse 20:30 bis 02:30 (jetzt 14:40)
+    const band = (fenster, ab) => zerlege(strahl(k, { ab, baender: [Object.assign({}, BAND_STD, { fenster })] })).baender[0];
+    assert.deepEqual([band([[L(21, 0), L(22, 0)]], 6).balken, band([[L(21, 0), L(22, 0)]], 6).hin], [[{ th: false, l: '8.3', w: '16.7' }], null]);
+    assert.deepEqual(band([[L(23, 0), L(1, 0, 1)]], 6).balken, [{ th: false, l: '41.7', w: '33.3' }], 'über Mitternacht');
+    assert.deepEqual(band([[L(20, 0), L(3, 0, 1)]], 6).balken, [{ th: false, l: '0.0', w: '100.0' }], 'über die Achse: beschnitten');
+    assert.deepEqual([band([[L(15, 0), L(16, 0)]], 6).balken, band([[L(15, 0), L(16, 0)]], 6).hin], [[], 'in den nächsten 6 h nichts aktiv'],
+      'vor der verschobenen Achse: kein Balken, Hinweis der Seite');
+    assert.deepEqual(band([[L(15, 0), L(16, 0)]], 0).balken, [{ th: false, l: '8.3', w: '16.7' }], 'dasselbe Fenster in der Ansicht nächste 6 h');
+    assert.deepEqual(band([[L(21, 0), L(22, 0)]], 0).balken, [], 'und umgekehrt');
+    const th = zerlege(strahl(k, { ab: 6, baender: [Object.assign({}, BAND_TH, { fenster: [[L(11, 30), L(16, 30)]], hinweis: 'nicht im Zeitraum' })] }))
+      .baender[0];
+    assert.deepEqual([th.balken, th.hin], [[], 'nicht im Zeitraum'], 'Thermik von heute liegt vor der Achse');
+    // fehlende Stunden: die 6 Stunden ab t0 müssen da sein, sonst «keine aktuellen Daten» (nur in dieser Ansicht)
+    const keine = (o) => zerlege(strahl(k, o));
+    assert.deepEqual([keine({ ab: 6, fc: { d: om48({ n: 26 }), t: NOW - 10 * MIN } }).kopf, keine({ fc: { d: om48({ n: 26 }), t: NOW - 10 * MIN } }).labels.length],
+      ['<b>Prognose: keine aktuellen Daten</b>', 8], 'bis 09.12. 01:00: die Stunde 02 fehlt');
+    assert.equal(keine({ ab: 6, fc: { d: om48({ n: 27 }), t: NOW - 10 * MIN } }).labels.length, 8, 'bis 02:00 reicht');
+    assert.deepEqual([keine({ ab: 6, fc: { d: om48({ ab: 21 }), t: NOW - 10 * MIN } }).labels.length, keine({ fc: { d: om48({ ab: 21 }), t: NOW - 10 * MIN } }).kopf],
+      [8, '<b>Prognose: keine aktuellen Daten</b>'], 'erst ab 21:00: nur die Ansicht 6 bis 12 h');
+    const leer = keine({ ab: 6, fc: { d: om48({ n: 26 }), t: NOW - 10 * MIN } });
+    assert.deepEqual([leer.labels, texte(leer, 'Zeit'), leer.weiter.ab, leer.tag.includes('p2-now')], [['Zeit'], ['21', '22', '23', '00', '01', '02'], '0', false]);
+  });
+});
+
 test('Rot nur in den Zellen von Böen und Seitenwind, nie in einer Spur; Stil: Balken gelb, Thermik in der Akzentfarbe, kein #ef4444', () => {
   const k = make();
   const html = strahl(k, { offen: true, baender: [Object.assign({}, BAND_STD, { fenster: [[L(15, 0), L(16, 0)]] }),
@@ -506,6 +713,14 @@ test('Stil: Schrift, Zeilenhöhe, Spur und Beschriftung als Variablen an einer S
   // eine Karte im Wetter-Panel wie .wx-card: Rundung aus --radius, keine eigene Höchstbreite (die hat das Panel)
   assert.ok(/border-radius: var\(--radius\);/.test(zeit[1]) && !/max-width/.test(zeit[1]), 'Karte wie .wx-card');
   assert.ok(/\n    \.p2-z \{ [^}]*white-space: nowrap; \}/.test(t), 'Zellen ohne Umbruch');
+  // Umschalter der Ansicht (09.12.2026): klein (Schrift des Zeitstrahls), rechtsbündig, Akzentfarbe; als Tippziel mindestens
+  // 28 px hoch und mit Polster links und oben
+  const weiter = /\n    \.p2-weiter \{ ([^}]*)\}/.exec(t);
+  assert.ok(weiter, '.p2-weiter');
+  assert.ok(/display: block; margin: 0 0 0 auto;/.test(weiter[1]) && /text-align: right;/.test(weiter[1]), 'rechtsbündig');
+  assert.ok(/color: var\(--accent\);/.test(weiter[1]) && /font: inherit;/.test(weiter[1]) && !/font-size/.test(weiter[1]), 'klein, Akzentfarbe');
+  assert.ok(/min-height: (2[89]|[3-9]\d)px;/.test(weiter[1]) && /padding: [1-9]\d*px 0 [1-9]\d*px [1-9]\d*px;/.test(weiter[1]), 'Tippziel');
+  assert.ok(t.includes('\n    .p2-leg a { color: var(--accent); text-decoration: none; }'), 'Link der Legende in der Akzentfarbe, ohne Unterstreichung');
 });
 
 test('p2Dabs: nur Einträge im Fluggebiet mit Kartengebiet (sec nicht 2, ausserhalb nicht ort/hoehe/zeit); unlesbare Fenster zählen als unklar', () => {
@@ -525,53 +740,56 @@ test('p2Dabs: nur Einträge im Fluggebiet mit Kartengebiet (sec nicht 2, ausserh
   for (const c of [null, undefined, 'x', [], {}, { eintraege: 'x' }, { eintraege: [] }]) assert.deepEqual(k.p2Dabs(c), { fenster: [], unklar: 0 });
 });
 
-const LEG = {
-  m: 'Prognose von Open-Meteo für den Platz, keine Messung; die Messwerte stehen im Wetter-Panel. Werte zur vollen Stunde, Regen und ' +
-    'Böen aus der Stunde davor. Seitenwind aus dem mittleren Wind: bis 5 kt grün, bis 10 kt gelb, darüber rot. Böen ab 15 kt gelb, ab ' +
-    '25 kt rot. 850 hPa rund 1.500 m, 700 hPa rund 3.000 m; 0 °C = Nullgradgrenze in m MSL. Tief % = tiefe Bewölkung. Zeile «Tag»: ' +
-    'dünner Strich Sonnenuntergang, dicker Strich Ende des Flugtags, danach abgedunkelt; blauer Strich: jetzt. Gelbe Balken: Luftraum ' +
-    'aktiv gemeldet, ein Hinweis; antippen für Einzelheiten. Ersetzt keine Flugplanung.',
-  ft: 'Prognose von Open-Meteo für den Platz, keine Messung; die Messwerte stehen im Wetter-Panel. Werte zur vollen Stunde, Regen und ' +
-    'Böen aus der Stunde davor. Seitenwind aus dem mittleren Wind: bis 5 kt grün, bis 10 kt gelb, darüber rot. Böen ab 15 kt gelb, ab ' +
-    '25 kt rot. 850 hPa rund 5.000 ft, 700 hPa rund 10.000 ft; 0 °C = Nullgradgrenze in ft MSL. Tief % = tiefe Bewölkung. Zeile «Tag»: ' +
-    'dünner Strich Sonnenuntergang, dicker Strich Ende des Flugtags, danach abgedunkelt; blauer Strich: jetzt. Gelbe Balken: Luftraum ' +
-    'aktiv gemeldet, ein Hinweis; antippen für Einzelheiten. Ersetzt keine Flugplanung.'
-};
+// Legende seit 09.12.2026 kurz (Wunsch Hubert): ein Satz mit Link zu Open-Meteo, keine Zahlen und keine Höhen, also in m und
+// ft und mit jedem P2.tsd gleich
+const LINK_OM = '<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>';
+const LEG = 'Prognose von ' + LINK_OM + ' für den Platz, keine Messung. Gelber Balken: Luftraum aktiv gemeldet, antippen für ' +
+  'Einzelheiten. Ersetzt keine Flugplanung.';
 // mit einem Band art 'th' (Thermik) zusätzlich vor dem letzten Satz
-const LEG_TH = {
-  m: LEG.m.replace('Ersetzt keine Flugplanung.', 'Blauer Balken: erwartetes Thermikfenster. Ersetzt keine Flugplanung.'),
-  ft: LEG.ft.replace('Ersetzt keine Flugplanung.', 'Blauer Balken: erwartetes Thermikfenster. Ersetzt keine Flugplanung.')
-};
+const LEG_TH = 'Prognose von ' + LINK_OM + ' für den Platz, keine Messung. Gelber Balken: Luftraum aktiv gemeldet, antippen für ' +
+  'Einzelheiten. Blauer Balken: Thermik erwartet. Ersetzt keine Flugplanung.';
 const BAND_TH = { titel: 'Thermik', marke: '', art: 'th', fenster: [], hinweis: 'heute keine erwartet', immer: false, ziel: 'wx' };
-test('Texte wörtlich: Kopf, Mehr/Weniger, aria-expanded, Zeile Sonnenuntergang mit und ohne Ende (Wort maskiert), Legende in m und ft, ' +
-  'blauer Balken nur mit Thermik-Band; kein Eszett, keine «Jetzt»-Zeile', () => {
+test('Texte wörtlich: Kopf, Mehr/Weniger, aria-expanded, Umschalter nach dem Raster, Zeile Sonnenuntergang mit und ohne Ende (Wort ' +
+  'maskiert), kurze Legende mit Link, blauer Balken nur mit Thermik-Band; kein Eszett, keine «Jetzt»-Zeile', () => {
   for (const hoehe of ['m', 'ft']) {
     const k = make({ p2: { hoehe } });
     const kopf = (offen) => '<button type="button" class="p2-kopf" aria-expanded="' + offen + '"><span><b>Prognose nächste 6 h</b> · Open-Meteo, ' +
       'abgerufen 14:30</span><span class="p2-auf">' + (offen ? 'Weniger ▴' : 'Mehr ▾') + '</span></button><div class="p2-raster">';
     const zu = strahl(k, {}), auf = strahl(k, { offen: true });
-    assert.ok(zu.startsWith(kopf(false)) && zu.endsWith('</div></div>') && !zu.includes('p2-leg'), 'zugeklappt ohne Legende');
+    assert.ok(zu.startsWith(kopf(false)) && zu.endsWith('</div></div>' + KNOPF6) && !zu.includes('p2-leg'),
+      'zugeklappt ohne Legende, endet mit dem Umschalter direkt nach dem Raster');
     assert.ok(auf.startsWith(kopf(true)), 'aufgeklappt');
-    assert.deepEqual(zerlege(auf).leg, ['Sonnenuntergang 16:39 · Flugtag bis 17:09', LEG[hoehe]]);
-    assert.ok(auf.endsWith('</div></div><div class="p2-leg">Sonnenuntergang 16:39 · Flugtag bis 17:09</div><div class="p2-leg">' + LEG[hoehe] + '</div>'));
-    assert.deepEqual(zerlege(strahl(k, { offen: true, ende: null })).leg, ['Sonnenuntergang 16:39', LEG[hoehe]], 'ohne Ende nur der Sonnenuntergang');
+    assert.deepEqual(zerlege(auf).leg, ['Sonnenuntergang 16:39 · Flugtag bis 17:09', LEG]);
+    assert.ok(auf.endsWith('</div></div>' + KNOPF6 + '<div class="p2-leg">Sonnenuntergang 16:39 · Flugtag bis 17:09</div><div class="p2-leg">' + LEG +
+      '</div>'), 'aufgeklappt: Raster, Umschalter, dann die Legende');
+    assert.deepEqual(zerlege(strahl(k, { offen: true, ende: null })).leg, ['Sonnenuntergang 16:39', LEG], 'ohne Ende nur der Sonnenuntergang');
     assert.deepEqual(zerlege(strahl(k, { offen: true, ende: { wort: 'Betriebsschluss', min: 17 * 60 + 15 } })).leg,
-      ['Sonnenuntergang 16:39 · Betriebsschluss 17:15', LEG[hoehe]], 'LSZK: Wort aus ende.wort');
-    assert.deepEqual(zerlege(strahl(k, { offen: true, sun: null })).leg, [LEG[hoehe]], 'ohne Sonnenzeiten keine erste Zeile');
+      ['Sonnenuntergang 16:39 · Betriebsschluss 17:15', LEG], 'LSZK: Wort aus ende.wort');
+    assert.deepEqual(zerlege(strahl(k, { offen: true, sun: null })).leg, [LEG], 'ohne Sonnenzeiten keine erste Zeile');
     assert.ok(strahl(k, { fc: null }).startsWith('<button type="button" class="p2-kopf" aria-expanded="false"><span><b>Prognose: keine aktuellen ' +
       'Daten</b></span><span class="p2-auf">Mehr ▾</span></button><div class="p2-raster"><div class="p2-l">Zeit</div>'));
     // blauer Balken nur mit einem Band art 'th' (auch ohne Balken); Luftraum-Bänder allein ändern die Legende nicht
-    assert.deepEqual(zerlege(strahl(k, { offen: true, baender: [BAND_STD, BAND_TH] })).leg, ['Sonnenuntergang 16:39 · Flugtag bis 17:09', LEG_TH[hoehe]]);
-    assert.deepEqual(zerlege(strahl(k, { offen: true, baender: [Object.assign({}, BAND_TH, { fenster: [[L(15, 0), L(17, 0)]] })] })).leg[1], LEG_TH[hoehe]);
-    assert.deepEqual(zerlege(strahl(k, { offen: true, baender: [BAND_STD, Object.assign({}, BAND_STD, { titel: 'ED-R 132', ziel: 'hb' })] })).leg[1], LEG[hoehe]);
+    assert.deepEqual(zerlege(strahl(k, { offen: true, baender: [BAND_STD, BAND_TH] })).leg, ['Sonnenuntergang 16:39 · Flugtag bis 17:09', LEG_TH]);
+    assert.deepEqual(zerlege(strahl(k, { offen: true, baender: [Object.assign({}, BAND_TH, { fenster: [[L(15, 0), L(17, 0)]] })] })).leg[1], LEG_TH);
+    assert.deepEqual(zerlege(strahl(k, { offen: true, baender: [BAND_STD, Object.assign({}, BAND_STD, { titel: 'ED-R 132', ziel: 'hb' })] })).leg[1], LEG);
+    assert.deepEqual(zerlege(strahl(k, { offen: true, baender: [] })).leg[1], LEG, 'ohne Bänder: ohne blauen Balken');
+    assert.deepEqual(zerlege(strahl(k, { offen: true, baender: [BAND_TH], ab: 6 })).leg[1], LEG_TH, 'Ansicht 6 bis 12 h: gleiche Legende');
     // ende.wort ist Text der Seite: maskiert, keine Zeichenkette ergibt nichts
     assert.deepEqual(zerlege(strahl(k, { offen: true, ende: { wort: '<b>Schluss</b> & "x"', min: 17 * 60 + 15 } })).leg[0],
       'Sonnenuntergang 16:39 · &lt;b&gt;Schluss&lt;/b&gt; &amp; &quot;x&quot; 17:15');
     assert.deepEqual(zerlege(strahl(k, { offen: true, ende: { wort: 42, min: 17 * 60 + 15 } })).leg[0], 'Sonnenuntergang 16:39 ·  17:15');
-    // mit P2.tsd "'" (LSZK) auch die Zahlen der Legende mit Hochkomma, sonst wörtlich gleich
-    const ch = make({ p2: { hoehe, tsd: "'" } });
-    assert.deepEqual(zerlege(strahl(ch, { offen: true })).leg[1], LEG[hoehe].replace(/(\d)\.(\d{3})/g, "$1'$2"));
-    assert.ok(/rund (5'000 ft|1'500 m), 700 hPa rund (10'000 ft|3'000 m);/.test(zerlege(strahl(ch, { offen: true })).leg[1]), 'Hochkomma in der Legende');
+    // Legende unabhängig von P2.tsd (LSZK "'"): keine Zahl darin, die ein Trennzeichen bräuchte
+    for (const tsd of ["'", '.', undefined]) {
+      assert.deepEqual(zerlege(strahl(make({ p2: { hoehe, tsd } }), { offen: true, baender: [BAND_TH] })).leg[1], LEG_TH, 'tsd ' + tsd);
+    }
+  }
+  // Link: genau einer, auf open-meteo.com, neues Fenster ohne Zugriff auf die Seite; sonst keine Ziffer, keine Höhe, kein Wort aus
+  // der alten langen Legende
+  for (const t of [LEG, LEG_TH]) {
+    assert.equal(t.split('<a ').length - 1, 1, 'genau ein Link');
+    const ohneLink = t.replace(LINK_OM, 'Open-Meteo');
+    assert.ok(!/[<>]/.test(ohneLink), 'sonst kein HTML');
+    assert.ok(!/\d|\b(ft|m|MSL|hPa|kt)\b|Nullgrad|Seitenwind|Strich|blauer Strich|Wetter-Panel/.test(ohneLink), 'keine Zahl, Höhe oder Erklärung: ' + ohneLink);
   }
   const k = make();
   assert.deepEqual([k.p2Esc('a<b>&"c\'d'), k.p2Esc(''), k.p2Esc(42), k.p2Esc(null), k.p2Esc(undefined)], ['a&lt;b&gt;&amp;&quot;c\'d', '', '', '', '']);
@@ -589,7 +807,7 @@ function svg(html) {
     zeilen: [...html.matchAll(/<div class="p2-vl-text">([^<]*)<\/div>/g)].map((m) => m[1])
   };
 }
-const LEGENDE_VL = 'Linie: Wind · gestrichelt: Böen (kt) · unten: Spread (K) = Temperatur minus Taupunkt';
+const LEGENDE_VL = 'Linie: Wind · gestrichelt: Böen · unten: Spread';   // seit 09.12.2026 kurz (Wunsch Hubert)
 test('p2Verlauf: 0, 2, 3 und 37 Punkte; SVG, Achse, Skalen, Text «zuletzt …» wörtlich; in fünf Zeitzonen', () => {
   inZones(() => {
     const k = make();

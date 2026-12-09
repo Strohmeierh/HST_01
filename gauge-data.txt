@@ -1,6 +1,6 @@
 {
-           "timeUTC":"2026,12,09,19,40,00",
-              "date":"2026.12.09 20:40",
+           "timeUTC":"2026,12,09,19,50,00",
+              "date":"2026.12.09 20:50",
         "dateFormat":"y.m.d h:m",
  "SensorContactLost":"0",
           "tempunit":"C",
@@ -49,7 +49,7 @@
            "pressTH":"1033,5",
           "TpressTL":"20:27:01",
           "TpressTH":"00:00:01",
-     "presstrendval":"-1.0",
+     "presstrendval":"-0.7",
              "rfall":"0.0",
              "rrate":"0.0",
            "rrateTM":"0.0",

@@ -2,10 +2,10 @@
   "schema_version": 2,
   "parser": 2,
   "quelle": "https://www.skybriefing.com/o/dabs?today",
-  "abgerufen_utc": "2026-12-10T12:00:47+00:00",
+  "abgerufen_utc": "2026-12-10T15:01:01+00:00",
   "datum": "2026-12-10",
-  "version": 3,
-  "stand_utc": "2026-12-10T11:45:00+00:00",
+  "version": 4,
+  "stand_utc": "2026-12-10T14:45:00+00:00",
   "flugtag_bis_utc": "2026-12-10T16:06:44+00:00",
   "filter": "Fluggebiet Hochrhein–Schaffhausen–Birrfeld–Jurasüdfuss–La Chaux-de-Fonds–Ajoie–Basel mit 10 km Marge, Untergrenze unter FL150, bis 30 min nach Sonnenuntergang",
   "leer": false,
@@ -148,6 +148,29 @@
       "text": "R-AREA LSR39C STOOS ACT. LOWER LIMIT 9000FT AMSL OR 2000FT GND WHICHEVER IS HIGHER.",
       "unsicher": false,
       "ausserhalb": "ort"
+    },
+    {
+      "sec": 2,
+      "notam": "W3304/26",
+      "gebiet": "",
+      "fenster": [
+        [
+          "2026-12-10T16:16:00+00:00",
+          "2026-12-10T18:30:00+00:00"
+        ]
+      ],
+      "zeit_roh": "1616 - 1830",
+      "unten": "GND",
+      "oben": "FL120",
+      "unten_ft": 0,
+      "mitte": [
+        46.75,
+        8.133333333333333
+      ],
+      "radius_km": 181.5,
+      "text": "MIL NGT FLT WITH HEL WILL TAKE PLACE WI FLW TRG AREAS: WOLHUSEN OLTEN ZUGERSEE TRIENGEN SUSTEN. REF VFR MANUAL RAC 3-2-3 (MIL NGT FLT CHART). UPPER LIMIT: AIRSPACE CLASS E OR MAX ACCORDING TO ITEM G.",
+      "unsicher": false,
+      "ausserhalb": "zeit"
     }
   ]
 }

@@ -1,1 +1,1 @@
-{"schema_version":1,"quelle":"gauge-data.txt","punkte":[{"t_utc":"2026-12-11T04:00:00Z","wind_kt":14,"boe_kt":22.7,"temp_c":3.6,"dew_c":3},{"t_utc":"2026-12-11T04:10:00Z","wind_kt":16.7,"boe_kt":25.4,"temp_c":3.6,"dew_c":3}]}
+{"schema_version":1,"quelle":"gauge-data.txt","punkte":[{"t_utc":"2026-12-11T04:00:00Z","wind_kt":14,"boe_kt":22.7,"temp_c":3.6,"dew_c":3},{"t_utc":"2026-12-11T04:10:00Z","wind_kt":16.7,"boe_kt":25.4,"temp_c":3.6,"dew_c":3},{"t_utc":"2026-12-11T04:20:00Z","wind_kt":16.7,"boe_kt":23.2,"temp_c":3.6,"dew_c":3}]}

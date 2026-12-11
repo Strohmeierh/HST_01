@@ -2,11 +2,11 @@
   "schema_version": 2,
   "parser": 2,
   "quelle": "https://www.skybriefing.com/o/dabs?today",
-  "abgerufen_utc": "2026-12-10T15:01:01+00:00",
-  "datum": "2026-12-10",
-  "version": 4,
-  "stand_utc": "2026-12-10T14:45:00+00:00",
-  "flugtag_bis_utc": "2026-12-10T16:06:44+00:00",
+  "abgerufen_utc": "2026-12-11T04:06:05+00:00",
+  "datum": "2026-12-11",
+  "version": 1,
+  "stand_utc": "2026-12-10T14:39:00+00:00",
+  "flugtag_bis_utc": "2026-12-11T16:06:40+00:00",
   "filter": "Fluggebiet Hochrhein–Schaffhausen–Birrfeld–Jurasüdfuss–La Chaux-de-Fonds–Ajoie–Basel mit 10 km Marge, Untergrenze unter FL150, bis 30 min nach Sonnenuntergang",
   "leer": false,
   "fehler": null,
@@ -17,11 +17,15 @@
       "gebiet": "LSD12",
       "fenster": [
         [
-          "2026-12-10T12:00:00+00:00",
-          "2026-12-10T21:00:00+00:00"
+          "2026-12-11T07:00:00+00:00",
+          "2026-12-11T11:00:00+00:00"
+        ],
+        [
+          "2026-12-11T12:00:00+00:00",
+          "2026-12-11T17:00:00+00:00"
         ]
       ],
-      "zeit_roh": "1200 - 2100",
+      "zeit_roh": "0700 - 1100, 1200 - 1700",
       "unten": "GND",
       "oben": "3000m / 9850ft",
       "unten_ft": 0,
@@ -40,11 +44,11 @@
       "gebiet": "LSR9",
       "fenster": [
         [
-          "2026-12-10T07:00:00+00:00",
-          "2026-12-10T16:30:00+00:00"
+          "2026-12-11T07:00:00+00:00",
+          "2026-12-11T11:00:00+00:00"
         ]
       ],
-      "zeit_roh": "0700 - 1630",
+      "zeit_roh": "0700 - 1100",
       "unten": "GND",
       "oben": "6250m / 20500ft",
       "unten_ft": 0,
@@ -56,121 +60,6 @@
       "text": "R-AREA LSR9 HINTERRHEIN ACT DUE TO FRNG.",
       "unsicher": false,
       "ausserhalb": "ort"
-    },
-    {
-      "sec": 1,
-      "notam": "W3300/26",
-      "gebiet": "LSR16",
-      "fenster": [
-        [
-          "2026-12-10T07:00:00+00:00",
-          "2026-12-10T21:00:00+00:00"
-        ]
-      ],
-      "zeit_roh": "0700 - 2100",
-      "unten": "GND",
-      "oben": "3200m / 10500ft",
-      "unten_ft": 0,
-      "mitte": [
-        46.126666666666665,
-        9.033333333333333
-      ],
-      "radius_km": 3.7,
-      "text": "R-AREA LSR16 ISONE 1 ACT DUE TO MIL UAV.",
-      "unsicher": false,
-      "ausserhalb": "ort"
-    },
-    {
-      "sec": 1,
-      "notam": "W3302/26",
-      "gebiet": "LSR17",
-      "fenster": [
-        [
-          "2026-12-10T07:00:00+00:00",
-          "2026-12-10T21:00:00+00:00"
-        ]
-      ],
-      "zeit_roh": "0700 - 2100",
-      "unten": "GND",
-      "oben": "3200m / 10500ft",
-      "unten_ft": 0,
-      "mitte": [
-        46.10777777777778,
-        8.994444444444444
-      ],
-      "radius_km": 2.6,
-      "text": "R-AREA LSR17 ISONE 2 ACT DUE TO MIL UAV.",
-      "unsicher": false,
-      "ausserhalb": "ort"
-    },
-    {
-      "sec": 1,
-      "notam": "W3297/26",
-      "gebiet": "LSR39B",
-      "fenster": [
-        [
-          "2026-12-10T13:00:00+00:00",
-          "2026-12-10T15:00:00+00:00"
-        ]
-      ],
-      "zeit_roh": "1300 - 1500",
-      "unten": "2750m / 9000ft",
-      "oben": "FL130",
-      "unten_ft": 9000,
-      "mitte": [
-        46.897777777777776,
-        8.420277777777777
-      ],
-      "radius_km": 10.1,
-      "text": "R-AREA LSR39B BRISEN ACT. LOWER LIMIT 9000FT AMSL OR 2000FT GND WHICHEVER IS HIGHER.",
-      "unsicher": false,
-      "ausserhalb": "ort"
-    },
-    {
-      "sec": 1,
-      "notam": "W3296/26",
-      "gebiet": "LSR39C",
-      "fenster": [
-        [
-          "2026-12-10T13:00:00+00:00",
-          "2026-12-10T15:00:00+00:00"
-        ]
-      ],
-      "zeit_roh": "1300 - 1500",
-      "unten": "2750m / 9000ft",
-      "oben": "FL130",
-      "unten_ft": 9000,
-      "mitte": [
-        46.94777777777777,
-        8.675833333333333
-      ],
-      "radius_km": 14.2,
-      "text": "R-AREA LSR39C STOOS ACT. LOWER LIMIT 9000FT AMSL OR 2000FT GND WHICHEVER IS HIGHER.",
-      "unsicher": false,
-      "ausserhalb": "ort"
-    },
-    {
-      "sec": 2,
-      "notam": "W3304/26",
-      "gebiet": "",
-      "fenster": [
-        [
-          "2026-12-10T16:16:00+00:00",
-          "2026-12-10T18:30:00+00:00"
-        ]
-      ],
-      "zeit_roh": "1616 - 1830",
-      "unten": "GND",
-      "oben": "FL120",
-      "unten_ft": 0,
-      "mitte": [
-        46.75,
-        8.133333333333333
-      ],
-      "radius_km": 181.5,
-      "text": "MIL NGT FLT WITH HEL WILL TAKE PLACE WI FLW TRG AREAS: WOLHUSEN OLTEN ZUGERSEE TRIENGEN SUSTEN. REF VFR MANUAL RAC 3-2-3 (MIL NGT FLT CHART). UPPER LIMIT: AIRSPACE CLASS E OR MAX ACCORDING TO ITEM G.",
-      "unsicher": false,
-      "ausserhalb": "zeit"
     }
   ]
 }

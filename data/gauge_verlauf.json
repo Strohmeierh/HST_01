@@ -1,1 +1,1 @@
-{"schema_version":1,"quelle":"gauge-data.txt","punkte":[{"t_utc":"2026-12-12T04:00:00Z","wind_kt":2.7,"boe_kt":4.3,"temp_c":-1.7,"dew_c":-2.6}]}
+{"schema_version":1,"quelle":"gauge-data.txt","punkte":[{"t_utc":"2026-12-12T04:00:00Z","wind_kt":2.7,"boe_kt":4.3,"temp_c":-1.7,"dew_c":-2.6},{"t_utc":"2026-12-12T04:10:00Z","wind_kt":2.7,"boe_kt":3.2,"temp_c":-1.7,"dew_c":-2.4}]}

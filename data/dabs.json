@@ -2,10 +2,10 @@
   "schema_version": 2,
   "parser": 2,
   "quelle": "https://www.skybriefing.com/o/dabs?today",
-  "abgerufen_utc": "2026-12-14T08:01:14+00:00",
+  "abgerufen_utc": "2026-12-14T12:01:01+00:00",
   "datum": "2026-12-14",
-  "version": 2,
-  "stand_utc": "2026-12-14T07:45:00+00:00",
+  "version": 3,
+  "stand_utc": "2026-12-14T11:45:00+00:00",
   "flugtag_bis_utc": "2026-12-14T16:06:47+00:00",
   "filter": "Fluggebiet Hochrhein–Schaffhausen–Birrfeld–Jurasüdfuss–La Chaux-de-Fonds–Ajoie–Basel mit 10 km Marge, Untergrenze unter FL150, bis 30 min nach Sonnenuntergang",
   "leer": false,
@@ -13,42 +13,15 @@
   "eintraege": [
     {
       "sec": 1,
-      "notam": "W3308/26",
-      "gebiet": "LSR9",
-      "fenster": [
-        [
-          "2026-12-14T12:00:00+00:00",
-          "2026-12-14T16:30:00+00:00"
-        ]
-      ],
-      "zeit_roh": "1200 - 1630",
-      "unten": "GND",
-      "oben": "6250m / 20500ft",
-      "unten_ft": 0,
-      "mitte": [
-        46.49527777777778,
-        9.12861111111111
-      ],
-      "radius_km": 4.8,
-      "text": "R-AREA LSR9 HINTERRHEIN ACT DUE TO FRNG.",
-      "unsicher": false,
-      "ausserhalb": "ort"
-    },
-    {
-      "sec": 1,
       "notam": "W3309/26",
       "gebiet": "LSR39B",
       "fenster": [
-        [
-          "2026-12-14T08:00:00+00:00",
-          "2026-12-14T10:00:00+00:00"
-        ],
         [
           "2026-12-14T13:00:00+00:00",
           "2026-12-14T15:00:00+00:00"
         ]
       ],
-      "zeit_roh": "0800 - 1000, 1300 - 1500",
+      "zeit_roh": "1300 - 1500",
       "unten": "2750m / 9000ft",
       "oben": "FL130",
       "unten_ft": 9000,
@@ -67,15 +40,11 @@
       "gebiet": "LSR39C",
       "fenster": [
         [
-          "2026-12-14T08:00:00+00:00",
-          "2026-12-14T10:00:00+00:00"
-        ],
-        [
           "2026-12-14T13:00:00+00:00",
           "2026-12-14T15:00:00+00:00"
         ]
       ],
-      "zeit_roh": "0800 - 1000, 1300 - 1500",
+      "zeit_roh": "1300 - 1500",
       "unten": "2750m / 9000ft",
       "oben": "FL130",
       "unten_ft": 9000,

@@ -1,7 +1,7 @@
 {
   "halle": {
-    "hash": "63a71ec007c077c290055a64887a76d4e5b44736",
-    "lastChange": 1797342613000,
+    "hash": "53b2e1cf7c3ef682250a6f7f409f0101e41bb7ce",
+    "lastChange": 1797343211000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=belchen.it-wms.com/panorama1_raw.jpg": {
@@ -10,18 +10,18 @@
     "source": "origin"
   },
   "https://wsrv.nl/?url=cam.afu-server.de/Klippeneck-CAM1.jpg": {
-    "hash": "7551e018580c9eca1df8dedbacfffd81bf237348",
-    "lastChange": 1797341065000,
+    "hash": "cf4792677514971531f6a4217c3679e4c0745900",
+    "lastChange": 1797343166000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=cam.afu-server.de/Klippeneck-CAM3.jpg": {
-    "hash": "3fb77729a50c626d907040db24642c146d5e2b29",
-    "lastChange": 1797341066000,
+    "hash": "abb9a6688c4f3ea1a4b73851f83fcb9cdf828b4d",
+    "lastChange": 1797343166000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=cam.afu-server.de/Klippeneck-CAM4.jpg": {
-    "hash": "b5379ee4bfc25b604a7e0c961b090e9391dcf151",
-    "lastChange": 1797341071000,
+    "hash": "96dcf9e73faa166584dc7adb72e84a92949d7ce2",
+    "lastChange": 1797343171000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=flugplatzschupfart.roundshot.com/cams/632/medium": {
@@ -50,18 +50,18 @@
     "source": "origin"
   },
   "https://wsrv.nl/?url=roussis.ch/webcam/snapshot2.jpg": {
-    "hash": "20d25cf6dd2ff067af432d0553743a65d116f6cb",
-    "lastChange": 1797342891000,
-    "source": "origin"
+    "hash": "c9846cb6af34798995d8c53a8f3b958cd3113c1b",
+    "lastChange": 1797343168911,
+    "source": "bot"
   },
   "https://wsrv.nl/?url=sfg-reiselfingen.de/webcam/snapshot.jpg": {
-    "hash": "lm:1797342843000",
-    "lastChange": 1797342843000,
+    "hash": "lm:1797343084000",
+    "lastChange": 1797343084000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=sfg-reiselfingen.de/webcam/snapshot1.jpg": {
-    "hash": "lm:1797342821000",
-    "lastChange": 1797342821000,
+    "hash": "lm:1797343180000",
+    "lastChange": 1797343180000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=stellplatz-freiburg.de/uploads/webcam/webcam.jpg": {
@@ -70,18 +70,18 @@
     "source": "origin"
   },
   "https://wsrv.nl/?url=webcam-gewerbepark.ftp-land-in-sicht.de/snap_c1.jpg": {
-    "hash": "e6af7c5abb13b7f9f34e3b8c6b3bdb8df97f3680",
-    "lastChange": 1797342937000,
+    "hash": "227e861bf7442aedc586db783d47c99da36b361b",
+    "lastChange": 1797343177000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=webcam.datacreate.de/feldbergblick/webcam-feldbergblick.jpg": {
     "hash": "a6447d8d6a80a356b1706549ed55769ad2834453",
-    "lastChange": 1797342842000,
+    "lastChange": 1797343082000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=webcam.endenburg.info/aktuell_image.php": {
-    "hash": "09ac4a8f5fb4d5842ab2221c7dca2fa47a963c27",
-    "lastChange": 1797342863790,
+    "hash": "29026d66209a585d123799658f8db2d264afb3a7",
+    "lastChange": 1797343168911,
     "source": "bot"
   },
   "https://wsrv.nl/?url=www.feldberger-hof.de/static/webcam/fh-webcam.jpg": {
@@ -130,8 +130,8 @@
     "source": "origin"
   },
   "https://wsrv.nl/?url=www.schopfheim.de/webcam/gersbach/video.jpg": {
-    "hash": "085d974587b60867a1e8518af6f737edd7f4aec6",
-    "lastChange": 1797342891000,
+    "hash": "3a7b4e3d0cabcf0dfc69f08166395af427f89087",
+    "lastChange": 1797343191000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=www.wetterstation-badenweiler.de/cam.jpg": {
@@ -140,13 +140,13 @@
     "source": "origin"
   },
   "https://wsrv.nl/?url=www.ziis.de/cam/current_WE.jpg": {
-    "hash": "a83a9ac88b9d86798e1c072b204896ad896f4727",
-    "lastChange": 1797342604000,
+    "hash": "63f5dd9fdf206741ecac78c5db1e4cde053af5c1",
+    "lastChange": 1797343209000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=www.ziis.de/cam/mega.jpg": {
-    "hash": "757e007e9b502b2d2160fb824af29aab07ea60ff",
-    "lastChange": 1797342005000,
+    "hash": "e6e8b0fa91e0b5d4ae047b61a0797481ffd2e0fe",
+    "lastChange": 1797343209000,
     "source": "origin"
   }
 }

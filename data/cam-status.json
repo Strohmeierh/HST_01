@@ -1,7 +1,7 @@
 {
   "halle": {
-    "hash": "9fb18c3420310c2d74bf3a64fd391609099fb1d9",
-    "lastChange": 1797399729000,
+    "hash": "141df318a9bc48713633dcf7124d4c5a070b9e9b",
+    "lastChange": 1797400328000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=belchen.it-wms.com/panorama1_raw.jpg": {
@@ -10,13 +10,13 @@
     "source": "origin"
   },
   "https://wsrv.nl/?url=cam.afu-server.de/Klippeneck-CAM1.jpg": {
-    "hash": "4c4e7d24217abdbc3c85bbf0e9e602eda1da0de5",
-    "lastChange": 1797399554000,
+    "hash": "b8af15d1c4c57e402c7e5ac3a4da5e562642a8ae",
+    "lastChange": 1797400454000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=cam.afu-server.de/Klippeneck-CAM3.jpg": {
-    "hash": "156106686b7ca3ad709fe48e598e3ebc609a09cf",
-    "lastChange": 1797399555000,
+    "hash": "bf31a28752c967737f0af88675a7a0331dd3d8bb",
+    "lastChange": 1797400455000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=cam.afu-server.de/Klippeneck-CAM4.jpg": {
@@ -50,38 +50,38 @@
     "source": "origin"
   },
   "https://wsrv.nl/?url=roussis.ch/webcam/snapshot2.jpg": {
-    "hash": "073493bafdaa396a5d0084cf690f8c5012f78cee",
-    "lastChange": 1797400217000,
-    "source": "origin"
+    "hash": "c1d134c46eac5fdc14a0c38e51e570594bf6822f",
+    "lastChange": 1797400473174,
+    "source": "bot"
   },
   "https://wsrv.nl/?url=sfg-reiselfingen.de/webcam/snapshot.jpg": {
-    "hash": "lm:1797400215000",
-    "lastChange": 1797400215000,
+    "hash": "lm:1797400456000",
+    "lastChange": 1797400456000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=sfg-reiselfingen.de/webcam/snapshot1.jpg": {
-    "hash": "lm:1797400198000",
-    "lastChange": 1797400198000,
+    "hash": "lm:1797400438000",
+    "lastChange": 1797400438000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=stellplatz-freiburg.de/uploads/webcam/webcam.jpg": {
-    "hash": "1a2698daedc92aae94846b9e0a66f26bbd311ec1",
-    "lastChange": 1797400202000,
+    "hash": "6721ebc200fa9a4864ee86f4cef9fc00b8688d41",
+    "lastChange": 1797400442000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=webcam-gewerbepark.ftp-land-in-sicht.de/snap_c1.jpg": {
-    "hash": "2dd3536fb7e32589414c186d42e0c1833be72432",
-    "lastChange": 1797400220000,
+    "hash": "c66e7f8802d45181d44d52bb63e283d0dbb24f42",
+    "lastChange": 1797400475000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=webcam.datacreate.de/feldbergblick/webcam-feldbergblick.jpg": {
-    "hash": "f21e7d6fd1cb244e50d74de70b532e671861367c",
-    "lastChange": 1797400203000,
+    "hash": "73865620d3f065af22b369f37329b7169ed4ce50",
+    "lastChange": 1797400442000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=webcam.endenburg.info/aktuell_image.php": {
-    "hash": "49620d49e25a6a5c428fa9c1f118928a12038cd1",
-    "lastChange": 1797400158680,
+    "hash": "bd87e7728a0d5d4ef5b6467361678555c95cca9c",
+    "lastChange": 1797400473174,
     "source": "bot"
   },
   "https://wsrv.nl/?url=www.feldberger-hof.de/static/webcam/fh-webcam.jpg": {
@@ -90,8 +90,8 @@
     "source": "origin"
   },
   "https://wsrv.nl/?url=www.lgh-platz.de/cam/cam21.jpg": {
-    "hash": "87771765818d339dd71917b660cb177e3e8d955c",
-    "lastChange": 1797399806000,
+    "hash": "588850ed0ade457cfaa92bd31e92e49da5554084",
+    "lastChange": 1797400411000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=www.lgh-platz.de/cam/cam31.jpg": {
@@ -125,13 +125,13 @@
     "source": "origin"
   },
   "https://wsrv.nl/?url=www.officekomplett.com/wp-content/webcam/haus.jpg": {
-    "hash": "b725bb2c48368dcd9f401a132cc36baf037efdfa",
-    "lastChange": 1797400203000,
+    "hash": "93eb20d247828c6a60065679e11e95534cf9a370",
+    "lastChange": 1797400442000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=www.schopfheim.de/webcam/gersbach/video.jpg": {
-    "hash": "1dfe30fb6d6df072d813e66dc8a5dff6e39a8cd2",
-    "lastChange": 1797400218000,
+    "hash": "84c1cdd04605b1d7761ec972457801e01c3aa041",
+    "lastChange": 1797400458000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=www.wetterstation-badenweiler.de/cam.jpg": {

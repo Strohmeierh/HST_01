@@ -2,10 +2,10 @@
   "schema_version": 2,
   "parser": 2,
   "quelle": "https://www.skybriefing.com/o/dabs?today",
-  "abgerufen_utc": "2026-12-18T08:01:08+00:00",
+  "abgerufen_utc": "2026-12-18T12:01:21+00:00",
   "datum": "2026-12-18",
-  "version": 2,
-  "stand_utc": "2026-12-18T07:45:00+00:00",
+  "version": 3,
+  "stand_utc": "2026-12-18T11:45:00+00:00",
   "flugtag_bis_utc": "2026-12-18T16:07:37+00:00",
   "filter": "Fluggebiet Hochrhein–Schaffhausen–Birrfeld–Jurasüdfuss–La Chaux-de-Fonds–Ajoie–Basel mit 10 km Marge, Untergrenze unter FL150, bis 30 min nach Sonnenuntergang",
   "leer": false,
@@ -17,15 +17,11 @@
       "gebiet": "LSD12",
       "fenster": [
         [
-          "2026-12-18T07:00:00+00:00",
-          "2026-12-18T11:00:00+00:00"
-        ],
-        [
           "2026-12-18T12:00:00+00:00",
           "2026-12-18T17:00:00+00:00"
         ]
       ],
-      "zeit_roh": "0700 - 1100, 1200 - 1700",
+      "zeit_roh": "1200 - 1700",
       "unten": "GND",
       "oben": "3000m / 9850ft",
       "unten_ft": 0,
@@ -35,52 +31,6 @@
       ],
       "radius_km": 3.6,
       "text": "D-AREA LSD12 SIHLTAL ACT.",
-      "unsicher": false,
-      "ausserhalb": "ort"
-    },
-    {
-      "sec": 1,
-      "notam": "W3321/26",
-      "gebiet": "LSR39B",
-      "fenster": [
-        [
-          "2026-12-18T08:00:00+00:00",
-          "2026-12-18T10:00:00+00:00"
-        ]
-      ],
-      "zeit_roh": "0800 - 1000",
-      "unten": "2750m / 9000ft",
-      "oben": "FL130",
-      "unten_ft": 9000,
-      "mitte": [
-        46.897777777777776,
-        8.420277777777777
-      ],
-      "radius_km": 10.1,
-      "text": "R-AREA LSR39B BRISEN ACT. LOWER LIMIT 9000FT AMSL OR 2000FT GND WHICHEVER IS HIGHER.",
-      "unsicher": false,
-      "ausserhalb": "ort"
-    },
-    {
-      "sec": 1,
-      "notam": "W3322/26",
-      "gebiet": "LSR39C",
-      "fenster": [
-        [
-          "2026-12-18T08:00:00+00:00",
-          "2026-12-18T10:00:00+00:00"
-        ]
-      ],
-      "zeit_roh": "0800 - 1000",
-      "unten": "2750m / 9000ft",
-      "oben": "FL130",
-      "unten_ft": 9000,
-      "mitte": [
-        46.94777777777777,
-        8.675833333333333
-      ],
-      "radius_km": 14.2,
-      "text": "R-AREA LSR39C STOOS ACT. LOWER LIMIT 9000FT AMSL OR 2000FT GND WHICHEVER IS HIGHER.",
       "unsicher": false,
       "ausserhalb": "ort"
     },

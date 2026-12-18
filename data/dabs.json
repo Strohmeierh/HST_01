@@ -2,11 +2,11 @@
   "schema_version": 2,
   "parser": 2,
   "quelle": "https://www.skybriefing.com/o/dabs?today",
-  "abgerufen_utc": "2026-12-17T15:00:51+00:00",
-  "datum": "2026-12-17",
-  "version": 4,
-  "stand_utc": "2026-12-17T14:45:00+00:00",
-  "flugtag_bis_utc": "2026-12-17T16:07:20+00:00",
+  "abgerufen_utc": "2026-12-18T04:06:00+00:00",
+  "datum": "2026-12-18",
+  "version": 1,
+  "stand_utc": "2026-12-17T14:23:00+00:00",
+  "flugtag_bis_utc": "2026-12-18T16:07:37+00:00",
   "filter": "Fluggebiet Hochrhein–Schaffhausen–Birrfeld–Jurasüdfuss–La Chaux-de-Fonds–Ajoie–Basel mit 10 km Marge, Untergrenze unter FL150, bis 30 min nach Sonnenuntergang",
   "leer": false,
   "fehler": null,
@@ -17,11 +17,15 @@
       "gebiet": "LSD12",
       "fenster": [
         [
-          "2026-12-17T12:00:00+00:00",
-          "2026-12-17T21:00:00+00:00"
+          "2026-12-18T07:00:00+00:00",
+          "2026-12-18T11:00:00+00:00"
+        ],
+        [
+          "2026-12-18T12:00:00+00:00",
+          "2026-12-18T17:00:00+00:00"
         ]
       ],
-      "zeit_roh": "1200 - 2100",
+      "zeit_roh": "0700 - 1100, 1200 - 1700",
       "unten": "GND",
       "oben": "3000m / 9850ft",
       "unten_ft": 0,
@@ -36,15 +40,15 @@
     },
     {
       "sec": 1,
-      "notam": "W3319/26",
+      "notam": "W3321/26",
       "gebiet": "LSR39B",
       "fenster": [
         [
-          "2026-12-17T13:30:00+00:00",
-          "2026-12-17T15:30:00+00:00"
+          "2026-12-18T08:00:00+00:00",
+          "2026-12-18T10:00:00+00:00"
         ]
       ],
-      "zeit_roh": "1330 - 1530",
+      "zeit_roh": "0800 - 1000",
       "unten": "2750m / 9000ft",
       "oben": "FL130",
       "unten_ft": 9000,
@@ -59,15 +63,15 @@
     },
     {
       "sec": 1,
-      "notam": "W3320/26",
+      "notam": "W3322/26",
       "gebiet": "LSR39C",
       "fenster": [
         [
-          "2026-12-17T13:30:00+00:00",
-          "2026-12-17T15:30:00+00:00"
+          "2026-12-18T08:00:00+00:00",
+          "2026-12-18T10:00:00+00:00"
         ]
       ],
-      "zeit_roh": "1330 - 1530",
+      "zeit_roh": "0800 - 1000",
       "unten": "2750m / 9000ft",
       "oben": "FL130",
       "unten_ft": 9000,
@@ -86,11 +90,11 @@
       "gebiet": "",
       "fenster": [
         [
-          "2026-12-17T06:30:00+00:00",
-          "2026-12-17T23:59:00+00:00"
+          "2026-12-18T00:00:00+00:00",
+          "2026-12-18T23:59:00+00:00"
         ]
       ],
-      "zeit_roh": "0630 - 2359",
+      "zeit_roh": "0000 - 2359",
       "unten": "FL130",
       "oben": "FL150",
       "unten_ft": 13000,

@@ -1,34 +1,34 @@
 {
   "stats": {
     "month": "2026-12",
-    "cost_month_usd": 13.4126,
+    "cost_month_usd": 13.2432,
     "attempts_month": 55,
     "date": "2026-12-19",
-    "cost_today_usd": 0.4,
+    "cost_today_usd": 0.2306,
     "attempts_today": 1,
     "budget_month_usd": 60.0,
-    "reserved_usd": 0.4
+    "reserved_usd": 0.0
   },
   "schema_version": 1,
-  "ok": false,
+  "ok": true,
   "attempted_at_utc": "2026-12-19T07:35:59+00:00",
   "slot": "07:30",
   "reserved_run": "50460468067.1",
-  "fail_streak": 1,
-  "error": "Versuch läuft oder wurde abgebrochen (kein Ergebnis gespeichert)",
+  "fail_streak": 0,
+  "error": null,
   "sun": {
-    "rise": "08:11",
+    "rise": "08:12",
     "set": "16:37"
   },
   "dabs": {
     "ok": true,
-    "datum": "2026-12-18",
-    "version": 3,
-    "stand_utc": "2026-12-18T11:45:00+00:00",
-    "abgerufen_utc": "2026-12-18T12:01:21+00:00",
+    "datum": "2026-12-19",
+    "version": 1,
+    "stand_utc": "2026-12-18T14:27:00+00:00",
+    "abgerufen_utc": "2026-12-19T04:10:55+00:00",
     "quelle": "https://www.skybriefing.com/o/dabs?today",
     "filter": "Fluggebiet Hochrhein–Schaffhausen–Birrfeld–Jurasüdfuss–La Chaux-de-Fonds–Ajoie–Basel mit 10 km Marge, Untergrenze unter FL150, bis 30 min nach Sonnenuntergang",
-    "eintraege_total": 2,
+    "eintraege_total": 1,
     "leer": false,
     "treffer": [
       {
@@ -50,7 +50,7 @@
   },
   "edr": {
     "ok": true,
-    "abgerufen_utc": "2026-12-18T13:30:58+00:00",
+    "abgerufen_utc": "2026-12-19T07:36:04+00:00",
     "quelle": "https://www.dipul.de/homepage/de/informationen/geografische-gebiete/wfs-wms/",
     "lizenz": "dipul, CC BY-ND 4.0",
     "filter": "Schwarzwald, Baar und Schwäbische Alb (Lörrach–Offenburg–Pforzheim–Tübingen–Sigmaringen–Waldshut) mit 15 km Marge, nur § 17 LuftVO, Untergrenze unter FL150, bis 30 min nach Sonnenuntergang",
@@ -72,33 +72,38 @@
       "Klippeneck – Panorama",
       "Raichberg",
       "Flugplatz Schupfart",
-      "Passwang",
-      "Weissenstein"
+      "Passwang"
     ],
-    "fehlend": [],
+    "fehlend": [
+      {
+        "titel": "Weissenstein",
+        "grund": "Bild seit 15 h 57 min unverändert (Kamera eingefroren?)"
+      }
+    ],
     "fehler": [
-      "Heuberg A (Schiesswarnung): ValueError: Format unbekannt: 15 von 21 Zeilen lesbar"
+      "Heuberg A (Schiesswarnung): ValueError: Format unbekannt: 15 von 21 Zeilen lesbar",
+      "Heuberg B (XContest): ValueError: Format unbekannt: keine Aktivierungsliste für ED-R 132 B"
     ],
     "station": "live"
   },
   "usage": {
-    "input_tokens": 37237,
-    "output_tokens": 4437,
+    "input_tokens": 35785,
+    "output_tokens": 4374,
     "cache_creation_input_tokens": 0,
     "cache_read_input_tokens": 0,
     "attempts": 1,
-    "cost_usd": 0.2377
+    "cost_usd": 0.2306
   },
   "served_by": "claude-opus-5-5",
-  "request_id": "req_011Ci9GrLuzb4zxbJh78SN4f",
-  "generated_at_utc": "2026-12-18T13:30:58+00:00",
+  "request_id": "req_011CiAhaTiEh6LcZkz9DotSW",
+  "generated_at_utc": "2026-12-19T07:36:04+00:00",
   "model": "claude-opus-5-5",
-  "slot_planned_utc": "2026-12-18T13:30:00+00:00",
+  "slot_planned_utc": "2026-12-19T07:35:00+00:00",
   "effort": "medium",
   "korrekturen": [],
   "thermik": {
     "quelle": "Open-Meteo",
-    "tag": "2026-12-18",
+    "tag": "2026-12-19",
     "kurz": "Keine nutzbare Thermik",
     "stufe": "keine",
     "nutzbar": false,
@@ -118,12 +123,12 @@
         "basis_m": null,
         "blau": null,
         "grund": "Auslösetemperatur wird nicht erreicht",
-        "ausloesetemp_c": 10.6,
+        "ausloesetemp_c": 9.2,
         "cape_max": 0,
         "risiko": "gering",
-        "wind_kt": 14,
-        "wind_dir": 249,
-        "wind_stark": false
+        "wind_kt": 33,
+        "wind_dir": 216,
+        "wind_stark": true
       },
       {
         "region": "hochschwarzwald",
@@ -137,12 +142,12 @@
         "basis_m": null,
         "blau": null,
         "grund": "Auslösetemperatur wird nicht erreicht",
-        "ausloesetemp_c": 10.2,
+        "ausloesetemp_c": 8.0,
         "cape_max": 0,
         "risiko": "gering",
-        "wind_kt": 14,
-        "wind_dir": 241,
-        "wind_stark": false
+        "wind_kt": 31,
+        "wind_dir": 223,
+        "wind_stark": true
       },
       {
         "region": "mittl_schwarzwald",
@@ -156,12 +161,12 @@
         "basis_m": null,
         "blau": null,
         "grund": "Auslösetemperatur wird nicht erreicht",
-        "ausloesetemp_c": 11.3,
+        "ausloesetemp_c": 8.8,
         "cape_max": 0,
         "risiko": "gering",
-        "wind_kt": 11,
-        "wind_dir": 239,
-        "wind_stark": false
+        "wind_kt": 37,
+        "wind_dir": 212,
+        "wind_stark": true
       },
       {
         "region": "nordschwarzwald",
@@ -175,12 +180,12 @@
         "basis_m": null,
         "blau": null,
         "grund": "Auslösetemperatur wird nicht erreicht",
-        "ausloesetemp_c": 12.4,
+        "ausloesetemp_c": 9.8,
         "cape_max": 0,
         "risiko": "gering",
-        "wind_kt": 11,
-        "wind_dir": 308,
-        "wind_stark": false
+        "wind_kt": 44,
+        "wind_dir": 226,
+        "wind_stark": true
       },
       {
         "region": "westalb",
@@ -194,12 +199,12 @@
         "basis_m": null,
         "blau": null,
         "grund": "Auslösetemperatur wird nicht erreicht",
-        "ausloesetemp_c": 10.7,
+        "ausloesetemp_c": 7.7,
         "cape_max": 0,
         "risiko": "gering",
-        "wind_kt": 16,
-        "wind_dir": 207,
-        "wind_stark": false
+        "wind_kt": 42,
+        "wind_dir": 223,
+        "wind_stark": true
       },
       {
         "region": "donautal",
@@ -213,11 +218,11 @@
         "basis_m": null,
         "blau": null,
         "grund": "Auslösetemperatur wird nicht erreicht",
-        "ausloesetemp_c": 12.1,
+        "ausloesetemp_c": 8.6,
         "cape_max": 0,
         "risiko": "gering",
-        "wind_kt": 23,
-        "wind_dir": 210,
+        "wind_kt": 38,
+        "wind_dir": 230,
         "wind_stark": true
       },
       {
@@ -232,11 +237,11 @@
         "basis_m": null,
         "blau": null,
         "grund": "Auslösetemperatur wird nicht erreicht",
-        "ausloesetemp_c": 13.5,
+        "ausloesetemp_c": 9.4,
         "cape_max": 0,
         "risiko": "gering",
-        "wind_kt": 29,
-        "wind_dir": 189,
+        "wind_kt": 43,
+        "wind_dir": 227,
         "wind_stark": true
       },
       {
@@ -251,12 +256,12 @@
         "basis_m": null,
         "blau": null,
         "grund": "Auslösetemperatur wird nicht erreicht",
-        "ausloesetemp_c": 12.3,
+        "ausloesetemp_c": 10.7,
         "cape_max": 0,
         "risiko": "gering",
-        "wind_kt": 13,
-        "wind_dir": 278,
-        "wind_stark": false
+        "wind_kt": 45,
+        "wind_dir": 221,
+        "wind_stark": true
       },
       {
         "region": "jura_west",
@@ -270,50 +275,50 @@
         "basis_m": null,
         "blau": null,
         "grund": "Auslösetemperatur wird nicht erreicht",
-        "ausloesetemp_c": 9.9,
+        "ausloesetemp_c": 9.2,
         "cape_max": 0,
         "risiko": "gering",
-        "wind_kt": 31,
-        "wind_dir": 220,
+        "wind_kt": 47,
+        "wind_dir": 209,
         "wind_stark": true
       }
     ]
   },
   "briefing": {
-    "headline": "Mittelhohe Bewölkung, Sicht 60 km, Höhen frei",
-    "text": "Wind 081°/3 kt, Böen 4 kt. Sicht 60 km (Vogesen), aufgelockerte mittelhohe Bewölkung, keine tiefen Wolken. Schwarzwaldhöhen, Alb und Jura frei, im Mittelland einzelne Nebelfelder unterhalb der Juraketten. Prognose: ab 16 Uhr bedeckt, ab 20 Uhr Zunahme tiefer Bewölkung, Regenwahrscheinlichkeit nächste 3 h 13 %, ab 23 Uhr einzelne Tropfen nicht ausgeschlossen; keine nutzbare Thermik. DABS Schweiz für Fr 18.12. (Version 3, herausgegeben 12:45 LT): ohne Gebietsnummer (W3286/26) 01:00–00:59 (+1) LT, FL130 bis FL150, Obergrenze Luftraum E über den Alpen FL150.",
-    "lage": "gut"
+    "headline": "Bedeckt, Basis um 1.400 m MSL, ab 10 Uhr Regen",
+    "text": "Wind 137°/8 kt, Böen 10 kt. Bedeckt, Basis um 1.400 m MSL (rund 500 m über Platz), Sicht 33 km (Kettenjura), dunstig. Hornberg und Albtrauf frei, Feldberggipfel im Wolkenrand, Belchen mit Regen. Prognose: ab 10 Uhr Regen wahrscheinlich (100 % in den nächsten 3 h), anhaltend bis in den Abend, Böen bis 30 kt, Wind auf 1.500 m MSL 215°/30 kt. DABS Schweiz für Sa 19.12. (Version 1, herausgegeben am Vortag, 18.12. 15:27 LT): W3286/26 01:00–00:59 (+1) LT, FL130 bis FL150, Obergrenze Luftraum E über den Alpen FL150.",
+    "lage": "maessig"
   },
   "himmel": {
-    "bedeckung_achtel": 5,
-    "wolkenbasis_m": null,
-    "basis_quelle": "unbekannt",
-    "sicht": "gut",
-    "sicht_km": 60,
-    "nebel": "kein",
+    "bedeckung_achtel": 8,
+    "wolkenbasis_m": 1400,
+    "basis_quelle": "kombiniert",
+    "sicht": "maessig",
+    "sicht_km": 33,
+    "nebel": "dunst",
     "nebel_obergrenze_m": null,
     "schneegrenze_m": null,
-    "niederschlag": "kein",
+    "niederschlag": "in_der_ferne",
     "regionen": [
       {
         "region": "platz",
-        "zustand": "Piste trocken, Hornberg frei, Windsack hängt."
+        "zustand": "Hornberg-Rücken (1.050 m MSL) frei, Piste trocken."
       },
       {
         "region": "hotzenwald",
-        "zustand": "Hochfläche frei, Jura im Süden dunstig erkennbar."
+        "zustand": "Juraketten im Süden mit Konturen, Dunst über dem Hochrhein."
       },
       {
         "region": "suedschwarzwald",
-        "zustand": "Feldberg und Belchen frei, Schnee am Feldberg-Skihang, auf 1.350 m MSL am Belchen nur Schneereste; Rheinebene dunstig."
+        "zustand": "Obere Feldberghänge in Wolken- und Niederschlagsschleiern, Rheinebene vom Schauinsland dunstig, Vogesen nicht sichtbar."
       },
       {
         "region": "baar_alb",
-        "zustand": "Baar fast wolkenlos, über Albvorland und Alb aufgelockerte Bewölkung, Albtrauf frei."
+        "zustand": "Bedeckt, Albtrauf frei, Wind am Raichberg SSW 19 kt, Böen 23 kt, Albvorland dunstig."
       },
       {
         "region": "hochrhein_jura",
-        "zustand": "Juraketten frei, Alpen sichtbar; im Mittelland Nebelfelder um 550 m MSL."
+        "zustand": "Jurakämme frei, Hochnebel im Mittelland, Wolkenband im Westen; Hotzenwald-Südrand von Schupfart frei."
       }
     ]
   },
@@ -321,28 +326,30 @@
     {
       "titel": "EDSF – Start Piste 11",
       "key": "https://wsrv.nl/?url=www.lgh-platz.de/cam/cam61.jpg",
-      "bildalter_min": 10,
-      "satz": "Mittelhohe Bewölkung mit Lücken, Jura im Osten erkennbar, Windsack hängt, Piste trocken.",
+      "bildalter_min": 5,
+      "satz": "Bedeckt, Jura im Osten dunstig erkennbar, Windsack schwach aus Ost bis Südost, Piste trocken.",
       "tags": [
-        "bedeckt"
+        "bedeckt",
+        "dunst"
       ],
       "problem": "keins"
     },
     {
       "titel": "EDSF – Flugfeld 1",
       "key": "https://wsrv.nl/?url=www.lgh-platz.de/cam/cam31.jpg",
-      "bildalter_min": 1,
-      "satz": "Altocumulusfeld mit blauen Lücken, Alpen am Horizont angedeutet, Piste trocken.",
+      "bildalter_min": 6,
+      "satz": "Bedeckt, Häuser von Hütten klar, Fernsicht nach Südosten dunstig, Alpen nicht sichtbar.",
       "tags": [
-        "sonnig"
+        "bedeckt",
+        "dunst"
       ],
       "problem": "keins"
     },
     {
       "titel": "EDSF – Flugfeld 3",
       "key": "https://wsrv.nl/?url=www.lgh-platz.de/cam/cam51.jpg",
-      "bildalter_min": 1,
-      "satz": "Wolkenband im Südwesten mit Lücken, Jura nur undeutlich.",
+      "bildalter_min": 6,
+      "satz": "Bedeckt, Kettenjura (33–45 km) mit Konturen erkennbar, Kämme frei.",
       "tags": [
         "bedeckt"
       ],
@@ -351,19 +358,20 @@
     {
       "titel": "EDSF – Blick nach Norden",
       "key": "https://wsrv.nl/?url=www.lgh-platz.de/cam/cam91.jpg",
-      "bildalter_min": 1,
-      "satz": "Hornberg frei, lockere Bewölkung, Zufahrt trocken.",
+      "bildalter_min": 6,
+      "satz": "Hornberg-Rücken frei, Basis über 1.050 m MSL, Zufahrt trocken.",
       "tags": [
-        "sonnig"
+        "bedeckt"
       ],
       "problem": "keins"
     },
     {
       "titel": "Rickenbach Altenschwand 2",
       "key": "https://wsrv.nl/?url=www.ziis.de/cam/mega.jpg",
-      "bildalter_min": 11,
-      "satz": "Jura im Süden dunstig erkennbar, Hotzenwald schneefrei.",
+      "bildalter_min": 16,
+      "satz": "Juraketten (21–33 km) dunstig erkennbar, Alpen nicht sichtbar, kein Schnee.",
       "tags": [
+        "bedeckt",
         "dunst"
       ],
       "problem": "keins"
@@ -371,31 +379,33 @@
     {
       "titel": "Feldberg Seebuck",
       "key": "https://wsrv.nl/?url=www.feldberger-hof.de/static/webcam/fh-webcam.jpg",
-      "bildalter_min": 1,
-      "satz": "Hangkante und Feldbergturm frei, Skihang schneebedeckt, kaum Bewölkung.",
+      "bildalter_min": 6,
+      "satz": "Obere Hänge in Wolken- und Niederschlagsschleiern, Turm nur schwach erkennbar, Hang schneebedeckt.",
       "tags": [
-        "sonnig",
-        "schnee"
+        "tiefe_wolken",
+        "schnee",
+        "niederschlag"
       ],
       "problem": "keins"
     },
     {
       "titel": "Belchen",
       "key": "https://wsrv.nl/?url=belchen.it-wms.com/panorama1_raw.jpg",
-      "bildalter_min": 29,
-      "satz": "Feldberg und Kämme frei, lockere Bewölkung über dem Wiesental, Schneereste am Gipfel.",
+      "bildalter_min": 4,
+      "satz": "Regentropfen, Gipfelwiese nass mit Schneeresten, Fernsicht nicht beurteilbar.",
       "tags": [
-        "sonnig",
-        "schnee"
+        "niederschlag",
+        "bedeckt"
       ],
-      "problem": "keins"
+      "problem": "linse_nass"
     },
     {
       "titel": "Schauinsland (Bergstation)",
       "key": "wtvpict.feratel.com/picture/35/3212.jpeg",
-      "bildalter_min": 8,
-      "satz": "Vogesen am Horizont erkennbar, Rheinebene dunstig, Westrand frei.",
+      "bildalter_min": 13,
+      "satz": "Bedeckt, Schönberg erkennbar, Rheinebene dunstig, Vogesen nicht sichtbar.",
       "tags": [
+        "bedeckt",
         "dunst"
       ],
       "problem": "keins"
@@ -403,19 +413,20 @@
     {
       "titel": "Flugplatz Donaueschingen EDTD",
       "key": "https://wsrv.nl/?url=images-webcams.windy.com/10/1471968410/current/original/1471968410.jpg",
-      "bildalter_min": 2,
-      "satz": "Fast wolkenlos, Randhöhen der Baar frei, Rollwege trocken.",
+      "bildalter_min": 8,
+      "satz": "Bedeckt, Randhöhen der Baar erkennbar, Rollwege trocken.",
       "tags": [
-        "sonnig"
+        "bedeckt"
       ],
       "problem": "keins"
     },
     {
       "titel": "Klippeneck – Panorama",
       "key": "https://wsrv.nl/?url=cam.afu-server.de/Klippeneck-CAM1.jpg",
-      "bildalter_min": 42,
-      "satz": "Aufgelockerte Bewölkung über dem Albvorland, Trauf frei, Fernsicht dunstig.",
+      "bildalter_min": 56,
+      "satz": "Bedeckt und dunstig, Denkingen erkennbar, Schwarzwald nicht sichtbar.",
       "tags": [
+        "bedeckt",
         "dunst"
       ],
       "problem": "keins"
@@ -423,60 +434,45 @@
     {
       "titel": "Raichberg",
       "key": "https://wsrv.nl/?url=images-webcams.windy.com/38/1406140938/current/original/1406140938.jpg",
-      "bildalter_min": 9,
-      "satz": "Aufgelockerte Bewölkung, Albtrauf frei, Vorland weit sichtbar.",
-      "tags": [
-        "sonnig"
-      ],
-      "problem": "keins"
-    },
-    {
-      "titel": "Flugplatz Schupfart",
-      "key": "https://wsrv.nl/?url=flugplatzschupfart.roundshot.com/cams/632/medium",
-      "bildalter_min": 7,
-      "satz": "Hotzenwald-Südrand frei, mittelhohe Bewölkung mit Lücken, Piste trocken.",
-      "tags": [
-        "sonnig"
-      ],
-      "problem": "keins"
-    },
-    {
-      "titel": "Passwang",
-      "key": "https://wsrv.nl/?url=passwang.roundshot.com/cams/1961/medium",
-      "bildalter_min": 8,
-      "satz": "Stark bewölkt, Juraketten frei, Alpen über dem Mittelland sichtbar.",
+      "bildalter_min": 5,
+      "satz": "Bedeckt, Albtrauf frei, Sicht nach Norden über 30 km, Wind SSW 19 kt, Böen 23 kt.",
       "tags": [
         "bedeckt"
       ],
       "problem": "keins"
     },
     {
-      "titel": "Weissenstein",
-      "key": "https://wsrv.nl/?url=hotelweissenstein.roundshot.com/cams/726/medium",
-      "bildalter_min": 7,
-      "satz": "Nebelfelder tief im Mittelland, Alpen sichtbar, Hasenmatt frei mit Schneeresten.",
+      "titel": "Flugplatz Schupfart",
+      "key": "https://wsrv.nl/?url=flugplatzschupfart.roundshot.com/cams/632/medium",
+      "bildalter_min": 9,
+      "satz": "Bedeckt, Hotzenwald-Südrand frei, Hochblauen dunstig erkennbar, Piste trocken.",
       "tags": [
         "bedeckt",
-        "nebel"
+        "dunst"
+      ],
+      "problem": "keins"
+    },
+    {
+      "titel": "Passwang",
+      "key": "https://wsrv.nl/?url=passwang.roundshot.com/cams/1961/medium",
+      "bildalter_min": 4,
+      "satz": "Jurakämme frei, Hochnebel im Mittelland, Alpen schwach erkennbar, Wolkenband im Westen.",
+      "tags": [
+        "bedeckt",
+        "hochnebel"
       ],
       "problem": "keins"
     }
   ],
   "heuberg": {
-    "abgerufen_utc": "2026-12-18T13:30:58+00:00",
+    "abgerufen_utc": "2026-12-19T07:36:04+00:00",
     "a": {
       "ok": true,
       "quelle": "https://airspace.xcontest.org/",
-      "stand_utc": "2026-12-18T06:04:09+00:00",
-      "heute": [
-        "06:00–18:00"
-      ],
+      "stand_utc": "2026-12-19T06:04:03+00:00",
+      "heute": [],
       "naechstes": "21.12. 01:00–06:00",
       "fenster_utc": [
-        [
-          "2026-12-18T05:00:00+00:00",
-          "2026-12-18T17:00:00+00:00"
-        ],
         [
           "2026-12-21T00:00:00+00:00",
           "2026-12-21T05:00:00+00:00"
@@ -486,12 +482,9 @@
       "grund": "Heuberg A (Schiesswarnung): ValueError: Format unbekannt: 15 von 21 Zeilen lesbar"
     },
     "b": {
-      "ok": true,
+      "ok": false,
       "quelle": "https://airspace.xcontest.org/",
-      "stand_utc": "2026-12-18T06:04:09+00:00",
-      "heute": [],
-      "naechstes": null,
-      "fenster_utc": [],
+      "fehler": "Heuberg B (XContest): ValueError: Format unbekannt: keine Aktivierungsliste für ED-R 132 B",
       "cache": {
         "oaid": 932,
         "oalast": "2026-12-17T20:02:35Z",
@@ -503,15 +496,15 @@
   "open_meteo": {
     "prognose": {
       "ok": true,
-      "abgerufen_utc": "2026-12-18T13:26:36+00:00",
-      "alter_min": 4,
+      "abgerufen_utc": "2026-12-19T07:31:02+00:00",
+      "alter_min": 5,
       "zwischenspeicher": true,
       "abruf_fehler": null
     },
     "thermik": {
       "ok": true,
-      "abgerufen_utc": "2026-12-18T13:26:36+00:00",
-      "alter_min": 4,
+      "abgerufen_utc": "2026-12-19T07:31:02+00:00",
+      "alter_min": 5,
       "zwischenspeicher": true,
       "abruf_fehler": null
     }

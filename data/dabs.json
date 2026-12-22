@@ -2,10 +2,10 @@
   "schema_version": 2,
   "parser": 2,
   "quelle": "https://www.skybriefing.com/o/dabs?today",
-  "abgerufen_utc": "2026-12-22T08:01:14+00:00",
+  "abgerufen_utc": "2026-12-22T12:01:01+00:00",
   "datum": "2026-12-22",
-  "version": 2,
-  "stand_utc": "2026-12-22T07:45:00+00:00",
+  "version": 3,
+  "stand_utc": "2026-12-22T11:45:00+00:00",
   "flugtag_bis_utc": "2026-12-22T16:09:12+00:00",
   "filter": "Fluggebiet Hochrhein–Schaffhausen–Birrfeld–Jurasüdfuss–La Chaux-de-Fonds–Ajoie–Basel mit 10 km Marge, Untergrenze unter FL150, bis 30 min nach Sonnenuntergang",
   "leer": false,
@@ -17,15 +17,11 @@
       "gebiet": "LSD12",
       "fenster": [
         [
-          "2026-12-22T07:00:00+00:00",
-          "2026-12-22T11:00:00+00:00"
-        ],
-        [
           "2026-12-22T12:00:00+00:00",
           "2026-12-22T21:00:00+00:00"
         ]
       ],
-      "zeit_roh": "0700 - 1100, 1200 - 2100",
+      "zeit_roh": "1200 - 2100",
       "unten": "GND",
       "oben": "3000m / 9850ft",
       "unten_ft": 0,

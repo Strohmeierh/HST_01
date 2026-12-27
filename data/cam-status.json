@@ -1,12 +1,12 @@
 {
   "halle": {
-    "hash": "e17cc66173621e069f451e92b7268ae8f12bc6f7",
-    "lastChange": 1798352535000,
+    "hash": "49c5342ebab15b6a751d26a8490d3552f39e191f",
+    "lastChange": 1798353129000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=belchen.it-wms.com/panorama1_raw.jpg": {
-    "hash": "e8230cfa5735ca760a18977472e0523d62edd60f",
-    "lastChange": 1798351348000,
+    "hash": "7a2ac518841e8fd6d8e0b10760475e3b5aae20e7",
+    "lastChange": 1798353129000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=cam.afu-server.de/Klippeneck-CAM1.jpg": {
@@ -25,8 +25,8 @@
     "source": "origin"
   },
   "https://wsrv.nl/?url=flugplatzschupfart.roundshot.com/cams/632/medium": {
-    "hash": "c853b341ce03c8b1a9050395d601a5dcf01ab85a",
-    "lastChange": 1798304429000,
+    "hash": "327f5db42deab8e33ab0808c01a03a1209632f69",
+    "lastChange": 1798353107000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=hotelweissenstein.roundshot.com/cams/726/medium": {
@@ -35,13 +35,13 @@
     "source": "origin"
   },
   "https://wsrv.nl/?url=images-webcams.windy.com/10/1471968410/current/original/1471968410.jpg": {
-    "hash": "13145be40ebdd49db436f45a7bd07878e75cb78a",
-    "lastChange": 1798352542000,
+    "hash": "0eff73f7282f89a412fea5925ba0a8665192959b",
+    "lastChange": 1798353143000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=images-webcams.windy.com/38/1406140938/current/original/1406140938.jpg": {
-    "hash": "cf7da8e69a008cda8e41477ea43781d589006270",
-    "lastChange": 1798352636000,
+    "hash": "4b2e0a846edf878b3d1d060101eedb3289188dcd",
+    "lastChange": 1798353222000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=passwang.roundshot.com/cams/1961/medium": {
@@ -50,38 +50,38 @@
     "source": "origin"
   },
   "https://wsrv.nl/?url=roussis.ch/webcam/snapshot2.jpg": {
-    "hash": "9d87ad0652de8eedf5f2f5215d4dfa5a4de3fd24",
-    "lastChange": 1798352984000,
+    "hash": "86acbe51e9177a28539022b211e68ab3694df136",
+    "lastChange": 1798353284000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=sfg-reiselfingen.de/webcam/snapshot.jpg": {
-    "hash": "lm:1798352977000",
-    "lastChange": 1798352977000,
+    "hash": "lm:1798353339000",
+    "lastChange": 1798353339000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=sfg-reiselfingen.de/webcam/snapshot1.jpg": {
-    "hash": "lm:1798352980000",
-    "lastChange": 1798352980000,
+    "hash": "lm:1798353341000",
+    "lastChange": 1798353341000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=stellplatz-freiburg.de/uploads/webcam/webcam.jpg": {
-    "hash": "bc30e5f34418dd0b6f1140c46e5895e0138b801d",
-    "lastChange": 1798353002000,
+    "hash": "40de57d9e3df55280c0639dda9abc35c157dbfc5",
+    "lastChange": 1798353302000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=webcam-gewerbepark.ftp-land-in-sicht.de/snap_c1.jpg": {
-    "hash": "242896fe635cdfc8b86af52f099914b0fa784fba",
-    "lastChange": 1798353034000,
+    "hash": "1fbaae91882952ae68e9f92f3bff69ec97ab9f85",
+    "lastChange": 1798353334000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=webcam.datacreate.de/feldbergblick/webcam-feldbergblick.jpg": {
-    "hash": "59cbc95779e67bd23734c411ff6e16a5b72be6af",
-    "lastChange": 1798353005000,
+    "hash": "10e5f0186280ed377bd4ae95d048f94c677629e1",
+    "lastChange": 1798353243000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=webcam.endenburg.info/aktuell_image.php": {
-    "hash": "9237db4bccba7149625908103f5754b9aa9b1f33",
-    "lastChange": 1798352965833,
+    "hash": "cd1630a286353a7bf2d26cb36843976167529771",
+    "lastChange": 1798353268246,
     "source": "bot"
   },
   "https://wsrv.nl/?url=www.feldberger-hof.de/static/webcam/fh-webcam.jpg": {
@@ -90,8 +90,8 @@
     "source": "origin"
   },
   "https://wsrv.nl/?url=www.lgh-platz.de/cam/cam21.jpg": {
-    "hash": "cd26e89680b899eb6ba6fb4244880bebc6eb5d83",
-    "lastChange": 1798352605000,
+    "hash": "9cc5c4e947f866da0ee070ae9923b4e2d020c4ce",
+    "lastChange": 1798353208000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=www.lgh-platz.de/cam/cam31.jpg": {
@@ -120,23 +120,23 @@
     "source": "origin"
   },
   "https://wsrv.nl/?url=www.notschrei-loipe.de/notschrei-loipe.jpg": {
-    "hash": "a76ea6d520fe1df3f271e6a39008dbff668267c5",
-    "lastChange": 1798353003000,
+    "hash": "2451cd09f09efe9119006c3198795bd5897bb215",
+    "lastChange": 1798353303000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=www.officekomplett.com/wp-content/webcam/haus.jpg": {
-    "hash": "18c324ac0e720089f89883e7ac6e1f3a309590fd",
-    "lastChange": 1798353004000,
+    "hash": "570b260b2849f51cd4056a4e092de0bf0a8c2f25",
+    "lastChange": 1798353243000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=www.schopfheim.de/webcam/gersbach/video.jpg": {
-    "hash": "f4e4bde3cb36e22aba6c5171e167a303f93b15fc",
-    "lastChange": 1798353008000,
+    "hash": "726f15a53823640ca226f2197ee831cce5e26ac4",
+    "lastChange": 1798353307000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=www.wetterstation-badenweiler.de/cam.jpg": {
-    "hash": "684c99ff079728157b7a8291311d6c12f139a18b",
-    "lastChange": 1798353020000,
+    "hash": "adf886f58f04572f5857168f2a985ae075e2880c",
+    "lastChange": 1798353329000,
     "source": "origin"
   },
   "https://wsrv.nl/?url=www.ziis.de/cam/current_WE.jpg": {

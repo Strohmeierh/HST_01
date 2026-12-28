@@ -1974,21 +1974,25 @@ def edr_text(edr: dict) -> str:
 # XContest airspace API (no key; based on NOTAM). Both are unofficial extracts: the page says so and links AUP and
 # NOTAM. Not used: sichtflug.app (its terms forbid automated reading without written consent, checked 16.11.).
 # Sector A falls back to XContest when the table has no row for today or cannot be read (see heuberg_block).
+# 28.12.2026, both sectors «nicht auswertbar» for days: typos in rows of other days no longer cost A today's row, and
+# a sector missing in XContest's activation map is read as documented (no activation, see _hb_xc_fenster).
 # The model does not get these data; the page shows them as computed here.
 HB_A_URL = "https://www.stetten-akm.de/gemeinde/stetten-und-bundeswehr/aktuelle-schiesswarnungen"
 HB_A_START = "für den Truppenübungsplatz Heuberg</span>"
 HB_A_END = "für die Standortschießanlage und den Standortübungsplatz</span>"
-HB_A_ROW_RE = re.compile(r"<tr><td>Heuberg</td><td>(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag), "
-                         r"(\d{2})\.(\d{2})\.(\d{4})</td><td>(?:(\d{2}):(\d{2}) Uhr bis (\d{2}):(\d{2}) Uhr"
-                         r"|(Kein Schie(?:ß|ss|&szlig;)en))</td></tr>")
 HB_WOCHENTAGE = ("Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag")
+HB_A_DATUM_RE = re.compile(rf"({'|'.join(HB_WOCHENTAGE)}),? ?([0-9]{{1,2}})\. ?([0-9]{{1,2}})\. ?([0-9]+)")
+HB_A_TAG_MONAT_RE = re.compile(r"(?<![0-9])([0-9]{1,2}) ?\. ?([0-9]{1,2})(?![0-9])")
+HB_A_KEIN_RE = re.compile(r"Kein Schie(?:ß|ss)en", re.I)
+HB_A_ZEIT_RE = re.compile(r"([0-9]{2}):([0-9]{2}) Uhr bis ([0-9]{2}):([0-9]{2}) Uhr")
 HB_XC_API = "https://airspace.xcontest.org/api/v6"
 HB_XC_PAGE = "https://airspace.xcontest.org/"
 HB_XC_NAME = "Airspace - automatic"
 # sector: persistent id, text its name must contain, name in messages, key in the airspace-id cache («airid» is B,
-# the only key before 30.11.2026, so the cache of older records still counts)
-HB_XC_SEKTOREN = {"a": ("5-EDR132A", "132A", "ED-R 132 A", "airid_a"),
-                  "b": ("5-EDR132B", "132B", "ED-R 132 B", "airid")}
+# the only key before 30.11.2026, so the cache of older records still counts), key of «activation-controlled» there
+HB_XC_SEKTOREN = {"a": ("5-EDR132A", "132A", "ED-R 132 A", "airid_a", "gesteuert_a"),
+                  "b": ("5-EDR132B", "132B", "ED-R 132 B", "airid", "gesteuert")}
+HB_A_MAX_ZEICHEN = 50_000                  # length of the table's section (28.12.2026: 4800 characters)
 HB_XC_MAX_ALTER = timedelta(hours=48)      # an activation stand up to this old counts as current (see HeubergXc)
 HB_XC_MAX_VORAUS = timedelta(minutes=10)   # a stand at most this far in the future still counts (clock skew)
 
@@ -2001,9 +2005,90 @@ def _xc_get(session, path: str):
     return r.json()
 
 
+class HeubergUnklar(ValueError):
+    """The municipality's table is readable as such, but not what it says for today (see heuberg_block)."""
+
+
+def _hb_zelle(roh: str) -> str:
+    """Plain text of a table cell: no tags, no entities, no invisible characters, single spaces."""
+    s = html.unescape(re.sub(r"<[^>]*>", "", re.sub(r"<br\b[^>]*>", " ", roh, flags=re.I)))
+    return re.sub(r"\s+", " ", re.sub("[\u200b\ufeff\u00ad]", "", s)).strip()
+
+
+def _hb_zellen(row: str, tag: str):
+    """Texts of all <td> or <th> cells of a table row; None if one of them is not closed."""
+    cells = re.findall(rf"<{tag}(?:\s[^>]*)?>(.*?)</{tag}\s*>", row, re.I | re.S)
+    return [_hb_zelle(c) for c in cells] if len(cells) == len(re.findall(rf"<{tag}[\s>]", row, re.I)) else None
+
+
+def _hb_zeilen(sec: str) -> list:
+    """Date and time cell of every data row as text. The layout must be exactly the known one, so that a change of the
+    page is noticed; what the cells say is judged row by row in heuberg_a."""
+    if len(sec) > HB_A_MAX_ZEICHEN:   # also keeps the expressions below fast on broken pages
+        raise ValueError(f"Format unbekannt: Abschnitt mit {len(sec)} Zeichen zu lang")
+    rows = re.findall(r"<tr(?:\s[^>]*)?>(.*?)</tr\s*>", sec, re.I | re.S)
+    n_rows = len(re.findall(r"<tr[\s>]", sec, re.I))
+    if len(rows) != n_rows:
+        raise ValueError(f"Format unbekannt: {len(rows)} von {n_rows} Zeilen lesbar")
+    out = []
+    for row in rows:
+        kopf, cells = _hb_zellen(row, "th"), _hb_zellen(row, "td")
+        if kopf == ["Standort", "Datum", "Uhrzeit"] and cells == []:
+            continue
+        if kopf != [] or not cells or len(cells) != 3 or cells[0] != "Heuberg":   # never skip an unknown <th> row
+            raise ValueError("Format unbekannt: Tabellenzeile mit anderem Aufbau")
+        out.append((cells[1], cells[2]))
+    if len(out) < 7:
+        raise ValueError(f"Format unbekannt: nur {len(out)} Tabellenzeilen")
+    return out
+
+
+def _hb_datum(text: str, today: date):
+    """(date or None, uncertain, could be today) of a date cell. A date that does not fit its weekday is never
+    silently trusted; without a date the row could be today's if its weekday is unknown or today's, or if it names
+    today's day and month («Dienstag, 28.12.2026» on Monday, 28.12.2026)."""
+    wd = next((w for w in HB_WOCHENTAGE if text.startswith(w)), None)
+    evtl_heute = wd in (None, HB_WOCHENTAGE[today.weekday()]) or any(
+        (int(t), int(mo)) == (today.day, today.month) for t, mo in HB_A_TAG_MONAT_RE.findall(text))
+    m = HB_A_DATUM_RE.fullmatch(text)
+    if not m:
+        return None, False, evtl_heute
+    wd, dd, mm, yyyy = m.groups()
+
+    def tag(year: int):
+        try:
+            d = date(year, int(mm), int(dd))
+        except ValueError:
+            return None
+        return d if HB_WOCHENTAGE[d.weekday()] == wd else None
+
+    d = tag(int(yyyy)) if len(yyyy) == 4 else None
+    if d and abs((d - today).days) <= 60:   # the table covers about three weeks; «28.12.2020» was a Monday as well
+        return d, False, False
+    # typo in the year («Freitag, 20.11.2025» in week 47/2026, «26.12.20262»): accepted only if day, month and
+    # weekday fit exactly one year around today and the date is near today - and then marked as uncertain
+    nah = [d for d in map(tag, (today.year - 1, today.year, today.year + 1)) if d and abs((d - today).days) <= 14]
+    return (nah[0], True, False) if len(nah) == 1 else (None, False, evtl_heute)
+
+
+def _hb_angabe(text: str):
+    """What a time cell announces, as fields of the record; None if unreadable."""
+    if HB_A_KEIN_RE.fullmatch(text):
+        return {"kein_schiessen": True}
+    m = HB_A_ZEIT_RE.fullmatch(text)
+    if not m:
+        return None
+    h1, m1, h2, m2 = m.groups()
+    if (h1, m1) < (h2, m2) <= ("24", "00") and m1 < "60" and m2 < "60":   # two-digit strings compare like numbers
+        return {"von": f"{h1}:{m1}", "bis": f"{h2}:{m2}"}
+    return None
+
+
 def heuberg_a(session, now: datetime) -> dict:
-    """Shooting times of today and the following days from the municipality's table. Raises on an unknown layout;
-    a row whose weekday does not match its date is never silently trusted."""
+    """Shooting times of today and the following days from the municipality's table. Raises on an unknown layout, and
+    HeubergUnklar whenever today's row is not clear. Since 28.12.2026 a typo in a row of another day (seen:
+    «26.12.20262», a trailing &nbsp;) no longer rejects the whole table; rows that stay unreadable are counted in
+    zeilen_unlesbar."""
     r = session.get(HB_A_URL, timeout=20, headers={"User-Agent": UA})
     r.raise_for_status()
     if len(r.content) > 5_000_000:
@@ -2013,40 +2098,40 @@ def heuberg_a(session, now: datetime) -> dict:
     if a < 0 or b < a:
         raise ValueError("Format unbekannt: Abschnitt Truppenübungsplatz Heuberg fehlt")
     sec = page[a:b]
-    # every table row except the header rows (<th>) must be readable, also rows with attributes
-    n_rows = len(re.findall(r"<tr[\s>]", sec, re.I)) - len(re.findall(r"<tr[^>]*>\s*<th", sec, re.I))
-    rows = HB_A_ROW_RE.findall(sec)
-    if n_rows < 7 or len(rows) != n_rows:
-        raise ValueError(f"Format unbekannt: {len(rows)} von {n_rows} Zeilen lesbar")
     today = now.astimezone(TZ).date()
-    tage = []
-    for wd, dd, mm, yyyy, h1, m1, h2, m2, kein in rows:
-        unsicher = False
-        try:
-            d = date(int(yyyy), int(mm), int(dd))
-        except ValueError:
-            continue
-        if HB_WOCHENTAGE[d.weekday()] != wd:
-            # typo in the year («Freitag, 20.11.2025» in week 47/2026): accepted only if day, month and weekday fit
-            # the current year and the date is near today - and then marked as uncertain
-            try:
-                d2 = date(today.year, int(mm), int(dd))
-            except ValueError:
-                continue
-            if HB_WOCHENTAGE[d2.weekday()] != wd or abs((d2 - today).days) > 14:
-                continue
-            d, unsicher = d2, True
-        if kein:
-            tage.append({"datum": d.isoformat(), "kein_schiessen": True, "unsicher": unsicher})
-        elif (h1, m1) < (h2, m2) <= ("24", "00") and m1 < "60" and m2 < "60":   # two-digit strings compare like numbers
-            tage.append({"datum": d.isoformat(), "von": f"{h1}:{m1}", "bis": f"{h2}:{m2}", "unsicher": unsicher})
-        else:   # announced shooting with an unreadable time span: never drop it silently
-            raise ValueError(f"Format unbekannt: Schiesszeit {h1}:{m1}–{h2}:{m2} am {d:%d.%m.} unlesbar")
-    heute = [t for t in tage if t["datum"] == today.isoformat()]
+    tage, unlesbar = [], 0
+    zweifel = vielleicht = False   # today's row is uncertain / a row without a date could be today's
+    for datum, zeit in _hb_zeilen(sec):
+        d, unsicher, evtl_heute = _hb_datum(datum, today)
+        angabe = _hb_angabe(zeit)
+        if d is None or angabe is None:
+            unlesbar += 1
+        if d is not None:
+            tage.append((d, angabe, unsicher))
+            if angabe is None and d == today - timedelta(days=1):   # could be a time span past midnight
+                zweifel = True
+        elif evtl_heute or angabe != {"kein_schiessen": True}:   # an announcement without a date can always be today's
+            zweifel = vielleicht = True
+    heute = [(angabe, unsicher) for d, angabe, unsicher in tage if d == today]
     if len(heute) > 1:
-        raise ValueError("Format unbekannt: mehrere Zeilen für heute")
-    return {"ok": True, "quelle": HB_A_URL, "heute": heute[0] if heute else None,
-            "folgetage": [t for t in tage if today.isoformat() < t["datum"] <= (today + timedelta(days=7)).isoformat()]}
+        raise HeubergUnklar("Format unbekannt: mehrere Zeilen für heute")
+    if heute and heute[0][0] is None:   # announced for today but unreadable: never drop it silently
+        raise HeubergUnklar("Format unbekannt: Angabe für heute unlesbar")
+    if not heute and vielleicht:
+        raise HeubergUnklar("Format unbekannt: Zeile ohne lesbares Datum, evtl. für heute")
+    if not heute and any(t[0] < today for t in tage) and any(t[0] > today for t in tage):
+        # a gap: today's row may carry a valid but wrong date; a table that ends before or starts after today is no gap
+        raise HeubergUnklar("Zeile für heute fehlt, obwohl die Tabelle Tage davor und danach nennt")
+
+    def eintrag(d, angabe, unsicher):
+        return {"datum": d.isoformat(), **angabe, "unsicher": unsicher}
+
+    res = {"ok": True, "quelle": HB_A_URL,
+           "heute": eintrag(today, heute[0][0], heute[0][1] or zweifel) if heute else None,
+           "folgetage": [eintrag(*t) for t in tage if t[1] and today < t[0] <= today + timedelta(days=7)]}
+    if unlesbar:
+        res["zeilen_unlesbar"] = unlesbar
+    return res
 
 
 def _hb_xc_datei(session, now: datetime):
@@ -2071,15 +2156,44 @@ def _hb_xc_datei(session, now: datetime):
     return f, oaid, upd
 
 
-def _hb_xc_fenster(acts, airid: int, name: str, upd: datetime, now: datetime) -> dict:
+def _hb_xc_gueltig_bis(valid, now: datetime):
+    """End of the coverage without a gap from now on, from «valid» of the activations file (half-open: start <= t <
+    stop); None if now is not covered."""
+    spans = [(parse_iso(v[0]), parse_iso(v[1])) for v in (valid if isinstance(valid, list) else [])
+             if isinstance(v, list) and len(v) == 2]
+    ende = None   # starts with the intervals that contain now
+    for a, b in sorted((a, b) for a, b in spans if a and b and a < b):
+        if a <= now < b or (ende and a <= ende):
+            ende = max(ende or b, b)
+    return ende
+
+
+def _hb_xc_fenster(acts, airid: int, name: str, upd: datetime, now: datetime, gesteuert) -> dict:
     """Record of one sector from XContest's activation list; the page computes the status from fenster_utc."""
     act = acts.get("activations") if isinstance(acts, dict) else None
-    # a missing entry means «always active» in XContest's documentation: never read it as «no window»
-    if not isinstance(act, dict) or not isinstance(act.get(str(airid)), list):
+    if not isinstance(act, dict):
+        raise ValueError("Format unbekannt: Aktivierungsliste fehlt")
+    # A missing entry (28.12.2026: both sectors, each since its last window had ended) means «no activation», but only
+    # under the conditions of the documentation (API v6, 4.3, 4.4, 5.1): the airspace is activation-controlled (key
+    # «activations» in the data file; without it the airspace is always active) and the time lies in «valid» of this
+    # file, where the list is complete. The page shows the record for hours, so «valid» must cover the rest of the
+    # flying day; a recent stand as in _hb_xc_datei is not enough here. Otherwise: no statement.
+    kein_eintrag = str(airid) not in act
+    if gesteuert is False or (kein_eintrag and gesteuert is not True):
+        raise ValueError(f"{name} bei XContest nicht als aktivierungsgesteuert bekannt")
+    ende = sun_times(now.astimezone(TZ).date())[1] + timedelta(minutes=DABS_AFTER_SUNSET_MIN)
+    gueltig = _hb_xc_gueltig_bis(acts.get("valid"), now)
+    if kein_eintrag and (gueltig is None or gueltig <= max(now, ende)):
+        # the end shows how far the data reach; short, because run_briefing clips its messages at 160 characters
+        bis = f" (gültig bis {iso(gueltig).replace('+00:00', 'Z')})" if gueltig else ""
+        raise ValueError(f"{name} ohne Eintrag, "
+                         f"Abdeckung der Aktivierungsdaten reicht nicht bis Ende des Flugtags{bis}")
+    liste = [] if kein_eintrag else act[str(airid)]
+    if not isinstance(liste, list):
         raise ValueError(f"Format unbekannt: keine Aktivierungsliste für {name}")
     windows = []
-    for w in act[str(airid)]:
-        a, b = (parse_iso(w[0]), parse_iso(w[1])) if isinstance(w, list) and len(w) == 2 else (None, None)
+    for w in liste:   # an optional third element overrides the heights (documentation 3.5); the page shows none
+        a, b = (parse_iso(w[0]), parse_iso(w[1])) if isinstance(w, list) and len(w) in (2, 3) else (None, None)
         if not a or not b or b <= a:
             raise ValueError("Format unbekannt: Zeitfenster unlesbar")
         windows.append((a, b))
@@ -2102,19 +2216,21 @@ def _hb_xc_fenster(acts, airid: int, name: str, upd: datetime, now: datetime) ->
             "heute": [span(a, b) for a, b in heute],
             "naechstes": span(*later[0], with_date=True) if later else None,
             # the page computes «aktiv bis/ab» from these with the time of display (user, 16.11.: only the current status)
-            "fenster_utc": [[iso(a), iso(b)] for a, b in windows if b > now][:12]}
+            "fenster_utc": [[iso(a), iso(b)] for a, b in windows if b > now][:12],
+            **({"kein_eintrag": True} if kein_eintrag else {})}
 
 
 class HeubergXc:
     """ED-R 132 A and B from XContest in one run: the files list and the activations are fetched at most once, the
-    data file (~1 MB; XContest asks to be gentle) only when an airspace id is not cached, and then both ids are
-    taken from it. A failed shared step fails every sector asked for, without a new request; a sector's own
-    problem (id, activation list, windows) never touches the other sector."""
+    data file (~1 MB; XContest asks to be gentle) only when an airspace id is not cached or (since 28.12.2026) when a
+    sector has no entry and it is not cached whether it is activation-controlled; then both are taken from it for both
+    sectors. A failed shared step fails every sector that needs it, without a new request; a sector's own problem (id,
+    activation list, windows) never touches the other sector."""
 
     def __init__(self, session, now: datetime, cache):
         self.session, self.now = session, now
         self.cache_alt = cache if isinstance(cache, dict) else {}
-        self.ids, self.id_fehler, self.schritte = {}, {}, {}
+        self.ids, self.gesteuert, self.id_fehler, self.schritte = {}, {}, {}, {}
 
     def _einmal(self, name: str, fn):
         """Runs a shared step once; its result or its exception counts for both sectors."""
@@ -2130,46 +2246,62 @@ class HeubergXc:
 
     def _datei(self):
         f, oaid, upd = _hb_xc_datei(self.session, self.now)
-        c = self.cache_alt
-        if c.get("oaid") == oaid and c.get("oalast") == f.get("oalast_update"):   # file unchanged: ids still valid
-            for teil, (_, _, _, key) in HB_XC_SEKTOREN.items():
+        c, oalast = self.cache_alt, f.get("oalast_update")
+        if c.get("oaid") == oaid and isinstance(oalast, str) and oalast and c.get("oalast") == oalast:
+            # file unchanged: ids still valid
+            for teil, (_, _, _, key, key_g) in HB_XC_SEKTOREN.items():
                 if isinstance(c.get(key), int) and not isinstance(c.get(key), bool):
                     self.ids[teil] = c[key]
-        return oaid, upd, f.get("oalast_update")
+                if isinstance(c.get(key_g), bool):
+                    self.gesteuert[teil] = c[key_g]
+        return oaid, upd, oalast
 
     def _ids_aus_daten(self, oaid: int):
-        """Both ids from the data file; a sector without a unique entry gets its message instead of an id."""
+        """Both ids and whether they are activation-controlled, from the data file; a sector without a unique entry
+        gets its message instead."""
         data = _xc_get(self.session, f"data/{oaid}")
         spaces = (data.get("airspaces") or []) if isinstance(data, dict) else []
-        for teil, (pid, kurz, name, _) in HB_XC_SEKTOREN.items():
+        for teil, (pid, kurz, name, _, _) in HB_XC_SEKTOREN.items():
             hits = [x for x in spaces if isinstance(x, dict) and x.get("persistentid") == pid]
             airid = hits[0].get("airid") if len(hits) == 1 else None
             self.ids.pop(teil, None)   # the data file outranks the cache
+            self.gesteuert.pop(teil, None)
             if len(hits) != 1 or kurz not in str(hits[0].get("name")):
                 self.id_fehler[teil] = f"Format unbekannt: {name} nicht eindeutig gefunden"
             elif not isinstance(airid, int) or isinstance(airid, bool):
                 self.id_fehler[teil] = "Format unbekannt: airid fehlt"
             else:
                 self.ids[teil] = airid
+                # always [] in v6 if activation-controlled; absent, null or anything unknown: no statement possible
+                self.gesteuert[teil] = isinstance(hits[0].get("activations"), list)
+
+    def _nachladen(self, teil: str, oaid: int):
+        self._einmal("data", lambda: self._ids_aus_daten(oaid))
+        if teil not in self.ids:
+            raise ValueError(self.id_fehler.get(teil, "Format unbekannt: airid fehlt"))
 
     def sektor(self, teil: str) -> dict:
         """Record of sector «a» or «b»; raises if XContest has nothing current and readable for it."""
         oaid, upd, _ = self._einmal("files", self._datei)
         if teil not in self.ids:
-            self._einmal("data", lambda: self._ids_aus_daten(oaid))
-            if teil not in self.ids:
-                raise ValueError(self.id_fehler.get(teil, "Format unbekannt: airid fehlt"))
+            self._nachladen(teil, oaid)
         acts = self._einmal("activations", lambda: _xc_get(self.session, f"activations/{oaid}"))
-        return _hb_xc_fenster(acts, self.ids[teil], HB_XC_SEKTOREN[teil][2], upd, self.now)
+        act = acts.get("activations") if isinstance(acts, dict) else None
+        if teil not in self.gesteuert and isinstance(act, dict) and str(self.ids[teil]) not in act:
+            self._nachladen(teil, oaid)   # cache from before 28.12.2026: needed only to read a missing entry
+        return _hb_xc_fenster(acts, self.ids[teil], HB_XC_SEKTOREN[teil][2], upd, self.now,
+                              self.gesteuert.get(teil))
 
     def cache(self):
-        """Airspace ids for the next run («airid» = B as before, «airid_a»); None without the files list or ids."""
+        """Airspace ids for the next run («airid» = B as before, «airid_a») and whether they are activation-controlled
+        («gesteuert», «gesteuert_a»); None without the files list or ids."""
         ok, value = self.schritte.get("files", (False, None))
         ids = {HB_XC_SEKTOREN[t][3]: self.ids[t] for t in ("b", "a") if t in self.ids}
         if not ok or not ids:
             return None
         oaid, _, oalast = value
-        return {"oaid": oaid, "oalast": oalast, **ids}
+        known = {HB_XC_SEKTOREN[t][4]: self.gesteuert[t] for t in ("b", "a") if t in self.ids and t in self.gesteuert}
+        return {"oaid": oaid, "oalast": oalast, **ids, **known}
 
 
 def heuberg_block(session, now: datetime, prev, attempt, errors: list) -> dict:
@@ -2181,8 +2313,17 @@ def heuberg_block(session, now: datetime, prev, attempt, errors: list) -> dict:
     prev = prev if isinstance(prev, dict) else {}
     prev_b = prev.get("b") if isinstance(prev.get("b"), dict) else {}
     xc = HeubergXc(session, now, prev_b.get("cache"))
+    unklar = []
+
+    def tabelle(*args):
+        try:
+            return heuberg_a(*args)
+        except HeubergUnklar as e:   # remembered for the fallback below; attempt() reports it like any other error
+            unklar.append(e)
+            raise
+
     hb, label_a = {"abgerufen_utc": iso(now)}, "Heuberg A (Schiesswarnung)"
-    for part, label, fn, args in (("a", label_a, heuberg_a, (session, now)),
+    for part, label, fn, args in (("a", label_a, tabelle, (session, now)),
                                   ("b", "Heuberg B (XContest)", xc.sektor, ("b",))):
         n_err = len(errors)
         res = attempt(label, fn, *args)
@@ -2190,9 +2331,13 @@ def heuberg_block(session, now: datetime, prev, attempt, errors: list) -> dict:
             "ok": False, "quelle": HB_A_URL if part == "a" else HB_XC_PAGE,
             "fehler": errors[-1] if len(errors) > n_err else "unbekannt"}
     a = hb["a"]
+    # In the fallback XContest decides alone if the table does not reach today or cannot be read at all. If the table is
+    # readable but unclear for today (HeubergUnklar), it may announce shooting: then XContest counts only with a window
+    # for today, never as «nicht aktiv gemeldet» (28.12.2026); otherwise A stays the table's error.
     if a.get("ok") is not True or a.get("heute") is None:
         res = attempt("Heuberg A (XContest)", xc.sektor, "a")
-        if res is not None:   # marked with its reason; the record of the normal case keeps its format
+        if res is not None and (not unklar or res["heute"]):
+            # marked with its reason; the record of the normal case keeps its format
             hb["a"] = {**res, "rueckfall": True,
                        "grund": a.get("fehler") if a.get("ok") is not True else f"{label_a}: keine Zeile für heute"}
     cache = xc.cache()

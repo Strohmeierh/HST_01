@@ -328,7 +328,7 @@
     .da-alt { font-size: 0.78rem; font-weight: 600; color: #f87171; padding: 6px 0 0; }   /* wie die Kopfzeile des Wetterfelds ab 30 min */
     .da-rech { font-size: 0.86rem; line-height: 1.5; margin-top: 3px; }
     .da-rech b { white-space: nowrap; }
-    #da-modal-content sup { font-size: 0.72em; line-height: 0; }
+    #da-modal-content sup, #pa-modal-content sup { font-size: 0.72em; line-height: 0; }
     .da-faust { font-size: 0.74rem; line-height: 1.5; color: var(--text-muted); margin-bottom: 6px; }   /* Faustformel: gedämpft, die Kachel zeigt den exakten Wert */
     .da-faust b { font-weight: 600; white-space: nowrap; }
 
@@ -1548,6 +1548,22 @@
         </div>
         <div class="brf-modal-actions">
           <button class="top-btn" id="da-modal-close2" type="button">Schliessen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Druckhöhe: Rechenweg des Streckenrechners (Inhalt, Öffnen und Schliessen in perf/perf-ui.js, Wunsch 28.12.2026) -->
+  <div class="brf-modal" id="pa-modal" role="dialog" aria-modal="true" aria-label="Rechenweg Druckhöhe">
+    <div class="brf-modal-backdrop"></div>
+    <div class="brf-modal-card">
+      <h3>Rechenweg Druckhöhe
+        <button class="lightbox-close" id="pa-modal-close" type="button" aria-label="Schliessen">×</button>
+      </h3>
+      <div class="brf-modal-body">
+        <div id="pa-modal-content"></div>
+        <div class="brf-modal-actions">
+          <button class="top-btn" id="pa-modal-close2" type="button">Schliessen</button>
         </div>
       </div>
     </div>
@@ -5436,8 +5452,8 @@ load();
   </script>
 
   <!-- Start-/Landestreckenrechner (Kurzzeile #perf-box mit der Rollstrecke unter der Ampel, Karte #perf-card darin): erst Rechenkern, dann Anzeige. ?v= bei jeder Änderung an perf/*.js in beiden Zeilen erhöhen. -->
-  <script defer src="perf/perf.js?v=11"></script>
-  <script defer src="perf/perf-ui.js?v=11"></script>
+  <script defer src="perf/perf.js?v=12"></script>
+  <script defer src="perf/perf-ui.js?v=12"></script>
 
   <!-- GoatCounter: cookielose Aufruf-Statistik (strohmeierh.goatcounter.com) -->
   <!-- Pfad-Präfix: Unter edsf.strowa.ch wäre der Pfad nur "/" (wie bei LSZK). Mit Präfix zählt EDSF weiter als /HST_01/ wie vor dem Domainwechsel (16.11.2026). -->

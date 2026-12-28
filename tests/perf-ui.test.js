@@ -890,8 +890,8 @@ test('Tabellenausschnitt: CSS – eigene Klassen (keine Doppelung mit dem Karten
   assert.ok(css.indexOf('.perf-steps .perf-afm thead th {') > css.indexOf('.perf-steps thead th {'));
 });
 
-test('Version: perf.js, perf-ui.js und index.html stimmen überein (VERSION 11); Kern als PerfCore', () => {
-  assert.equal(ui.VERSION, 11);
+test('Version: perf.js, perf-ui.js und index.html stimmen überein (VERSION 12); Kern als PerfCore', () => {
+  assert.equal(ui.VERSION, 12);
   assert.equal(core.VERSION, ui.VERSION);
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const m1 = html.match(/<script defer src="perf\/perf\.js\?v=(\d+)"><\/script>/);

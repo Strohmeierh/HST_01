@@ -34,6 +34,9 @@
    VERSION 12 (Wunsch des Benutzers vom 28.12.2026): Die Druckhöhe in der Zeile Messwerte und bei den Eingaben im
    Rechenweg ist ein Knopf mit "?" und öffnet das Fenster #pa-modal der Seite mit ihrer Herleitung (paHelpHtml, dieselben
    Zahlen wie die Karte). Fehlt das Fenster (alte Seite aus dem Cache), bleibt sie reiner Text.
+   VERSION 13 (Wunsch des Benutzers vom 28.12.2026): Bei der Landung heisst die zweite Strecke "gesamt ab 15 m Höhe" statt
+   "über 15 m" (sie wurde als zweite Rollstrecke gelesen) und der Rechenweg nennt den Flug bis zum
+   Aufsetzen als eigene Zeile (flightRows). Der Start, die Zahlen und die Farben sind unverändert.
    Browser: window.EdsfPerf = { update, version, _tick }. Node: reine Funktionen für die Tests.
    VERSION gleich dem ?v= in index.html und in perf/perf.js halten.
    Browsercode in ES2015, ohne Optional Chaining, Nullish Coalescing und Lookbehind. */
@@ -46,7 +49,7 @@
 }(typeof self !== 'undefined' ? self : this, function (core) {
   'use strict';
 
-  var VERSION = 12;
+  var VERSION = 13;
 
   var STALE_MIN = 45;          // Messwerte älter: keine Zahlen
   var FUTURE_MIN = 5;          // Messzeit weiter in der Zukunft: keine Zahlen
@@ -101,6 +104,12 @@
     // Legende über dem Tabellenausschnitt (VERSION 10), nach «AFM-Tabelle in m: »; blau ist auch eine direkt abgelesene
     // Zeile oder Spalte (genau auf einem Tabellenwert, unter der Tabelle, über dem grössten Tabellenwind)
     calcAfm: 'oben Rollstrecke, unten über 15&nbsp;m, blau die Eingabe oder der abgelesene Wert',
+    // Landung: die zweite Strecke gilt aus 15 m Höhe bis zum Stillstand, sie ist keine zweite Rollstrecke (VERSION 13)
+    calcAfmLanding: 'oben Rollstrecke, unten gesamt ab 15&nbsp;m Höhe, blau die Eingabe oder der abgelesene Wert',
+    landTotal: 'gesamt ab 15&nbsp;m Höhe',
+    landTotalBr: 'gesamt ab<br>15&nbsp;m Höhe',   // als Spaltentitel und unter der Zahl: fester Umbruch, sonst wird die Spalte zu breit
+    landFlight: 'davon Flug ab 15&nbsp;m Höhe bis zum Aufsetzen',
+    landSameRoll: 'Die Rollstrecke ist in beiden Werten dieselbe.',
     // Fenster zur Druckhöhe (paHelpHtml): ohne Rechnung, warum die Handrechnung leicht abweichen kann, wofür die Zahl dient
     paNone: 'Keine aktuellen Messwerte',
     paHandDiff: 'Gerechnet wird mit ungerundeten Zahlen, darum weicht die Handrechnung mit den angezeigten Stellen hier leicht ab.',
@@ -145,7 +154,8 @@
     noLanding: 'Das AFM nennt keine Landestrecke',
     noValue: 'kein Wert',
     srRed: '(Rollstrecke länger als verfügbar)',
-    srAmber: '(Strecke über 15 m länger als verfügbar)'
+    srAmber: '(Strecke über 15 m länger als verfügbar)',
+    srAmberLanding: '(Gesamtstrecke ab 15\u00a0m Höhe länger als verfügbar)'
   };
 
   // Feldnamen stammen aus dem Adapter bzw. dem Kern, nie aus Daten; unbekannte heissen «Messwert»
@@ -220,6 +230,9 @@
     '.perf-table tbody th { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }',
     '.perf-table td { font-size: 0.85rem; color: var(--text); }',
     '.perf-table tbody tr { border-top: 1px solid var(--card-border); }',
+    // Zeile Landung (immer die letzte): unter dem zweiten Wert "gesamt ab 15 m Höhe", die Zahlen auf einer Linie
+    '.perf-table tbody tr:last-child > * { vertical-align: baseline; }',
+    '.perf-td-sub { display: block; font-size: 0.68rem; font-weight: 400; line-height: 1.25; color: var(--text-muted); white-space: normal; }',
     '.perf-amber { color: #f59e0b; font-weight: 700; }',
     '.perf-red { color: #ef4444; font-weight: 700; }',
     '.perf-findings { margin: 6px 0 0; }',
@@ -243,6 +256,8 @@
     '.perf-steps th:first-child, .perf-steps td:first-child { padding-left: 0; text-align: left; }',
     '.perf-steps td { color: var(--text); white-space: nowrap; }',
     '.perf-steps thead th { font-size: 0.7rem; font-weight: 600; vertical-align: bottom; white-space: nowrap; }',
+    // Spaltentitel im Block Landung wie der Tabellenkopf, der lange Titel darf umbrechen
+    '.perf-steps .perf-steps-cols th { font-size: 0.7rem; font-weight: 600; vertical-align: bottom; white-space: normal; }',
     '.perf-steps tbody tr { border-top: 1px solid var(--card-border); }',
     '.perf-steps .perf-steps-ph th { padding-top: 8px; color: var(--text); font-weight: 600; }',
     '.perf-steps-src { color: var(--text-muted); font-weight: 400; }',
@@ -866,11 +881,12 @@
     }
   }
 
-  function distCell(p, key) {
+  // sub: gedämpfter Zusatz unter der Zahl (nur mit Wert)
+  function distCell(p, key, sub) {
     if (!p.ok) return '<td>–</td>';
     var v = fmtInt(p.m[key]) + '&nbsp;m';
     if (p.exceeds[key]) v = '<span class="' + (key === 'groundRoll' ? 'perf-red' : 'perf-amber') + '">' + v + '</span>';
-    return '<td>' + v + '</td>';
+    return '<td>' + v + (sub ? '<span class="perf-td-sub">' + sub + '</span>' : '') + '</td>';
   }
 
   // Gewichte als Aufzählung: «1.060 kg», «1.060 und 960 kg», «1.110, 1.060 und 960 kg»
@@ -935,7 +951,7 @@
     var phases = [['Start', rw.takeoff], ['Landung', rw.landing]];
     var rows = phases.map(function (x) {
       var p = x[1];
-      return '<tr><th scope="row">' + x[0] + '</th>' + distCell(p, 'groundRoll') + distCell(p, 'overObstacle') +
+      return '<tr><th scope="row">' + x[0] + '</th>' + distCell(p, 'groundRoll') + distCell(p, 'overObstacle', p === rw.landing ? TEXT.landTotalBr : '') +
         '<td>' + fmtInt(p.availableM) + '&nbsp;m</td></tr>';
     }).join('');
     var seen = {};
@@ -945,7 +961,7 @@
       if (p.ok) {
         // Je Phase höchstens eine Feststellung, die schwerere gewinnt
         if (p.exceeds.groundRoll) h = '<div class="perf-finding perf-red">' + label + ': Rollstrecke länger als verfügbar.</div>';
-        else if (p.exceeds.overObstacle) h = '<div class="perf-finding perf-amber">' + label + ': über 15 m länger als verfügbar.</div>';
+        else if (p.exceeds.overObstacle) h = '<div class="perf-finding perf-amber">' + label + (p === rw.landing ? ': Gesamtstrecke ab 15&nbsp;m Höhe' : ': über 15 m') + ' länger als verfügbar.</div>';
       } else if (p.reason === 'not-in-afm') {
         // Landung fehlt im AFM (E6): Eigenschaft des Musters, kein Rechenproblem – gedämpft statt rot
         h = '<div class="perf-finding perf-absent">' + reasonText(label, p) + '</div>';
@@ -1256,7 +1272,7 @@
     if (p && p.reason === 'not-in-afm') {
       return '<tr class="perf-steps-ph"><th colspan="3" scope="rowgroup">' + PHASE_LABEL[ph] + '</th></tr>' + noteRow(TEXT.noLanding) + (extra || '');
     }
-    var ch = ac.charts[ph];
+    var ch = ac.charts[ph], land = ph === 'landing';
     var mass = masses[ph], tm = masses.takeoff;
     var src = ac.sources[ch.source] || {};
     var name = ch.source === 'afm' ? 'AFM' : esc(str(src.labelDe) || ch.source);
@@ -1267,18 +1283,49 @@
     if (mass && mass.tableCount > 1) add = tablesAdd(mass);
     else if (ph === 'landing' && tm && tm.tableCount > 1) add = ' · max. ' + fmtInt(mass ? mass.maxKg : tm.maxKg) + '&nbsp;kg';
     return '<tr class="perf-steps-ph"><th colspan="3" scope="rowgroup">' + PHASE_LABEL[ph] + ' <span class="perf-steps-src">· ' +
-      name + (where ? ' ' + where : '') + add + '</span></th></tr>' + stepRows(p, ch) + (extra || '');
+      name + (where ? ' ' + where : '') + add + '</span></th></tr>' + (land ? landingCols() : '') +
+      stepRows(p, ch, land) + (land ? flightRows(p) : '') + (extra || '');
+  }
+
+  /* Landung (VERSION 13): eigene Spaltentitel, weil die zweite Spalte dort die gesamte Strecke aus 15 m Höhe bis zum
+     Stillstand ist (Flug bis zum Aufsetzen + Rollstrecke) und nach dem Ergebnis der Flug allein. */
+  function landingCols() {
+    return '<tr class="perf-steps-cols"><td></td><th scope="col">Rollstrecke</th><th scope="col">' + TEXT.landTotalBr + '</th></tr>';
+  }
+
+  // Flug = gesamt − Rollstrecke der aufgerundeten Werte, damit die Summe mit den angezeigten Zahlen aufgeht. Die Notiz nennt
+  // den Flug laut AFM und was ihn danach ändert (Vergleich nach jedem Schritt), nur wenn ihn ein Schritt ändert.
+  function flightRows(p) {
+    if (!p.ok) return '';
+    function flight(v) { return v.overObstacle - v.groundRoll; }
+    var afm = flight(p.lookup.values), cur = afm, by = [];
+    function step(v, name) {
+      if (!v) return;
+      var x = flight(v);
+      if (Math.abs(x - cur) > 1e-6 && by.indexOf(name) < 0) by.push(name);
+      cur = x;
+    }
+    (p.rules || []).forEach(function (r) { step(r.after, 'die Faustregel'); });
+    step(p.afterWind, 'den Gegenwind');
+    if (p.surface) step(p.surface.after, 'den Zuschlag für ' + (SURFACE_LABEL[p.surface.surface] || esc(p.surface.surface)));
+    p.factors.forEach(function (f) { step(f.after, f.when === 'wet' ? 'den Faktor für Nässe' : 'den Faktor'); });
+    if (by.length && p.unit === 'ft') by.push('die Umrechnung in Meter');
+    var whole = Math.abs(afm - Math.round(afm)) < 1e-6;
+    return '<tr class="perf-steps-air"><th scope="row">' + TEXT.landFlight + '</th><td></td><td>' + fmtInt(p.m.overObstacle - p.m.groundRoll) + '&nbsp;m</td></tr>' +
+      noteRow(TEXT.landSameRoll + (by.length ? (p.lookup.point ? ' Laut AFM' : ' Laut AFM-Tabelle') + ' sind es ' + (whole ? '' : 'rund ') + fmtInt(Math.round(afm)) + '&nbsp;' + p.unit +
+        ' Flug, danach geändert durch ' + listDe(by) + '.' : ''));
   }
 
   // Schritte einer Phase. Alle Werte stammen aus der Rechnung (p). Aus den Flugzeugdaten (ch) kommt nur bei der
   // Prozentregel des Winds deren Satz je kt (das Ergebnis der Rechnung enthält nur das abgerundete Prozent).
   // Ablesung: die Legende, der Tabellenausschnitt und der Wert daraus; bei Interpolation im Gewicht zuerst der Ausschnitt
   // der schwereren, dann der leichteren Tabelle und zuletzt der Wert für das Gewicht.
-  function stepRows(p, ch) {
+  // land: Block der Landung (Legende).
+  function stepRows(p, ch, land) {
     var h = '';
     var u = p.unit, lk = p.lookup, last = lastStep(p), w = p.wind;
     h += stdRow(lk);
-    if (!(lk.mass ? lk.mass.upper : lk).point) h += noteRow('AFM-Tabelle in ' + u + ': ' + TEXT.calcAfm);
+    if (!(lk.mass ? lk.mass.upper : lk).point) h += noteRow('AFM-Tabelle in ' + u + ': ' + (land ? TEXT.calcAfmLanding : TEXT.calcAfm));
     if (lk.mass) {
       var mm = lk.mass;
       h += lookupRows(mm.upper, u, fmtInt(mm.upperKg) + '&nbsp;kg', false) +
@@ -1651,7 +1698,7 @@
     var amber = !red && ps.some(function (p) { return p.exceeds.overObstacle; });
     return label + (vals.some(function (x) { return x !== v; }) ? 'bis ' : '') +
       '<b' + (red ? ' class="perf-red"' : (amber ? ' class="perf-amber"' : '')) + '>' + fmtInt(v) + '&nbsp;m</b>' +
-      (red || amber ? '<span class="perf-sr"> ' + (red ? TEASER.srRed : TEASER.srAmber) + '</span>' : '') + '</span>';
+      (red || amber ? '<span class="perf-sr"> ' + (red ? TEASER.srRed : (ph === 'landing' ? TEASER.srAmberLanding : TEASER.srAmber)) + '</span>' : '') + '</span>';
   }
 
   function teaserStateText(m) {

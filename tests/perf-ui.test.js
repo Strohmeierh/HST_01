@@ -103,6 +103,8 @@ function afmGrids(html) {
   return out;
 }
 const AFM_LEGEND = 'AFM-Tabelle in m: oben Rollstrecke, unten über 15 m, blau die Eingabe oder der abgelesene Wert';
+// Landung (VERSION 13): ihre Legende
+const AFM_LEGEND_LDG = 'AFM-Tabelle in m: oben Rollstrecke, unten gesamt ab 15 m Höhe, blau die Eingabe oder der abgelesene Wert';
 // Gegenwind-Faktortabelle der DR400 (E4, Stützpunkte 0/10/20/30 kt): Ausschnitt bei 13 kt
 const DR400_FACTOR_13 = 'Gegenwind ‖ 10 kt | [13 kt] | 20 kt ‖ [Faktor]: ~0,85 | *0,79* | ~0,65';
 
@@ -262,7 +264,7 @@ test('Nässe je Muster: Eurostar «Start ca. +15 % (AFM)», Landung ohne AFM-Wer
   minEv.charts.takeoff.corrections.forEach((c) => { if (c.kind === 'factor') c.minimum = true; });
   const hm = render(wx, { aircraft: minEv, detailsOpen: true });
   assert.ok(has(hm, 'Start mind. +15 % (AFM).') && has(hm, 'nass: Faktor mind. 1,15 (AFM)') && !has(hm, 'ca. +15'), text(hm));
-  assert.ok(has(block(html, '29'), 'Start 402 m 610 m 760 m Landung 258 m 649 m 760 m'), text(block(html, '29')));
+  assert.ok(has(block(html, '29'), 'Start 402 m 610 m 760 m Landung 258 m 649 m gesamt ab 15 m Höhe 760 m'), text(block(html, '29')));
   html = render(wx, { aircraft: HK36R });
   assert.ok(has(html, 'Nass (Regen 1,4 mm/h): Start ohne AFM-Wert – kann deutlich länger sein.'), text(html));
   assert.ok(!has(html, 'Landung ohne AFM-Wert'), 'Landung fehlt im AFM: kein Nässesatz');
@@ -276,9 +278,9 @@ test('Nässe je Muster: Eurostar «Start ca. +15 % (AFM)», Landung ohne AFM-Wer
 
 test('Referenzfall: Zahlen aller Muster wie die Handrechnung, nur Piste 29, Unterzeile, Eingaben und Pflichthinweis', () => {
   const exp = [
-    [DR400, 'Start 237 m 466 m 760 m Landung 171 m 404 m 760 m', 'D-ESIA · max. 1.100 kg', '1.100 kg, Landung 1.100 kg', 'Start Klappen 1, Landung Klappen 2'],
+    [DR400, 'Start 237 m 466 m 760 m Landung 171 m 404 m gesamt ab 15 m Höhe 760 m', 'D-ESIA · max. 1.100 kg', '1.100 kg, Landung 1.100 kg', 'Start Klappen 1, Landung Klappen 2'],
     [HK36R, 'Start 130 m 209 m 760 m Landung – – 760 m', 'D-KBKB · max. 770 kg', '770 kg (einzige AFM-Tabelle)', 'Vollast, Propeller Automatik, Asphalt'],
-    [EV97, 'Start 309 m 469 m 760 m Landung 242 m 609 m 760 m', 'D-MZWH · max. 600 kg', '600 kg (einzige AFM-Tabelle)', 'Start Klappen 1, Landung Klappen 2, Gras'],
+    [EV97, 'Start 309 m 469 m 760 m Landung 242 m 609 m gesamt ab 15 m Höhe 760 m', 'D-MZWH · max. 600 kg', '600 kg (einzige AFM-Tabelle)', 'Start Klappen 1, Landung Klappen 2, Gras'],
     [ARCUS, 'Start 303 m 539 m 760 m Landung – – 760 m', 'D-KHSM · D-KXHW · max. 800 kg', '800 kg (einzige AFM-Tabelle)', '800 kg, Windstille, Hartbelag']
   ];
   exp.forEach(([ac, s, sub, mass, afm]) => {
@@ -298,8 +300,8 @@ test('Referenzfall: Zahlen aller Muster wie die Handrechnung, nur Piste 29, Unte
   });
   // Piste 11 bei Wind aus 100°, 15 °C, QNH 1020: Handrechnung DR400 281/551 und 206/486, Eurostar 319/484 und 245/618
   const wx = wxEdsf({ windDir: 100, windKt: 8, tempC: 15, qnhHpa: 1020 });
-  assert.ok(has(block(render(wx), '11'), 'Start 281 m 551 m 760 m Landung 206 m 486 m 760 m'));
-  assert.ok(has(block(render(wx, { aircraft: EV97 }), '11'), 'Start 319 m 484 m 760 m Landung 245 m 618 m 760 m'));
+  assert.ok(has(block(render(wx), '11'), 'Start 281 m 551 m 760 m Landung 206 m 486 m gesamt ab 15 m Höhe 760 m'));
+  assert.ok(has(block(render(wx, { aircraft: EV97 }), '11'), 'Start 319 m 484 m 760 m Landung 245 m 618 m gesamt ab 15 m Höhe 760 m'));
   assert.ok(has(block(render(wx, { aircraft: HK36R }), '11'), 'Start 187 m 285 m 760 m'));
   assert.ok(has(block(render(wx, { aircraft: ARCUS }), '11'), 'Start 321 m 572 m 760 m'));
 });
@@ -516,7 +518,7 @@ test('parseMass und massIncomplete: Tausenderpunkt («1.050») und Apostroph gel
 test('DR400 mit 1.050 kg: Start und Landung zwischen den Tabellen interpoliert (Eingaben, Rechenweg, Kurzzeile)', () => {
   const p = parts(wxEdsf(), { massText: '1050', detailsOpen: true });
   // Handrechnung: 209/417 und 164/389
-  assert.ok(has(block(p.body, '29'), 'Start 209 m 417 m 760 m Landung 164 m 389 m 760 m'), text(block(p.body, '29')));
+  assert.ok(has(block(p.body, '29'), 'Start 209 m 417 m 760 m Landung 164 m 389 m gesamt ab 15 m Höhe 760 m'), text(block(p.body, '29')));
   assert.ok(!has(p.body, 'Abfluggewicht 1.050 kg:'), 'keine Kopfzeile mehr');
   const d = text(details(p.body));
   // je Phase zuerst der Ausschnitt der schwereren, dann der leichteren Tabelle (Kopf = Gewicht), ohne eigene Wertzeile
@@ -539,7 +541,7 @@ test('DR400 mit 1.050 kg: Start und Landung zwischen den Tabellen interpoliert (
   assert.equal(text(p.teaser).trim(), 'Robin DR400/200R · 1.050 kg · Piste 29 Rollstrecke: Start 209 m · Landung 164 m');
   // unter der leichtesten Tabelle: deren Werte (Handrechnung 900 kg: 181/369 und 157/373)
   const q = parts(wxEdsf(), { massText: '900', detailsOpen: true });
-  assert.ok(has(block(q.body, '29'), 'Start 181 m 369 m 760 m Landung 157 m 373 m 760 m'), text(block(q.body, '29')));
+  assert.ok(has(block(q.body, '29'), 'Start 181 m 369 m 760 m Landung 157 m 373 m gesamt ab 15 m Höhe 760 m'), text(block(q.body, '29')));
   assert.ok(text(details(q.body)).includes('Eingaben: 900 kg (Tabelle 1.000 kg), Landung 900 kg (Tabelle 1.000 kg)'), text(details(q.body)));
   assert.ok(text(details(q.body)).includes('Start · AFM S. 5.03 · 1.000 kg'));
   // genau eine Tabelle (1.000 kg)
@@ -583,7 +585,7 @@ test('Pistenwahl: windstill, ohne Richtung, quer – beide Pisten ohne Windkorre
   // windstill: Handrechnung DR400 300/590 und 217/511 auf beiden Pisten
   let html = render(wxEdsf({ windKt: 0.6 }), { detailsOpen: true });
   assert.ok(has(html, 'Windstill (unter 1 kt): beide Pisten ohne Wind gerechnet, mit Rückenwind länger.'));
-  ['11', '29'].forEach((id) => assert.ok(has(block(html, id), 'Start 300 m 590 m 760 m Landung 217 m 511 m 760 m'), id));
+  ['11', '29'].forEach((id) => assert.ok(has(block(html, id), 'Start 300 m 590 m 760 m Landung 217 m 511 m gesamt ab 15 m Höhe 760 m'), id));
   ['11', '29'].forEach((id) => assert.ok(has(block(html, id), 'Piste ' + id + ' · ohne Windkorrektur'), id));
   assert.ok(has(html, 'Pisten 11 und 29 · windstill'), 'eine Tabelle für beide Pisten');
   html = render(wxEdsf({ windDir: null, windKt: 2.5 }), { detailsOpen: true });
@@ -717,7 +719,7 @@ test('Tabellenausschnitt: jede Zelle gleich der AFM-Tabelle, Grenzen benachbart,
         const ch = ac.charts[ph[1] === 'Start' ? 'takeoff' : 'landing'];
         const gs = afmGrids(tb);
         if (ch.absent) { assert.equal(gs.length, 0); return; }
-        assert.ok(gs.length >= 1 && has(tb, AFM_LEGEND), label + ' Legende');
+        assert.ok(gs.length >= 1 && has(tb, ph[1] === 'Start' ? AFM_LEGEND : AFM_LEGEND_LDG), label + ' Legende');
         // eine Gewichtstabelle (unter der leichtesten, genau auf einer): ihr Gewicht steht nur im Kopf der Phase
         const src = /<span class="perf-steps-src">([^<]*)<\/span>/.exec(tb)[1];
         const one = /· ([\d.]+)&nbsp;kg$/.exec(src);
@@ -890,8 +892,8 @@ test('Tabellenausschnitt: CSS – eigene Klassen (keine Doppelung mit dem Karten
   assert.ok(css.indexOf('.perf-steps .perf-afm thead th {') > css.indexOf('.perf-steps thead th {'));
 });
 
-test('Version: perf.js, perf-ui.js und index.html stimmen überein (VERSION 12); Kern als PerfCore', () => {
-  assert.equal(ui.VERSION, 12);
+test('Version: perf.js, perf-ui.js und index.html stimmen überein (VERSION 13); Kern als PerfCore', () => {
+  assert.equal(ui.VERSION, 13);
   assert.equal(core.VERSION, ui.VERSION);
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const m1 = html.match(/<script defer src="perf\/perf\.js\?v=(\d+)"><\/script>/);

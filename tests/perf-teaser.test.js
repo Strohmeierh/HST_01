@@ -28,6 +28,7 @@ const NOW = Date.UTC(2026, 10, 20, 10, 45);
 const MIN = 60000;
 const SR_RED = 'Rollstrecke länger als verfügbar';
 const SR_AMBER = 'Strecke über 15 m länger als verfügbar';
+const SR_AMBER_LDG = 'Gesamtstrecke ab 15\u00a0m Höhe länger als verfügbar';
 
 function wxEdsf(over) {
   return Object.assign({
@@ -98,7 +99,7 @@ test('Farben nach dem schlimmsten Fall der Karte: rot (Rollstrecke), amber (übe
   // 200 m: Start rot (Rollstrecke 237 > 200), Landung amber (171 ≤ 200, 404 > 200)
   p = parts(wxEdsf(), { airfield: airfield(200) });
   assert.ok(p.teaser.includes('<b class="perf-red">237&nbsp;m</b><span class="perf-sr"> (' + SR_RED + ')</span>'), p.teaser);
-  assert.ok(p.teaser.includes('<b class="perf-amber">171&nbsp;m</b><span class="perf-sr"> (' + SR_AMBER + ')</span>'), p.teaser);
+  assert.ok(p.teaser.includes('<b class="perf-amber">171&nbsp;m</b><span class="perf-sr"> (' + SR_AMBER_LDG + ')</span>'), p.teaser);
   assert.ok(p.body.includes('<span class="perf-red">237&nbsp;m</span>') && p.body.includes('Start: Rollstrecke länger als verfügbar.'));
   // Landung fehlt: ohne Farbe, nie rot
   p = parts(wxEdsf(), { aircraft: HK36R, airfield: airfield(200) });

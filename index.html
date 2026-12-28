@@ -321,6 +321,17 @@
     .ai-sub-head { font-size: 0.74rem; font-weight: 600; color: var(--text); margin: 8px 0 2px; }
     .ai-cams summary { cursor: pointer; }
 
+    /* Fenster "Rechenweg Dichtehöhe" (Wunsch 28.12.2026): Ausgangswerte als Zeilen, je Schritt Formel und eingesetzte Zahlen */
+    .da-wert { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--card-border); font-size: 0.82rem; }
+    .da-wert b { white-space: nowrap; }
+    .da-herkunft { display: block; font-size: 0.72rem; line-height: 1.45; color: var(--text-muted); }
+    .da-alt { font-size: 0.78rem; font-weight: 600; color: #f87171; padding: 6px 0 0; }   /* wie die Kopfzeile des Wetterfelds ab 30 min */
+    .da-rech { font-size: 0.86rem; line-height: 1.5; margin-top: 3px; }
+    .da-rech b { white-space: nowrap; }
+    #da-modal-content sup { font-size: 0.72em; line-height: 0; }
+    .da-faust { font-size: 0.74rem; line-height: 1.5; color: var(--text-muted); margin-bottom: 6px; }   /* Faustformel: gedämpft, die Kachel zeigt den exakten Wert */
+    .da-faust b { font-weight: 600; white-space: nowrap; }
+
     /* === Wetter-Panel === */
     .wx-panel {
       max-width: 1600px;
@@ -392,6 +403,19 @@
       margin-top: 6px;
       line-height: 1.4;
     }
+
+    /* Dichtehöhe (Wunsch 28.12.2026): Hilfe-Knopf "?" neben der Beschriftung, öffnet den Rechenweg. Sichtbar 18 px,
+       Trefffläche über ::after 32 px; die negativen Ränder halten ihn aus der Zeilenhöhe heraus, die Kachel wird nicht höher */
+    .da-label { display: flex; align-items: center; }
+    .da-hilfe {
+      position: relative; flex: none; width: 18px; height: 18px; margin: -4px 0 -4px 6px; padding: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--card-bg); border: 1px solid var(--accent); color: var(--accent); border-radius: 50%;
+      font-family: inherit; font-size: 0.7rem; font-weight: 700; line-height: 1; letter-spacing: 0; cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .da-hilfe::after { content: ''; position: absolute; top: -8px; right: -8px; bottom: -8px; left: -8px; border-radius: 50%; }
+    .da-hilfe:hover { background: var(--accent); color: var(--bg); }
 
     .wx-updated {
       font-size: 0.72rem;
@@ -1505,6 +1529,25 @@
         </div>
         <div class="brf-modal-actions">
           <button class="top-btn" id="ai-modal-close2" type="button">Schliessen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dichtehöhe: Rechenweg mit den aktuellen Messwerten (Inhalt aus daHilfeHtml, Wunsch 28.12.2026) -->
+  <div class="brf-modal" id="da-modal" role="dialog" aria-modal="true" aria-label="Rechenweg Dichtehöhe">
+    <div class="brf-modal-backdrop"></div>
+    <div class="brf-modal-card">
+      <h3>Rechenweg Dichtehöhe
+        <button class="lightbox-close" id="da-modal-close" type="button" aria-label="Schliessen">×</button>
+      </h3>
+      <div class="brf-modal-body">
+        <div id="da-modal-content"></div>
+        <div class="brf-note">
+          <strong>Exakte Rechnung nach ICAO-Standardatmosphäre</strong> für trockene Luft, wie sie auch dem E6B und den AFM-Tabellen zugrunde liegt. Feuchte Luft ist dünner. An Sommertagen liegt die wirkliche Dichtehöhe rund 150 bis 350&nbsp;ft höher, an sehr schwülen Tagen bis 400&nbsp;ft. Zwischenwerte sind gerundet angezeigt. Das Ergebnis ist ein Richtwert und ersetzt die Leistungsrechnung nach AFM nicht.
+        </div>
+        <div class="brf-modal-actions">
+          <button class="top-btn" id="da-modal-close2" type="button">Schliessen</button>
         </div>
       </div>
     </div>
@@ -3623,6 +3666,120 @@
       return true;
     }
 
+    /* ── Dichtehöhe: Rechnung und Hilfe-Fenster (Wunsch 28.12.2026) ──
+       Exakt nach ICAO-Standardatmosphäre für trockene Luft, statt wie früher mit der Faustformel (28 ft je hPa, 118,8 ft je °C).
+       Kachel und Fenster nutzen dieselbe Rechnung daRechnung. Ins Fenster kommen nur Zahlen daraus und feste Texte. */
+    var DA_ELEV_FT = 2885, DA_GELB_FT = 3500, DA_ROT_FT = 5000;   // Platzhöhe; Kachel gelb bzw. rot über diesen Werten
+    var DA_K_FT = 145442.16;               // 288,15 K / 0,0065 K/m in ft, wie pressureAltitudeFt in perf/perf.js
+    // Druckhöhe auf ganze ft aufgerundet (gleich wie im Streckenrechner, perf/perf.js), Dichtehöhe auf ganze ft gerundet
+    function daRechnung(elevFt, tempC, qnhHpa) {
+      var pressAlt = Math.ceil(elevFt + DA_K_FT * (1 - Math.pow(qnhHpa / 1013.25, 0.190263)) - 1e-9);
+      var druck    = 1013.25 * Math.pow(1 - pressAlt / DA_K_FT, 5.25588);        // hPa in der Druckhöhe
+      var sigma    = (druck / 1013.25) * (288.15 / (tempC + 273.15));            // Luftdichte / Standarddichte auf Meereshöhe
+      return { elevFt: elevFt, tempC: tempC, qnh: qnhHpa, pressAlt: pressAlt, druck: druck, sigma: sigma,
+               densAlt: Math.round(DA_K_FT * (1 - Math.pow(sigma, 0.234969))) };
+    }
+    // Faustformel, nur zum Vergleich im Fenster: von Hand mit den angezeigten Werten (QNH in ganzen hPa, 1013, 28 ft, 120 ft)
+    function daFaust(elevFt, tempC, qnhGanz) {
+      var pressAlt = elevFt + (1013 - qnhGanz) * 28;
+      var isaTemp  = Math.round((15 - 2 * pressAlt / 1000) * 100) / 100;   // wie angezeigt, damit das Nachrechnen genau aufgeht
+      return { pressAlt: pressAlt, isaTemp: isaTemp, densAlt: Math.round(pressAlt + 120 * (tempC - isaTemp)) };
+    }
+    function daFarbe(densAlt) { return densAlt > DA_ROT_FT ? '#ef4444' : densAlt > DA_GELB_FT ? '#f59e0b' : '#10b981'; }
+    // Zahl fürs Fenster: Dezimalkomma bzw. Tausenderpunkt, echtes Minus, nie "−0"
+    function daZahl(n, stellen) {
+      var s = Math.abs(n).toFixed(stellen);
+      return (n < 0 && +s !== 0 ? '−' : '') + (stellen ? s.replace('.', ',') : aiThousands(s));
+    }
+    // Inhalt des Fensters. stand = Ergebnis von daRechnung, dazu qnhGanz (QNH abgerundet auf ganze hPa), zeit (Messzeit
+    // der Station als Text oder '', gilt für Temperatur und QNH) und veraltet (wie die Kopfzeile); null = keine Messwerte
+    function daHilfeHtml(stand) {
+      if (!stand) return '<div class="brf-item-text" style="padding:10px 0;">Keine aktuellen Messwerte</div>';
+      var FT = '&nbsp;ft';                 // jede Höhe mit Einheit: 145.442 ft liest niemand als Dezimalzahl
+      var herkunft = 'Station EDSF' + (stand.zeit ? ', ' + stand.zeit : '');
+      var elev = daZahl(stand.elevFt, 0) + FT, qnh = daZahl(stand.qnh, 1), temp = daZahl(stand.tempC, 1);
+      var pa = daZahl(stand.pressAlt, 0) + FT, p = daZahl(stand.druck, 2), sigma = daZahl(stand.sigma, 5), k = daZahl(DA_K_FT, 0) + FT;
+      var f = daFaust(stand.elevFt, stand.tempC, stand.qnhGanz), fPa = daZahl(f.pressAlt, 0) + FT, fIsa = daZahl(f.isaTemp, 2);
+      var diff = f.densAlt - stand.densAlt;
+      function klammer(z) { return z.charAt(0) === '−' ? '(' + z + ')' : z; }   // negative Zahl nach einem Rechenzeichen
+      function wert(name, zahl, quelle) {
+        return '<div class="da-wert"><span>' + name + (quelle ? '<span class="da-herkunft">' + quelle + '</span>' : '') +
+          '</span><b>' + zahl + '</b></div>';
+      }
+      function schritt(titel, formel, rechnung, ergebnis, zusatz, farbe) {
+        return '<div class="brf-item"><div class="brf-item-head">' + titel + '</div>' +
+          '<div class="brf-item-text">' + formel + '</div>' +
+          '<div class="da-rech">' + rechnung + ' =&nbsp;<b' + (farbe ? ' style="color:' + farbe + ';"' : '') + '>' + ergebnis + '</b></div>' +
+          (zusatz ? '<div class="brf-item-text">' + zusatz + '</div>' : '') + '</div>';
+      }
+      function faust(formel, rechnung, ergebnis) {
+        return '<div class="da-faust">' + formel + '<br>' + rechnung + ' ≈&nbsp;<b>' + ergebnis + '</b></div>';
+      }
+      return '<div class="ai-sec">Ausgangswerte</div>' +
+        wert('Platzhöhe', elev) +
+        wert('QNH', qnh + '&nbsp;hPa', herkunft) +
+        wert('Temperatur', temp + '&nbsp;°C', herkunft) +
+        (stand.veraltet ? '<div class="da-alt">⚠ Daten evtl. veraltet</div>' : '') +
+        '<div class="ai-sec">Rechnung</div>' +
+        schritt('1. Druckhöhe',
+          'Druckhöhe = Platzhöhe + ' + k + ' × (1 − (QNH / 1013,25&nbsp;hPa)<sup>0,190263</sup>)',
+          elev + ' + ' + k + ' × (1 − (' + qnh + ' / 1013,25)<sup>0,190263</sup>)', pa,
+          'Aufgerundet wie im Streckenrechner') +
+        schritt('2. Luftdruck in der Druckhöhe',
+          'Luftdruck = 1013,25&nbsp;hPa × (1 − Druckhöhe / ' + k + ')<sup>5,25588</sup>',
+          '1013,25 × (1 − ' + klammer(pa) + ' / ' + k + ')<sup>5,25588</sup>', p + '&nbsp;hPa',
+          'Nach Standardatmosphäre. Das ist der Luftdruck am Platz (QFE).') +
+        schritt('3. Dichteverhältnis',
+          'Dichteverhältnis = (Luftdruck in der Druckhöhe / 1013,25&nbsp;hPa) × (288,15&nbsp;K / (Temperatur + 273,15))',
+          '(' + p + ' / 1013,25) × (288,15 / (' + temp + ' + 273,15))', sigma,
+          'Luftdichte am Platz im Verhältnis zur Standarddichte auf Meereshöhe. 288,15&nbsp;K sind 15&nbsp;°C.') +
+        schritt('4. Dichtehöhe',
+          'Dichtehöhe = ' + k + ' × (1 − Dichteverhältnis<sup>0,234969</sup>)',
+          k + ' × (1 − ' + sigma + '<sup>0,234969</sup>)', daZahl(stand.densAlt, 0) + FT,
+          'Grün bis ' + aiThousands(DA_GELB_FT) + FT + ', gelb über ' + aiThousands(DA_GELB_FT) + FT + ', rot über ' +
+          aiThousands(DA_ROT_FT) + FT, daFarbe(stand.densAlt)) +
+        '<div class="ai-sec">Faustformel zum Vergleich</div>' +
+        '<div class="da-faust">Die Handrechnung, wie Piloten sie lernen und wie sie auch manche Online-Rechner zeigen, mit dem QNH in ganzen hPa (abgerundet).</div>' +
+        faust('Druckhöhe ≈ Platzhöhe + (1013 − QNH) × 28&nbsp;ft', elev + ' + (1013 − ' + stand.qnhGanz + ') × 28' + FT, fPa) +
+        faust('ISA-Temperatur ≈ 15&nbsp;°C − 2&nbsp;°C × Druckhöhe / 1.000&nbsp;ft', '15 − 2 × ' + klammer(fPa) + ' / 1.000&nbsp;ft', fIsa + '&nbsp;°C') +
+        faust('Dichtehöhe ≈ Druckhöhe + 120&nbsp;ft × (Temperatur − ISA-Temperatur)',
+          fPa + ' + 120&nbsp;ft × (' + temp + ' − ' + klammer(fIsa) + ')', daZahl(f.densAlt, 0) + FT) +
+        '<div class="da-faust">' + (diff === 0 ? 'Das ist hier gleich viel wie der exakte Wert.'
+          : 'Das sind ' + daZahl(Math.abs(diff), 0) + '&nbsp;ft ' + (diff < 0 ? 'unter' : 'über') +
+            ' dem exakten Wert. Der Unterschied kommt vom QNH in ganzen hPa und von den gerundeten Faustzahlen (1013&nbsp;hPa, 28&nbsp;ft je hPa, 120&nbsp;ft je °C).') +
+        ' Die Kachel zeigt immer den exakten Wert.</div>';
+    }
+
+    // Fenster zur Dichtehöhe: daStand setzt renderWetter bei jedem Zeichnen, renderFallback leert ihn (null = keine Kachel)
+    var daStand = null;
+    function renderDaModal() {
+      var c = document.getElementById('da-modal-content');
+      if (c) c.innerHTML = daHilfeHtml(daStand);
+    }
+    function daModalOpen() {
+      var m = document.getElementById('da-modal');
+      return !!(m && m.classList.contains('open'));
+    }
+    function openDaModal() {
+      var m = document.getElementById('da-modal');
+      if (!m) return;
+      renderDaModal();
+      m.classList.add('open');
+      var sb = m.querySelector('.brf-modal-body'); if (sb) sb.scrollTop = 0;
+      document.body.style.overflow = 'hidden';
+      var x = document.getElementById('da-modal-close');
+      if (x) x.focus({ preventScroll: true });
+    }
+    function closeDaModal() {
+      var m = document.getElementById('da-modal');
+      if (!m || !m.classList.contains('open')) return;
+      m.classList.remove('open');
+      if (!document.querySelector('.brf-modal.open, .lightbox.open')) document.body.style.overflow = '';   // sonst bleibt die Sperre für das andere Fenster
+      var b = document.getElementById('da-hilfe');   // nach einem Abruf ein neues Element, darum frisch gesucht
+      if (b) b.focus({ preventScroll: true });
+    }
+    window.openDaModal = openDaModal;      // für das onclick am Knopf: renderWetter setzt die Kachel jedes Mal neu
+
     function renderWetter(el, d) {
       window.EDSF_WX = edsfWx(d, Date.now());   // Schnittstelle für den Rechner; gemeldet am Ende (edsfPerfUpdate)
 
@@ -3727,25 +3884,21 @@
       var rrateSub = '<span style="white-space: nowrap;">Max: ' + f(d.rrateTM, 1) + '&nbsp;mm/h</span>';
       var regen = f(d.rfall, 1) + '&nbsp;mm';
 
-      // Dichtehöhe – nur mit gültigen Zahlen (undefined/NaN sauber abfangen)
-      var daHtml = '';
+      // Dichtehöhe, nur mit gültigen Zahlen (undefined/NaN sauber abfangen). Rechnung und Hilfe-Fenster siehe daRechnung.
+      // daNeu gilt fürs Fenster erst, wenn die Kachel wirklich gezeichnet ist (unten bei el.innerHTML)
+      var daHtml = '', daNeu = null;
       var pv = (d.press !== undefined && d.press !== null)
         ? parseFloat(String(d.press).replace(',', '.')) : NaN;
-      if (tv !== null && !isNaN(tv) && !isNaN(pv)) {
-        var elevFt   = 2885;
-        
-        // Zuerst Pressure Altitude berechnen
-        var pressAlt = elevFt + (1013.25 - pv) * 28;
-        
-        // Danach ISA Temperatur auf Basis der Pressure Altitude ermitteln
-        var isaTemp  = 15 - (pressAlt / 1000 * 2);
-        var tempDev  = tv - isaTemp;
-        
-        var densAlt  = Math.round(pressAlt + 118.8 * tempDev);
-        var daColor  = densAlt > 5000 ? '#ef4444' : densAlt > 3500 ? '#f59e0b' : '#10b981';
-        
-        daHtml = '<div class="wx-stat"><div class="wx-stat-label">Dichtehöhe</div>' +
-          '<div class="wx-stat-value" style="color:' + daColor + '; white-space: nowrap;">' + aiThousands(densAlt) + '&nbsp;ft</div>' +
+      if (tv !== null && !isNaN(tv) && !isNaN(pv)) daNeu = daRechnung(DA_ELEV_FT, tv, pv);
+      if (daNeu && !isFinite(daNeu.densAlt)) daNeu = null;   // unmögliche Werte (Druck 0 oder kleiner, unter −273 °C): keine Kachel statt "NaN ft"
+      if (daNeu) {
+        var messMs = edsfTimeMs(d.timeUTC), densAlt = daNeu.densAlt;
+        daNeu.qnhGanz = Math.floor(pv);
+        daNeu.zeit = messMs === null ? '' : p1Stand(messMs, Date.now()) + '&nbsp;Uhr';   // mit Tag, wenn nicht von heute
+        daNeu.veraltet = stationStale;
+        daHtml = '<div class="wx-stat"><div class="wx-stat-label da-label">Dichtehöhe' +
+          '<button type="button" class="da-hilfe" id="da-hilfe" onclick="openDaModal()" aria-label="Rechenweg Dichtehöhe anzeigen" aria-haspopup="dialog" title="Rechenweg anzeigen">?</button></div>' +
+          '<div class="wx-stat-value" style="color:' + daFarbe(densAlt) + '; white-space: nowrap;">' + aiThousands(densAlt) + '&nbsp;ft</div>' +
           '<div class="wx-stat-sub" style="white-space: nowrap;">' + aiThousands(Math.round(densAlt / 3.28084)) + '&nbsp;m</div></div>';
       }
 
@@ -3819,6 +3972,8 @@
             (sensorLost ? '' : daHtml) +
           '</div>' +
         '</div>';
+      daStand = sensorLost ? null : daNeu;
+      if (daModalOpen()) renderDaModal();  // offenes Fenster zur Dichtehöhe mit den neuen Werten
 
       edsfPerfUpdate();
     }
@@ -4029,6 +4184,8 @@
            'class="top-btn" style="display:inline-flex;font-size:0.85rem;padding:9px 16px;margin-top:10px;">' +
           'Wetterdaten EDSF direkt öffnen ↗' +
         '</a>';
+      daStand = null;                      // keine Kachel: ein offenes Fenster zur Dichtehöhe zeigt keine alten Zahlen
+      if (daModalOpen()) renderDaModal();
     }
 
     /* ── Open-Meteo: Prognose für Ampel, Thermik und Zeitstrahl ─────────────── */
@@ -4853,6 +5010,18 @@
       document.getElementById('ai-modal-content').addEventListener('click', aiSprung);   // Sprünge aus der Statuszeile (delegiert)
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && m.classList.contains('open')) closeAiModal();
+      });
+    })();
+
+    // Rechenweg Dichtehöhe: Fenster schliessen per Hintergrund, ×, Knopf und Escape
+    (function () {
+      var m = document.getElementById('da-modal');
+      if (!m) return;
+      m.querySelector('.brf-modal-backdrop').addEventListener('click', closeDaModal);
+      document.getElementById('da-modal-close').addEventListener('click', closeDaModal);
+      document.getElementById('da-modal-close2').addEventListener('click', closeDaModal);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && m.classList.contains('open')) closeDaModal();
       });
     })();
     renderAiButton();

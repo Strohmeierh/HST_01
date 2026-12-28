@@ -965,10 +965,13 @@ test('Verlauf: ohne Datei (404) oder mit falschem Schema Karte aus und keine Ver
 });
 
 test('KI-Fenster schliessen: Fokus zurück auf den Knopf im Kopf, ohne die Seite zu rollen (Zeitstrahl im Wetter-Panel)', () => {
-  const i = SRC.indexOf('    function closeAiModal() {'), j = SRC.indexOf('\n    }\n', i);
-  assert.ok(i >= 0 && j > i, 'closeAiModal');
-  const f = SRC.slice(i, j);
-  assert.equal(f.split("      if (b) b.focus({ preventScroll: true });").length, 2, f);
-  assert.ok(!/\.focus\(\)/.test(f), 'kein focus() ohne preventScroll: ' + f);
-  assert.equal(SRC.split('.focus({ preventScroll: true })').length, 2, 'nur in closeAiModal');
+  ['closeAiModal', 'closeDaModal'].forEach((name) => {            // closeDaModal: Rechenweg Dichtehöhe (28.12.2026), Knopf in der Kachel
+    const i = SRC.indexOf('    function ' + name + '() {'), j = SRC.indexOf('\n    }\n', i);
+    assert.ok(i >= 0 && j > i, name);
+    const f = SRC.slice(i, j);
+    assert.equal(f.split("      if (b) b.focus({ preventScroll: true });").length, 2, f);
+    assert.ok(!/\.focus\(\)/.test(f), 'kein focus() ohne preventScroll: ' + f);
+  });
+  assert.equal(SRC.split('      if (x) x.focus({ preventScroll: true });').length, 2, 'openDaModal: Fokus auf das ×');
+  assert.equal(SRC.split('.focus({ preventScroll: true })').length, 4, 'nur in closeAiModal, openDaModal und closeDaModal');
 });

@@ -982,7 +982,8 @@ function windChip(bar) {
   const m = /<span class="brf-chip"><span class="brf-dot" style="background:(#[0-9a-f]{6})"><\/span>((?:Böen|Wind)\b[^<]*)<\/span>/.exec(bar);
   return m ? { dot: m[1], text: m[2] } : null;
 }
-const kacheln = (html) => [...html.matchAll(/<div class="wx-stat-label">(.*?)<\/div>/g)].map((m) => m[1]);
+// Beschriftungen aller Kacheln, auch der Dichtehöhe mit ihrem Knopf "?" dahinter (Klasse da-label, seit 28.12.2026)
+const kacheln = (html) => [...html.matchAll(/<div class="wx-stat-label(?: da-label)?">([^<]*)/g)].map((m) => m[1]);
 const MESS_ZEIT = Date.parse('2026-12-08T13:30:00Z');
 const BOE = { dot: GELB, text: 'Böen 16 kt' };                // Böe 30 km/h der Station, gelb ab 15 kt
 const ALLE = '(Messwerte, Prognose, Briefing, DABS, Kameras)';

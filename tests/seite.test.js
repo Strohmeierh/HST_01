@@ -175,7 +175,7 @@ test('renderWetter: setzt EDSF_WX und meldet es dem Rechner einmal, nach dem Sch
   const qel = { innerHTML: '' };
   q.fns.renderWetter(qel, gauge({ SensorContactLost: '1' }));
   assert.deepEqual(q.calls[0].wx, EMPTY);
-  assert.deepEqual([...qel.innerHTML.matchAll(/<div class="wx-stat-label">(.*?)<\/div>/g)].map((m) => m[1]), ['QNH', 'Niederschlag heute']);
+  assert.deepEqual([...qel.innerHTML.matchAll(/<div class="wx-stat-label(?: da-label)?">([^<]*)/g)].map((m) => m[1]), ['QNH', 'Niederschlag heute']);
   // Ein Fehler im Rechner stört die Wetteranzeige nicht (Warnung in der Konsole)
   const r = page('throw');
   const el2 = { innerHTML: '' };
@@ -909,7 +909,7 @@ test('Detail-Fenster: Titelzeile fest, eigener Scrollbereich, Knopf «Schliessen
   assert.ok(H.includes('\n    .brf-modal-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }\n'));
   assert.ok(H.includes('\n    #ai-modal .brf-modal-card { max-width: 640px; }\n'));
 
-  [['brf-modal', 'closeBrfModal'], ['ai-modal', 'closeAiModal']].forEach(([id, fn]) => {
+  [['brf-modal', 'closeBrfModal'], ['ai-modal', 'closeAiModal'], ['da-modal', 'closeDaModal']].forEach(([id, fn]) => {
     const a = H.indexOf('<div class="brf-modal" id="' + id + '"');
     assert.ok(a >= 0 && H.indexOf('<div class="brf-modal" id="' + id + '"', a + 1) < 0, id);
     const blk = H.slice(a, H.indexOf('\n  </div>\n', a));
@@ -945,7 +945,9 @@ test('Detail-Fenster: Titelzeile fest, eigener Scrollbereich, Knopf «Schliessen
   assert.equal(fnSrc('    function openBrfModal() {', '    function closeBrfModal() {').split(top).length, 2, 'openBrfModal');
   assert.equal(fnSrc('    function openAiModal() {', '    function closeAiModal() {').split(top).length, 2, 'openAiModal');
   assert.ok(!/scrollTop/.test(fnSrc('    function renderAiModal() {', '    function aiModalOpen() {')), 'renderAiModal');
-  assert.equal(H.split('scrollTop = 0').length, 3, 'scrollTop nur in den beiden Öffnen-Funktionen');
+  assert.equal(fnSrc('    function openDaModal() {', '    function closeDaModal() {').split(top).length, 2, 'openDaModal');   // seit 28.12.2026
+  assert.ok(!/scrollTop/.test(fnSrc('    function renderDaModal() {', '    function daModalOpen() {')), 'renderDaModal');
+  assert.equal(H.split('scrollTop = 0').length, 4, 'scrollTop nur in den drei Öffnen-Funktionen');
 });
 
 // Vier Kameras aus der EDTR-Seite übernommen (05.12.2026): Wehr, Endenburg und Badenweiler unter «Umgebung», Freiburg unter

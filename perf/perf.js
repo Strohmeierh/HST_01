@@ -36,6 +36,7 @@
    VERSION 11: Rechnung unverändert (Anzeige: Std-Erklärzeile, «≈» in den Gewichtszeilen).
    VERSION 12: Rechnung unverändert (Anzeige: Druckhöhe anklickbar, Fenster mit ihrem Rechenweg).
    VERSION 13: Rechnung unverändert (Anzeige: Landung klarer beschriftet, Flugstrecke im Rechenweg).
+   VERSION 14: Rechnung unverändert (Anzeige: Spaltentitel im Rechenweg direkt über den Werten).
    VERSION gleich dem ?v= in index.html und in perf/perf-ui.js halten. */
 (function (root, factory) {
   var api = factory();
@@ -44,7 +45,7 @@
 }(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var VERSION = 13;
+  var VERSION = 14;
 
   var EPS = 1e-9;
   var FT_M = 0.3048;

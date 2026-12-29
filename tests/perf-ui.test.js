@@ -105,6 +105,8 @@ function afmGrids(html) {
 const AFM_LEGEND = 'AFM-Tabelle in m: oben Rollstrecke, unten über 15 m, blau die Eingabe oder der abgelesene Wert';
 // Landung (VERSION 13): ihre Legende
 const AFM_LEGEND_LDG = 'AFM-Tabelle in m: oben Rollstrecke, unten gesamt ab 15 m Höhe, blau die Eingabe oder der abgelesene Wert';
+// Spaltentitel direkt über der ersten Wertzeile nach einem Ausschnitt (VERSION 14)
+const COLS_START = 'Rollstrecke über 15 m ', COLS_LDG = 'Rollstrecke gesamt ab 15 m Höhe ';
 // Gegenwind-Faktortabelle der DR400 (E4, Stützpunkte 0/10/20/30 kt): Ausschnitt bei 13 kt
 const DR400_FACTOR_13 = 'Gegenwind ‖ 10 kt | [13 kt] | 20 kt ‖ [Faktor]: ~0,85 | *0,79* | ~0,65';
 
@@ -317,17 +319,18 @@ test('Robin DR400: Rechenweg kurz – Std, Ausschnitt mit Std-Spalten, Faktortab
     ' ‖ Std | [Std+0,1168 °C] | Std+20 °C ‖ 2.500 ft: 185/440 | ~ | 215/510 ‖ [2.974 ft]: ~ | *≈188,02/≈444,21* | ~ ‖ 5.000 ft: 200/460 | ~ | 235/535',
     DR400_FACTOR_13
   ]);
-  assert.ok(d.includes('interpoliert ≈260,67 m ≈512,29 m Gegenwind 10 kt 13 kt 20 kt Faktor 0,85 0,79 0,65 Gegenwind 13 kt × 0,79 (AFM, linear)'), d);
+  assert.ok(d.includes('interpoliert ≈260,67 m ≈512,29 m Gegenwind 10 kt 13 kt 20 kt Faktor 0,85 0,79 0,65 ' + COLS_START + 'Gegenwind 13 kt × 0,79 (AFM, linear)'), d);
   [
     'Start · AFM S. 5.03 · 1.100 kg',
     'Start · AFM S. 5.03 · 1.100 kg Std = Standardtemperatur laut AFM: 7 °C auf 2.500 ft, −1 °C auf 5.000 ft, auf 2.974 ft 5,4832 °C. ' +
       'Die gemessenen 5,6 °C liegen 0,1168 °C darüber. ' + AFM_LEGEND,
-    'interpoliert ≈260,67 m ≈512,29 m',
+    COLS_START + 'interpoliert ≈260,67 m ≈512,29 m',
     'Gegenwind 13 kt × 0,79 (AFM, linear) ≈205,93 m ≈404,71 m',
     'Gras × 1,15 236,83 m 465,42 m',
     'aufgerundet 237 m 466 m',
     'Landung · AFM S. 5.08 · 1.100 kg',
-    'interpoliert ≈188,02 m ≈444,21 m',
+    COLS_LDG + 'interpoliert ≈188,02 m ≈444,21 m',
+    COLS_LDG + 'Gegenwind 13 kt × 0,79 (AFM, linear)',
     'Gras × 1,15 170,83 m 403,57 m',
     'aufgerundet 171 m 404 m',
     'Linear interpoliert; unter der Tabelle gilt der kleinste Wert, darüber gibt es keinen. Immer zur längeren Strecke gerundet. ' +
@@ -356,7 +359,7 @@ test('Super Dimona: m-Achse und Wind in der Tabelle (je Tabellenwind ein Ausschn
   ]);
   [
     'Start · AFM S. 5-7 ' + AFM_LEGEND,
-    'interpoliert für 13 kt ≈107,98 m ≈186,5 m Gegenwind 13 kt: in der AFM-Tabelle',
+    COLS_START + 'interpoliert für 13 kt ≈107,98 m ≈186,5 m Gegenwind 13 kt: in der AFM-Tabelle',
     'Gegenwind 13 kt: in der AFM-Tabelle',
     'Gras mind. +20 % der Rollstrecke (≈+21,6 m) 129,58 m 208,1 m',
     'aufgerundet 130 m 209 m',
@@ -446,7 +449,7 @@ test('Arcus M: keine Windkorrektur im AFM – «(nicht angerechnet)»; Gras aus 
   ]);
   [
     'Start · AFM S. 5.2.3 ' + AFM_LEGEND,
-    'interpoliert ≈252,34 m ≈488,49 m',
+    COLS_START + 'interpoliert ≈252,34 m ≈488,49 m',
     'Gegenwind: nicht angerechnet (kein AFM-Wert)',
     'Gras +20 % der Rollstrecke (≈+50,47 m) 302,81 m 538,97 m',
     'aufgerundet 303 m 539 m',
@@ -889,11 +892,11 @@ test('Tabellenausschnitt: CSS – eigene Klassen (keine Doppelung mit dem Karten
   ].forEach((s) => assert.ok(css.includes(s), 'CSS fehlt: ' + s));
   // die Regeln des Ausschnitts stehen nach denen der Schritt-Tabelle (gleiche Spezifität: die spätere gilt)
   assert.ok(css.indexOf('.perf-steps .perf-afm th, .perf-steps .perf-afm td {') > css.indexOf('.perf-steps td { color: var(--text); white-space: nowrap; }'));
-  assert.ok(css.indexOf('.perf-steps .perf-afm thead th {') > css.indexOf('.perf-steps thead th {'));
+  assert.ok(css.includes('.perf-steps .perf-afm thead th {') && !css.includes('.perf-steps thead th {'), 'ein Tabellenkopf nur noch im Ausschnitt');
 });
 
-test('Version: perf.js, perf-ui.js und index.html stimmen überein (VERSION 13); Kern als PerfCore', () => {
-  assert.equal(ui.VERSION, 13);
+test('Version: perf.js, perf-ui.js und index.html stimmen überein (VERSION 14); Kern als PerfCore', () => {
+  assert.equal(ui.VERSION, 14);
   assert.equal(core.VERSION, ui.VERSION);
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const m1 = html.match(/<script defer src="perf\/perf\.js\?v=(\d+)"><\/script>/);

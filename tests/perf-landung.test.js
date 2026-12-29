@@ -26,13 +26,14 @@ const ctxOf = (wx, over) => Object.assign({
 }, over);
 // windstill, beide Pisten, Wind quer, 0 bis 45 kt Gegenwind (über 40 kt kein Wert)
 const WINDS = [[null, 0], [290, 4], [110, 9], [270, 13.4], [200, 10], [290, 22], [290, 34], [290, 45]];
-const MASSES = { dr400: ['', '1000'], hk36r: [''], ev97: [''], arcusm: [''] };
+const MASSES = { dr400: ['', '1050', '1000'], hk36r: [''], ev97: [''], arcusm: [''] };
 const GRID = [];
 Object.keys(AC).forEach((id) => MASSES[id].forEach((mt) => [-8, 3.7, 15, 28.4].forEach((tempC) => [992.3, 1013.25, 1031].forEach((qnhHpa) =>
   WINDS.forEach(([windDir, windKt], i) => GRID.push([AC[id], wxOf({ tempC, qnhHpa, windDir, windKt, rainMmH: i % 2 ? 0.6 : 0 }), mt]))))));
 
 const TOTAL = 'gesamt ab<br>15&nbsp;m Höhe';
 const COLS = '<tr class="perf-steps-cols"><td></td><th scope="col">Rollstrecke</th><th scope="col">' + TOTAL + '</th></tr>';
+const COLS_START = '<tr class="perf-steps-cols"><td></td><th scope="col">Rollstrecke</th><th scope="col">über 15&nbsp;m</th></tr>';
 const AIR = /<tr class="perf-steps-air"><th scope="row">davon Flug ab 15&nbsp;m Höhe bis zum Aufsetzen<\/th><td><\/td><td>([\d'.]+)&nbsp;m<\/td><\/tr><tr><td class="perf-steps-note" colspan="3">([^<]*)<\/td><\/tr>/g;
 const count = (s, x) => s.split(x).length - 1;
 const int = (s) => Number(s.replace(/['.]/g, ''));
@@ -100,7 +101,7 @@ test('Raster über alle Muster: Flug + Rollstrecke = gesamt, gleiche Rollstrecke
     assert.ok(land.length === rws.length || land.length === 1, label);
     assert.ok(start.length >= land.length, label);          // die Maule hat mehrere Starttabellen je Piste
     // Start: nichts von der neuen Beschriftung
-    start.forEach((x) => assert.ok(!x.includes('gesamt') && !x.includes('perf-steps-cols') && !x.includes('perf-steps-air') && !x.includes('Rollstrecke ist in beiden'), label));
+    start.forEach((x) => assert.ok(!x.includes('gesamt') && !x.includes(COLS) && !x.includes('perf-steps-air') && !x.includes('Rollstrecke ist in beiden'), label));
     rws.forEach((rw, i) => {
       const p = rw.landing, calc = land[land.length === 1 ? 0 : i], chart = ac.charts.landing;
       const st = rowOf(s.body, rw.id, 'Start'), ld = rowOf(s.body, rw.id, 'Landung');
@@ -113,8 +114,7 @@ test('Raster über alle Muster: Flug + Rollstrecke = gesamt, gleiche Rollstrecke
         assert.ok(!calc.includes('perf-steps-cols') && !calc.includes('perf-steps-air') && !calc.includes('gesamt'), label + ': ohne Tabelle nichts');
         return;
       }
-      assert.equal(count(calc, COLS), 1, label + ': Spaltentitel');
-      assert.ok(calc.slice(calc.indexOf('</tr>') + 5).startsWith(COLS), label + ': direkt unter dem Kopf');
+      assert.ok(count(calc, COLS) >= 1 && !calc.includes(COLS_START), label + ': Spaltentitel der Landung');
       if (p.lookup.point) assert.ok(!calc.includes('AFM-Tabelle in '), label);
       else assert.equal(count(calc, 'AFM-Tabelle in ' + p.unit + ': oben Rollstrecke, unten gesamt ab 15&nbsp;m Höhe, blau die Eingabe'), 1, label + ': Legende');
       assert.ok(!calc.includes('über 15'), label);
@@ -145,6 +145,44 @@ test('Raster über alle Muster: Flug + Rollstrecke = gesamt, gleiche Rollstrecke
     assert.ok((i > 0 || !rws[0].landing.lookup) && !/über 15/.test(t.slice(k)) && !/[Gg]esamt/.test(t.slice(0, k)), label + ': ' + t);
   });
   STATS(seen);
+});
+
+// Lage der Spaltentitel (VERSION 14): Zeilen eines Blocks als Folge, A = Ausschnitt, T = Titel, W = Zeile mit zwei Werten,
+// E = Ergebnis, F = Flug, N = Text oder «kein Wert». Der Ausschnitt mit seiner eigenen Tabelle ist eine einzige Zeile.
+function folge(block, cols, label) {
+  const rows = block.replace(/<tr class="perf-steps-afm">.*?<\/table><\/td><\/tr>/g, '<tr class="A"></tr>').match(/<tr.*?<\/tr>/g);
+  return rows.map((r) => {
+    if (r === '<tr class="A"></tr>') return 'A';
+    if (r.includes('perf-steps-cols')) { assert.equal(r, cols, label); return 'T'; }
+    if (r.includes('perf-steps-res')) return 'E';
+    if (r.includes('perf-steps-air')) return 'F';
+    if (/^<tr[^>]*><th scope="row">[^<]*<\/th><td>[^<]+<\/td><td>[^<]+<\/td><\/tr>$/.test(r)) return 'W';
+    assert.ok(/colspan="[23]"/.test(r), label + ': ' + r);
+    return 'N';
+  }).join('');
+}
+
+test('Rechenweg: Spaltentitel direkt über der ersten Wertzeile nach jedem Ausschnitt, bei Start und Landung, sonst nirgends', () => {
+  const seen = {};
+  GRID.forEach(([ac, wx, massText]) => {
+    const s = show(wx, { aircraft: ac, massText, detailsOpen: true });
+    if (s.kind !== 'result') return;
+    const label = [ac.id, massText, wx.tempC, wx.qnhHpa, wx.windDir, wx.windKt].join(' ');
+    assert.ok(!s.body.includes('<table class="perf-steps"><thead>'), label + ': kein Titel mehr über dem Kopf der Phase');
+    [['Start', COLS_START], ['Landung', COLS]].forEach(([ph, cols]) => calcBlocks(s.body, ph).forEach((b) => {
+      const z = folge(b, cols, label + ' ' + ph);
+      seen[z] = (seen[z] || 0) + 1;
+      if (!/[WE]/.test(z)) { assert.ok(!/[AT]/.test(z), label + ': ohne Werte kein Titel: ' + z); return; }
+      // Titel genau dort, wo seit Beginn bzw. seit dem letzten Ausschnitt die erste Wertzeile kommt
+      let titel = false;
+      z.split('').forEach((c, i) => {
+        if (c === 'A') titel = false;
+        else if (c === 'T') { assert.ok(!titel && z[i + 1] === 'W', label + ' ' + ph + ': Titel ohne Wertzeile darunter: ' + z); titel = true; }
+        else if (c !== 'N') assert.ok(titel, label + ' ' + ph + ': Wert ohne Titel: ' + z);
+      });
+    }));
+  });
+  assert.ok(Object.keys(seen).length >= 5, JSON.stringify(seen));
 });
 
 test('Gestaltung: Zahlen der Landung auf einer Linie, Zusatz klein, Spaltentitel dürfen umbrechen', () => {
